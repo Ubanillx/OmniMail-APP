@@ -1,3 +1,5 @@
+import { Button } from "../../ui/button";
+import { Input } from "../../ui/input";
 import { useRef, useState } from "react";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
@@ -48,7 +50,8 @@ export function ChatComposerCapsule() {
 
   return (
     <div className="chat-composer-shell">
-      <input
+      <Input
+        variant="plain"
         ref={fileInputRef}
         type="file"
         multiple
@@ -87,7 +90,8 @@ export function ChatComposerCapsule() {
               </span>
             )}
             {chat.newTopicMode ? (
-              <input
+              <Input
+                variant="plain"
                 type="text"
                 className="chat-new-topic-input"
                 value={chat.newTopicSubject}
@@ -105,22 +109,22 @@ export function ChatComposerCapsule() {
           </div>
 
           <div className="row" style={{ gap: 5, flexShrink: 0 }}>
-            <button
-              type="button"
+            <Button
+              variant="plain"
               className={`chat-meta-pill-btn${chat.ccOpen ? " is-active" : ""}`}
               onClick={() => chat.setCcOpen(!chat.ccOpen)}
             >
               {t("chat.ccToggle")}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="plain"
               className={`chat-meta-pill-btn${chat.newTopicMode ? " is-active" : ""}`}
               onClick={() => chat.setNewTopicMode(!chat.newTopicMode)}
             >
               {chat.newTopicMode
                 ? t("chat.replyModeToggle")
                 : t("chat.newTopicToggle")}
-            </button>
+            </Button>
             {accountOptions.length > 0 && (
               <CustomSelect
                 compact
@@ -136,7 +140,8 @@ export function ChatComposerCapsule() {
         {chat.ccOpen && (
           <div className="chat-composer-cc-row">
             <span>Cc</span>
-            <input
+            <Input
+              variant="plain"
               type="text"
               className="chat-cc-input"
               value={chat.ccInput}

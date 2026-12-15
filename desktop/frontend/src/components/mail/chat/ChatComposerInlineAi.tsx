@@ -1,3 +1,4 @@
+import { Button } from "../../ui/button";
 import { useEffect, useMemo } from "react";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
@@ -77,38 +78,38 @@ export function ChatComposerInlineAi() {
         </div>
 
         <div className="chat-inline-ai-presets">
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className={`chat-inline-ai-chip${ai.activePreset === "formal" ? " is-active" : ""}`}
             disabled={ai.busy}
             onClick={() => ai.runAssist("polish", "professional", "", "formal")}
           >
             {t("chat.inlineAiPresetPolish")}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="plain"
             className={`chat-inline-ai-chip${ai.activePreset === "concise" ? " is-active" : ""}`}
             disabled={ai.busy}
             onClick={() => ai.runAssist("shorten", "concise", "", "concise")}
           >
             {t("chat.inlineAiPresetConcise")}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="plain"
             className={`chat-inline-ai-chip${ai.activePreset === "draft" ? " is-active" : ""}`}
             disabled={ai.busy}
             onClick={() => ai.runAssist("draft", "professional", "", "draft")}
           >
             {t("chat.inlineAiPresetDraft")}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="plain"
             className="chat-capsule-chip-remove"
             aria-label={t("common.close")}
             onClick={closeCard}
           >
             <Icon name="x" size={12} />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -118,17 +119,17 @@ export function ChatComposerInlineAi() {
 
       {ai.preview && !ai.busy && (
         <div className="chat-inline-ai-foot">
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className="chat-meta-pill-btn"
             onClick={ai.regenerate}
           >
             <Icon name="refresh" size={11} />
             <span>{t("chat.inlineAiRetry")}</span>
-          </button>
+          </Button>
           <div className="row" style={{ gap: 6 }}>
-            <button
-              type="button"
+            <Button
+              variant="plain"
               className="chat-meta-pill-btn"
               onClick={() => {
                 const cur = chat.composerText.trim();
@@ -139,17 +140,16 @@ export function ChatComposerInlineAi() {
               }}
             >
               {t("chat.inlineAiAppend")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-sm btn-primary"
+            </Button>
+            <Button
+              size="sm"
               onClick={() => {
                 chat.setComposerText(ai.preview.trim());
                 closeCard();
               }}
             >
               {t("chat.inlineAiReplace")}
-            </button>
+            </Button>
           </div>
         </div>
       )}

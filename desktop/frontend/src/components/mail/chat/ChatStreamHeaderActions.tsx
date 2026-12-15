@@ -1,3 +1,4 @@
+import { Button } from "../../ui/button";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
 import { useChatView } from "../../../state/ChatViewContext";
@@ -26,8 +27,8 @@ export function ChatStreamHeaderActions({
     <div className="chat-header-actions">
       {!isGroup && (
         <Tooltip label={moveLabel}>
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className="chat-header-btn"
             aria-label={moveLabel}
             onClick={() =>
@@ -41,13 +42,13 @@ export function ChatStreamHeaderActions({
             {showBtnText && (
               <span className="chat-hdr-btn-label">{moveLabel}</span>
             )}
-          </button>
+          </Button>
         </Tooltip>
       )}
 
       <Tooltip label={t("chat.searchInChatTip")}>
-        <button
-          type="button"
+        <Button
+          variant="plain"
           className={`chat-header-btn${chat.inChatSearchOpen ? " is-active" : ""}`}
           aria-label={t("chat.searchInChatTip")}
           onClick={() => {
@@ -61,12 +62,12 @@ export function ChatStreamHeaderActions({
               {t("chat.headerActionSearch")}
             </span>
           )}
-        </button>
+        </Button>
       </Tooltip>
 
       <Tooltip label={t("chat.bilingualToggleTip")}>
-        <button
-          type="button"
+        <Button
+          variant="plain"
           className={`chat-header-btn${chat.bilingualMode ? " is-active" : ""}`}
           aria-label={t("chat.bilingualToggleTip")}
           onClick={() => chat.toggleBilingualStream(detail.messages)}
@@ -77,13 +78,13 @@ export function ChatStreamHeaderActions({
               {t("chat.headerActionBilingual")}
             </span>
           )}
-        </button>
+        </Button>
       </Tooltip>
 
       {detail.defaultReplyMailId && (
         <Tooltip label={t("chat.openClassicReaderTip")}>
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className="chat-header-btn"
             aria-label={t("chat.openClassicReaderTip")}
             onClick={() => {
@@ -109,13 +110,13 @@ export function ChatStreamHeaderActions({
                 {t("chat.headerActionMail")}
               </span>
             )}
-          </button>
+          </Button>
         </Tooltip>
       )}
 
       <Tooltip label={t("chat.toggleProfileTip")}>
-        <button
-          type="button"
+        <Button
+          variant="plain"
           className={`chat-header-btn${chat.profileSidebarOpen ? " is-active" : ""}`}
           aria-label={t("chat.toggleProfileTip")}
           onClick={() => chat.setProfileSidebarOpen(!chat.profileSidebarOpen)}
@@ -126,7 +127,7 @@ export function ChatStreamHeaderActions({
               {t("chat.headerActionProfile")}
             </span>
           )}
-        </button>
+        </Button>
       </Tooltip>
     </div>
   );
