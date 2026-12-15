@@ -1,3 +1,4 @@
+import { Kbd } from "../ui/kbd";
 import {
   useCallback,
   useEffect,
@@ -170,9 +171,9 @@ export function Tooltip({
               <span className="tooltip-badge">{badge}</span>
             )}
             {shortcut && (
-              <kbd className="tooltip-kbd">
+              <Kbd className="tooltip-kbd">
                 {formatPlatformShortcut(shortcut, isMacClient())}
-              </kbd>
+              </Kbd>
             )}
           </div>,
           document.body,
