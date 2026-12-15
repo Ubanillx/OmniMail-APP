@@ -1,3 +1,5 @@
+import { peekAttachment } from "./attachmentPreview";
+import { Button } from "../../ui/button";
 import { useI18n } from "../../../i18n";
 import type { AttachmentItem } from "../../../types/mail";
 import { AsyncStateGlyph } from "../../common/AsyncStateGlyph";
@@ -37,15 +39,17 @@ export function AttachmentCardRow({
           alignItems: "center",
           gap: 10,
           minWidth: 0,
-          cursor: att.kind === "image" ? "pointer" : undefined,
+          cursor: att.kind === "image" ? "zoom-in" : undefined,
         }}
+        data-image={att.kind === "image" || undefined}
+        onPointerEnter={(event) => peekAttachment(event, att)}
         onClick={att.kind === "image" ? onPreview : undefined}
       >
         <span
           style={{
             width: 34,
             height: 34,
-            borderRadius: 8,
+            borderRadius: "var(--radius-sm)",
             background: "var(--bg-selected)",
             color:
               phase === "just-ready"
@@ -84,10 +88,10 @@ export function AttachmentCardRow({
       </div>
 
       <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           aria-busy={phase === "downloading" ? "true" : undefined}
-          className="btn btn-sm btn-secondary"
           onClick={onPreview}
         >
           {phase === "downloading" ? (
@@ -109,17 +113,16 @@ export function AttachmentCardRow({
               <Icon name="eye" size={13} /> {t("reader.attPreviewBtn")}
             </>
           )}
-        </button>
+        </Button>
         <Tooltip label={t("reader.attSaveToLocalTip")} placement="top">
-          <button
-            type="button"
-            className="icon-btn icon-btn-bordered"
+          <Button
+            variant="iconOutline"
             style={{ width: 28, height: 28 }}
             aria-label={t("reader.attSaveAria", { name: att.name })}
             onClick={onSaveAs}
           >
             <Icon name="download" size={13} />
-          </button>
+          </Button>
         </Tooltip>
       </div>
     </div>
