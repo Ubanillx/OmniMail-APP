@@ -23,8 +23,7 @@ export const muse = {
   loginStageIdle: "Not signed in",
   loginStageOpen: "Signing in",
   loginStageDone: "Signed in",
-  loginCardDesc:
-    "Authenticate on muse.ai in an isolated window — no manual cookie copying",
+  loginCardDesc: "Sign in to muse.ai in a separate window.",
   openLoginWindowBtn: "Open Muse Sign-In Window",
   reopenLoginWindowBtn: "Reopen Sign-In Window",
   verifiedEmailLabel: "Verified Email Address",
@@ -34,8 +33,7 @@ export const muse = {
   accountNameLabel: "Account Name",
   accountNamePlaceholder: "e.g. Muse Personal",
   connectionModeLabel: "Connection Mode",
-  connectionModeValue:
-    "Built-in native gateway (automatic handshake · read-only mail)",
+  connectionModeValue: "Read-only mailbox",
   infoBannerTitle:
     "OmniMail verifies the @muse.ai mailbox bound to this sign-in session",
   infoBannerDesc:
@@ -72,8 +70,7 @@ export const muse = {
   copyMailboxBtn: "Copy Address",
   copiedMailboxToast: "Copied Muse Mail address: {email}",
   readOnlyModeBadge: "Read-only",
-  footerSyncedStatus:
-    "Muse Mail · Refreshed at {time} (In-memory read-only session)",
+  footerSyncedStatus: "Last refreshed {time} · Read only",
   footerIdleStatus: "Muse Mail · In-memory read-only session",
   loadMoreBtn: "Load more",
   loadingMoreBtn: "Loading more…",

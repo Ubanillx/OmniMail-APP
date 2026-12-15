@@ -20,7 +20,7 @@ export const workbuddy: typeof zhWB = {
   prepFootnote:
     "Provider sign-in and security steps may change; follow official documentation.",
   footerNote:
-    "Tokens are encrypted locally in the active workspace vault and can be unlinked anytime in Settings.",
+    "Sign-in details are encrypted in this workspace. Disconnect in Settings.",
 
   authFieldLabel: "Browser Authorization",
   authCardTitle: "Tencent WorkBuddy Official Authorization",
@@ -57,13 +57,11 @@ export const workbuddy: typeof zhWB = {
   defaultAccountName: "WorkBuddy Agent Mail",
 
   connectionModeLabel: "Connection Mode",
-  connectionModeValue:
-    "Native REST Gateway (HTTPS Auto-Refresh · Mail History & Attachments)",
+  connectionModeValue: "View messages and download attachments",
 
   infoBannerTitle:
     "Token validity and Agent Mail aliases are verified before connecting",
-  infoBannerDesc:
-    "Tokens are encrypted locally in the active workspace vault and can be unlinked anytime in Settings.",
+  infoBannerDesc: "Disconnect this account in Settings.",
   infoBannerReadyDesc:
     "Detected primary alias {email}. Click 'Complete & Connect' below to browse mail records.",
 
