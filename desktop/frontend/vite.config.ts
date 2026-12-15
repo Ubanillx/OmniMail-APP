@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
 import { env } from "node:process";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -9,6 +11,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65_535) {
 }
 
 export default defineConfig({
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   base: "./",
   build: {
     chunkSizeWarningLimit: 1200,
@@ -18,5 +21,5 @@ export default defineConfig({
     port,
     strictPort: true,
   },
-  plugins: [react(), wails("./bindings")],
+  plugins: [react(), tailwindcss(), wails("./bindings")],
 });

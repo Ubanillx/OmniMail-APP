@@ -7,3 +7,4 @@
 - [ADR-003：Linux 多格式分发选型（DEB、Arch Linux 与轻量 AppImage）](ADR-003-linux-package-formats.md)
 - [ADR-004：本地桌面三智能体统一驱动与会话级 MCP 遥控选型](ADR-004-multi-agent-copilot-mcp.md)
 - [ADR-005：桌面端写信富文本编辑器采用 Headless TipTap v3（ProseMirror）](ADR-005-compose-tiptap-rich-editor.md)
+- [ADR-006：桌面端采用 shadcn/ui 源码组件与现有主题变量](ADR-006-desktop-ui-components.md)
