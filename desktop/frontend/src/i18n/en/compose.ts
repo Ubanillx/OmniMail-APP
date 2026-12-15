@@ -61,7 +61,7 @@ export const compose = {
   recipientPlaceholder: "Enter name or email, press Enter…",
   scheduleHeading: "Schedule Send",
   scheduleSubtitle:
-    "Queued locally and delivered automatically via the locked sender account",
+    "The selected account will send this message at the scheduled time.",
   scheduleFooterHint: "Persists across app restarts",
   confirmTimeBtn: "Schedule",
   customScheduleLabel: "Custom date & time",

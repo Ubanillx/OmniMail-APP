@@ -1,3 +1,6 @@
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 import { useEffect, useState } from "react";
 import { useI18n } from "../../i18n";
 import { contactApi } from "../../services/backendClient";
@@ -81,18 +84,19 @@ export function RecipientInputRow({
             >
               <span className={`recipient-chip${invalid ? " invalid" : ""}`}>
                 <span>{token}</span>
-                <button
-                  type="button"
+                <Button
+                  variant="plain"
                   aria-label={t("compose.removeRecipientAria", { token })}
                   onClick={() => onChange(values.filter((v) => v !== token))}
                 >
                   <Icon name="x" size={12} />
-                </button>
+                </Button>
               </span>
             </Tooltip>
           );
         })}
-        <input
+        <Input
+          variant="plain"
           type="text"
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -133,9 +137,9 @@ export function RecipientInputRow({
           }}
         >
           {suggestions.map((c) => (
-            <button
+            <Button
+              variant="plain"
               key={c.id}
-              type="button"
               className="context-menu-item"
               onMouseDown={(e) => {
                 e.preventDefault();
@@ -146,8 +150,8 @@ export function RecipientInputRow({
                 <div style={{ fontWeight: 600 }}>{c.name}</div>
                 <div className="text-xs text-muted">{c.email}</div>
               </div>
-              {c.vip && <span className="pill pill-warning">VIP</span>}
-            </button>
+              {c.vip && <Badge variant="warning">VIP</Badge>}
+            </Button>
           ))}
         </div>
       )}
