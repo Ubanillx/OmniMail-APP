@@ -1,3 +1,4 @@
+import { Input } from "../ui/input";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import {
@@ -123,8 +124,7 @@ export function RuleEditorModal({ ruleId }: { ruleId?: string }) {
       }
     >
       <RuleFieldRow label={t("overlays.ruleNameLabel")}>
-        <input
-          className="input"
+        <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={t("overlays.ruleNamePlaceholder")}
@@ -152,8 +152,7 @@ export function RuleEditorModal({ ruleId }: { ruleId?: string }) {
           />
         </RuleFieldRow>
         <RuleFieldRow label={t("overlays.ruleCondValLabel")}>
-          <input
-            className="input"
+          <Input
             value={conditionValue}
             onChange={(e) => setConditionValue(e.target.value)}
             placeholder={t("overlays.ruleCondValPlaceholder")}
@@ -171,8 +170,7 @@ export function RuleEditorModal({ ruleId }: { ruleId?: string }) {
           />
         </RuleFieldRow>
         <RuleFieldRow label={t("overlays.ruleTargetLabelId")}>
-          <input
-            className="input"
+          <Input
             value={actionTarget}
             onChange={(e) => setActionTarget(e.target.value)}
             placeholder={t("overlays.ruleTargetLabelPlaceholder")}

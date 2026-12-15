@@ -22,12 +22,12 @@ export const overlaysPrimary = {
   cmdProfilesHint: "Active: {name}",
   cmdThemeDarkTitle: "Switch to Dark mode",
   cmdThemeLightTitle: "Switch to Light mode",
-  cmdThemeHint: "Toggle workspace appearance immediately",
+  cmdThemeHint: "Switch between light and dark mode",
   cmdAiHideTitle: "Hide Omni AI",
   cmdAiShowTitle: "Show Omni AI",
   cmdAiHint: "Toggle the Omni AI assistant panel",
   cmdAdvSearchTitle: "Open Advanced Search",
-  cmdAdvSearchHint: "Combine filters with local SQLite FTS5 trigram search",
+  cmdAdvSearchHint: "Filter by sender, date or attachment",
   cmdContactsTitle: "Open Contacts & Directory",
   cmdContactsHint: "Manage VIP senders, duplicates, vCard, and blacklist",
   cmdAddAccTitle: "Add new mail account",
@@ -41,7 +41,7 @@ export const overlaysPrimary = {
     "Inspect disk usage, clear attachment cache, or export backup",
   cmdAccountOnlyTitle: "Account only: {name}",
   cmdFtsSearchTitle: "Full-text search across all mail: “{query}”",
-  cmdFtsSearchHint: "Millisecond local SQLite FTS5 trigram query",
+  cmdFtsSearchHint: "Search mail on this device",
   advSearchHeading: "Advanced Search",
   advSearchSubtitle:
     "Instant local full-text search across all connected mailboxes",
@@ -91,8 +91,7 @@ export const overlaysPrimary = {
   labelColorSwatchAria: "Color {hex}",
   labelNewPlaceholder: "e.g. Follow-up, Release QA",
   sourceHeading: "Raw Headers & Source",
-  sourceSubtitle:
-    "Decompressed RFC5322 source and routing hops from local CAS .eml.zst",
+  sourceSubtitle: "View the original message and its delivery path.",
   sourceTruncatedHint:
     "Long attachment segments truncated — export .eml for full bytes",
   sourceVerifyHint: "Inspect SPF / DKIM / Received routing hops",
@@ -112,7 +111,7 @@ export const overlaysPrimary = {
     "Include full conversation history and attachment list when printing",
   attFromMailSub: "{size} · From “{subject}”",
   attPreviewFooterHint:
-    "Read-only local stream preview · Attachment contents are never sent to AI",
+    "Read-only preview. Attachment contents are not shared with AI.",
   attOpenSystemAppBtn: "Open in system app",
   attSaveAsBtn: "Save as…",
   attPreviewScrollLabel: "Attachment preview",

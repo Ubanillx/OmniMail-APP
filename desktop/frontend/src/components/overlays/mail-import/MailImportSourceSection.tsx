@@ -1,3 +1,4 @@
+import { Button } from "../../ui/button";
 import { useI18n } from "../../../i18n";
 import { formatBytes } from "../../../state/storageHelpers";
 import type { MailImportScanSummary } from "../../../types/mailImport";
@@ -26,21 +27,21 @@ export function MailImportSourceSection({
           {t("mailImport.sourceSectionTitle")}
         </strong>
         {hasFiles && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
+          <Button
+            variant="ghost"
+            size="sm"
             disabled={scanning}
             onClick={onClear}
           >
             {t("mailImport.clearSourceBtn")}
-          </button>
+          </Button>
         )}
       </div>
 
       <div className="mail-import-actions">
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={scanning}
           onClick={onPickDirectory}
         >
@@ -48,16 +49,16 @@ export function MailImportSourceSection({
           {scanning
             ? t("mailImport.scanningBtn")
             : t("mailImport.pickDirectoryBtn")}
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={scanning}
           onClick={onPickFiles}
         >
           <Icon name="file" size={14} />
           {t("mailImport.pickFilesBtn")}
-        </button>
+        </Button>
       </div>
 
       {hasFiles && summary ? (

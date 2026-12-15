@@ -1,3 +1,4 @@
+import { Badge } from "../ui/badge";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import { formatByteSize, formatSpeedBps } from "../../utils/updateFormat";
@@ -40,8 +41,9 @@ export function UpdateFlowModalBody({
                 ? t("overlays.updateFoundVersionTitle", { version: latestVer })
                 : t("overlays.updateCurrentLatestTitle")}
         </strong>
-        <span
-          className={`pill ${
+        <Badge
+          variant="base"
+          className={`${
             checking
               ? "pill-accent"
               : checkError || flowState === "error"
@@ -58,7 +60,7 @@ export function UpdateFlowModalBody({
               : checkResult?.hasUpdate
                 ? t("overlays.updateBadgeHasUpdate")
                 : t("overlays.updateBadgeLatest")}
-        </span>
+        </Badge>
       </div>
 
       {(checkError || flowState === "error") && (

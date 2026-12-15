@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { mailApi, parseBackendError } from "../../services/backendClient";
 import { useApp } from "../../state/AppContext";
@@ -68,21 +69,16 @@ export function AttachmentPreviewModal({
             {t("overlays.attPreviewFooterHint")}
           </span>
           <div className="row" style={{ gap: 8 }}>
-            <button
-              type="button"
-              className="btn btn-secondary"
+            <Button
+              variant="secondary"
               onClick={() => void handleOpenExternal()}
             >
               <Icon name="external" size={13} />{" "}
               {t("overlays.attOpenSystemAppBtn")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => void handleSaveAs()}
-            >
+            </Button>
+            <Button onClick={() => void handleSaveAs()}>
               <Icon name="download" size={14} /> {t("overlays.attSaveAsBtn")}
-            </button>
+            </Button>
           </div>
         </>
       }
