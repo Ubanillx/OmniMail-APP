@@ -174,10 +174,8 @@ function OmniMailShell() {
         <LaunchSplash
           waiting={splash.phase === "waiting"}
           exiting={splash.phase === "exiting"}
-          progress={splash.progress}
           isSlowLoad={splash.isSlowLoad}
           statusText={splash.statusText}
-          version={updateStore.buildInfo.version}
         />
       )}
     </div>

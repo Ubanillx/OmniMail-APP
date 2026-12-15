@@ -103,11 +103,9 @@ export const topbar = {
   webPreviewWindowToast:
     "Window controls require the desktop client in web preview mode",
   splashAria: "Loading OmniMail",
-  splashSubtitle:
-    "Unified Multi-Account Inbox · Local-First · Privacy-Clear AI Workspace",
-  splashLoadingAccounts: "Loading encrypted local index & {count} accounts…",
-  splashRestoringCache: "Restoring local mail cache…",
-  splashCheckingKeyring: "Verifying local vault & sync status…",
+  splashLoadingAccounts: "Loading {count} accounts…",
+  splashRestoringCache: "Loading mail…",
+  splashCheckingKeyring: "Preparing your inbox…",
   offlineBannerTitle: "Offline mode · Viewing encrypted local cache",
   offlineBannerDesc:
     "Outgoing messages are saved here and sent when you reconnect.",
