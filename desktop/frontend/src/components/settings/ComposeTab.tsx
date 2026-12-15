@@ -1,3 +1,4 @@
+import { SettingsGroup } from "./SettingsGroup";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { accountApi, parseBackendError } from "../../services/backendClient";
@@ -47,7 +48,7 @@ function ComposeSignatureCard({ activeAcc }: { activeAcc: EmailAccount }) {
   };
 
   return (
-    <div className="settings-card">
+    <div className="settings-card compose-signature-card">
       <div className="row-between">
         <strong style={{ fontSize: 14 }}>
           {t("settings.defaultAccountSignatureHeading", {
@@ -170,10 +171,16 @@ export function ComposeTab() {
       </div>
 
       {activeAcc && (
-        <ComposeSignatureCard
-          key={`${activeAcc.id}:${activeAcc.signature}:${activeAcc.signatureHtml ?? ""}`}
-          activeAcc={activeAcc}
-        />
+        <SettingsGroup
+          title={t("settings.signatureGroup")}
+          icon="pencil"
+          summary={resolveSidebarAccountTitle(activeAcc, lang)}
+        >
+          <ComposeSignatureCard
+            key={`${activeAcc.id}:${activeAcc.signature}:${activeAcc.signatureHtml ?? ""}`}
+            activeAcc={activeAcc}
+          />
+        </SettingsGroup>
       )}
     </div>
   );
