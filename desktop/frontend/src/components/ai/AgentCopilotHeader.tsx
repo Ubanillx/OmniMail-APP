@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import type { AgentSession } from "../../types/agent";
 import type { AgentCredentialMode } from "../../types/settings";
@@ -68,36 +69,36 @@ export function AgentCopilotHeader({
               onNewSession={onNewSession}
             />
             <Tooltip label={t("agentCopilot.newSessionBtn")}>
-              <button
-                type="button"
-                className="btn-icon agent-hdr-icon-btn"
+              <Button
+                variant="iconCompact"
+                className="agent-hdr-icon-btn"
                 aria-label={t("agentCopilot.newSessionBtn")}
                 onClick={onNewSession}
               >
                 <Icon name="plus" size={13} />
-              </button>
+              </Button>
             </Tooltip>
           </>
         )}
         <Tooltip label={t("ai.settingsTip")}>
-          <button
-            type="button"
-            className="btn-icon agent-hdr-icon-btn"
+          <Button
+            variant="iconCompact"
+            className="agent-hdr-icon-btn"
             aria-label={t("ai.settingsTip")}
             onClick={onOpenSettings}
           >
             <Icon name="sliders" size={13} />
-          </button>
+          </Button>
         </Tooltip>
         <Tooltip label={t("agentCopilot.closeAria")} shortcut="Esc">
-          <button
-            type="button"
-            className="btn-icon agent-hdr-icon-btn"
+          <Button
+            variant="iconCompact"
+            className="agent-hdr-icon-btn"
             aria-label={t("agentCopilot.closeAria")}
             onClick={onClose}
           >
             <Icon name="x" size={13} />
-          </button>
+          </Button>
         </Tooltip>
       </div>
     </div>

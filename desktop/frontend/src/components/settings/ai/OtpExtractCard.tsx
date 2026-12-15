@@ -1,3 +1,5 @@
+import { Badge } from "../../ui/badge";
+import { Button } from "../../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../../i18n";
 import { parseBackendError } from "../../../services/backendClient";
@@ -55,7 +57,7 @@ export function OtpExtractCard() {
           {t("otp.title")}
         </strong>
         {cloud && !settings.otpCloudflareEndpoint && (
-          <span className="pill pill-accent">{t("otp.zeroRetention")}</span>
+          <Badge variant="accent">{t("otp.zeroRetention")}</Badge>
         )}
       </div>
       <SwitchRow
@@ -76,9 +78,9 @@ export function OtpExtractCard() {
           aria-label={t("otp.title")}
         >
           {(["clairic", "local"] as const).map((engine) => (
-            <button
+            <Button
+              variant="plain"
               key={engine}
-              type="button"
               className={`otp-seg-btn${settings.otpEngine === engine ? " is-active" : ""}`}
               aria-pressed={settings.otpEngine === engine}
               disabled={busy || !!consent}
@@ -91,7 +93,7 @@ export function OtpExtractCard() {
               }}
             >
               {t(engine === "clairic" ? "otp.cloud" : "otp.local")}
-            </button>
+            </Button>
           ))}
         </div>
         <p
@@ -106,24 +108,23 @@ export function OtpExtractCard() {
         </p>
         {consent && (
           <div className="otp-actions">
-            <button
-              type="button"
+            <Button
+              size="sm"
               disabled={busy}
-              className="btn btn-primary btn-sm"
               onClick={() =>
                 void save(consent).then((ok) => ok && setConsent(undefined))
               }
             >
               {t("otp.confirm")}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
               disabled={busy}
-              className="btn btn-secondary btn-sm"
               onClick={() => setConsent(undefined)}
             >
               {t("otp.cancel")}
-            </button>
+            </Button>
           </div>
         )}
       </div>

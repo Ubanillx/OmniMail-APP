@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useLayoutEffect, useRef } from "react";
 import { useI18n } from "../../i18n";
 import type { AgentModelOption, AgentSkillMeta } from "../../types/agent";
@@ -66,13 +67,13 @@ export function AgentComposerBox({
           <div className="agent-composer-chip-row">
             <span className="agent-active-skill-chip">
               <code>/{selectedSkillId}</code>
-              <button
-                type="button"
+              <Button
+                variant="plain"
                 aria-label={t("agentCopilot.clearSkillChipAria")}
                 onClick={onClearSkill}
               >
                 <Icon name="x" size={10} />
-              </button>
+              </Button>
             </span>
           </div>
         )}
@@ -121,22 +122,22 @@ export function AgentComposerBox({
           </div>
 
           {isRunning ? (
-            <button
-              type="button"
+            <Button
+              variant="plain"
               className="agent-interrupt-btn"
               onClick={onInterrupt}
             >
               {t("agentCopilot.interruptBtn")}
-            </button>
+            </Button>
           ) : (
-            <button
-              type="button"
-              className="btn btn-primary btn-sm agent-send-btn"
+            <Button
+              size="sm"
+              className="agent-send-btn"
               disabled={!canSend}
               onClick={onSend}
             >
               {t("agentCopilot.sendBtn")}
-            </button>
+            </Button>
           )}
         </div>
       </div>

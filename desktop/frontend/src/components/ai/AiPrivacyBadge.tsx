@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import { resolveMailSensitiveBlock } from "../../state/sensitiveGuardState";
@@ -37,8 +38,8 @@ export function AiPrivacyBadge() {
 
   return (
     <div className="ai-privacy-wrap">
-      <button
-        type="button"
+      <Button
+        variant="plain"
         className="ai-privacy-pill"
         title={foreign && suffix ? `${label}${suffix}` : label}
         onClick={() => workspace.setOverlay({ type: "settings", tab: "ai" })}
@@ -48,7 +49,7 @@ export function AiPrivacyBadge() {
           <span className="truncate">{label}</span>
         </span>
         <Icon name="chevronRight" size={12} />
-      </button>
+      </Button>
       {showOverrideBar && mail && (
         <AiSensitiveOverrideBar
           onRevoke={() => aiStore.revokeSensitiveOverride(mail.id)}

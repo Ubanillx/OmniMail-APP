@@ -85,7 +85,7 @@ it("思考摘要与 MCP 工具轨迹均保持常驻手风琴过渡壳体、箭�
 
   // 1. 冗余的 Run mcp_omnimail_* 回声被收敛为权威审计的 2 步
   expect(document.querySelector(".agent-trace-head")?.textContent).toContain(
-    "MCP 工具协同与界面遥控轨迹 (2 步)",
+    "操作记录（2 步）",
   );
   expect(document.querySelectorAll(".agent-trace-row")).toHaveLength(2);
 

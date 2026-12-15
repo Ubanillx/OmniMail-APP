@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import type { AgentToolTraceItem } from "../../types/agent";
@@ -42,8 +43,8 @@ export function AgentToolTraceCard({
 
   return (
     <div className="agent-trace-card" data-open={expanded ? "true" : "false"}>
-      <button
-        type="button"
+      <Button
+        variant="plain"
         className="agent-trace-head"
         aria-expanded={expanded}
         onClick={() => setExpanded((v) => !v)}
@@ -57,7 +58,7 @@ export function AgentToolTraceCard({
         <span className="agent-trace-audited">
           {t("agentCopilot.toolTraceAudited")}
         </span>
-      </button>
+      </Button>
 
       <AgentCollapsePanel open={expanded}>
         <div className="agent-trace-list">
@@ -99,24 +100,24 @@ export function AgentToolTraceCard({
                     </span>
                   )}
                   {hasApproval ? (
-                    <button
-                      type="button"
+                    <Button
+                      variant="plain"
                       className="agent-approval-gate-btn"
                       onClick={() => {
                         if (item.approvalId) onFocusApproval(item.approvalId);
                       }}
                     >
                       {t("agentCopilot.toolTracePendingApproval")}
-                    </button>
+                    </Button>
                   ) : item.draftId ? (
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       style={{ height: 20, padding: "0 6px", fontSize: 10 }}
                       onClick={() => onOpenDraft(item.draftId!)}
                     >
                       {t("agentCopilot.toolTraceOpenDraft")}
-                    </button>
+                    </Button>
                   ) : (
                     <span className="text-muted" style={{ fontSize: 10 }}>
                       {statusText(item.status)}

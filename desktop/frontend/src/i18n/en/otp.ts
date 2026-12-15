@@ -1,4 +1,6 @@
 export const otp = {
+  tokenHint: "Enter your Cloudflare API token",
+  accountHint: "Enter the 32-character Cloudflare account ID",
   title: "Verification code extraction",
   enable: "Extract codes from new email",
   privacy:

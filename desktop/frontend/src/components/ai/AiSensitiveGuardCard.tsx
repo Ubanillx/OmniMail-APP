@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n/index.ts";
 import type { SensitiveBlockTier } from "../../state/sensitiveGuardState.ts";
 import { Icon } from "../common/Icon.tsx";
@@ -57,15 +58,15 @@ export function AiSensitiveGuardCard({
         </div>
       ) : (
         <>
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className="ai-sensitive-allow-btn"
             disabled={busy}
             onClick={onAllowOnce}
           >
             <Icon name="shield" size={14} />
             <span>{t("ai.softBlockAllowBtn")}</span>
-          </button>
+          </Button>
           <div className="ai-sensitive-footnote">{t("ai.softBlockFooter")}</div>
         </>
       )}
@@ -81,13 +82,13 @@ export function AiSensitiveOverrideBar({ onRevoke }: { onRevoke: () => void }) {
         <span className="ai-override-dot" aria-hidden="true" />
         <span className="truncate">{t("ai.overrideActiveLabel")}</span>
       </span>
-      <button
-        type="button"
+      <Button
+        variant="plain"
         className="ai-override-revoke-btn"
         onClick={onRevoke}
       >
         {t("ai.overrideRevokeBtn")}
-      </button>
+      </Button>
     </div>
   );
 }

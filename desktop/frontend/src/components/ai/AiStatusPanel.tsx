@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n, type TranslationKey } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import type { AiRunStatus } from "../../types/workspace";
@@ -72,14 +73,14 @@ export function AiStatusPanel({
             {t("ai.processingPrivacyHint")}
           </span>
         </div>
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm"
+        <Button
+          variant="ghost"
+          size="sm"
           style={{ flexShrink: 0 }}
           onClick={() => aiStore.stopGeneration()}
         >
           {t("ai.stopGenerating")}
-        </button>
+        </Button>
         <span className="agent-thinking-sweep-bar" aria-hidden="true" />
       </div>
     );
@@ -98,9 +99,9 @@ export function AiStatusPanel({
         {status === "error" && detail ? detail : t(meta.detailKey)}
       </div>
       <div className="row">
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => {
             if (status === "invalid-key" || status === "quota-exceeded") {
               workspace.setOverlay({ type: "settings", tab: "ai" });
@@ -114,14 +115,10 @@ export function AiStatusPanel({
           }}
         >
           {t(meta.actionKey)}
-        </button>
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm"
-          onClick={aiStore.dismissStatus}
-        >
+        </Button>
+        <Button variant="ghost" size="sm" onClick={aiStore.dismissStatus}>
           {t("ai.dismissBtn")}
-        </button>
+        </Button>
       </div>
     </div>
   );

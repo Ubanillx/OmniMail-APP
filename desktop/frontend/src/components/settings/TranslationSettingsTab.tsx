@@ -81,84 +81,74 @@ export function TranslationSettingsTab({ onOpenAi }: { onOpenAi: () => void }) {
           onChange={(translationEnabled) => void save({ translationEnabled })}
         />
       </div>
-      <TranslationEngineFields
-        key={JSON.stringify([
-          workspace.activeProfileId,
-          settings.translationProvider,
-          settings.translationEndpoint,
-          settings.translationTimeoutSec,
-        ])}
-        settings={settings}
-        saving={saving}
-        save={save}
-        onOpenAi={onOpenAi}
-      >
-        <div className="settings-row">
-          <div className="translation-row-copy">
-            <div className="translation-row-title">
-              {t("settings.transDefaultTargetTitle")}
+      <div className="settings-stack" hidden={!settings.translationEnabled}>
+        <TranslationEngineFields
+          key={JSON.stringify([
+            workspace.activeProfileId,
+            settings.translationProvider,
+            settings.translationEndpoint,
+            settings.translationTimeoutSec,
+          ])}
+          settings={settings}
+          saving={saving}
+          save={save}
+          onOpenAi={onOpenAi}
+        >
+          <div className="settings-row">
+            <div className="translation-row-copy">
+              <div className="translation-row-title">
+                {t("settings.transDefaultTargetTitle")}
+              </div>
             </div>
-            <div className="text-xs text-muted">
-              {t("settings.transDefaultTargetDesc")}
-            </div>
+            <CustomSelect
+              ariaLabel={t("settings.transDefaultTargetTitle")}
+              searchLabel={t("settings.transSearchLangLabel")}
+              minMenuWidth={236}
+              value={preferences.target}
+              options={targetLanguageOptions}
+              onChange={(value) => {
+                if (isLanguage(value))
+                  savePreferences({ ...preferences, target: value });
+              }}
+            />
           </div>
-          <CustomSelect
-            ariaLabel={t("settings.transDefaultTargetTitle")}
-            searchLabel={t("settings.transSearchLangLabel")}
-            minMenuWidth={236}
-            value={preferences.target}
-            options={targetLanguageOptions}
-            onChange={(value) => {
-              if (isLanguage(value))
-                savePreferences({ ...preferences, target: value });
-            }}
+        </TranslationEngineFields>
+        <div className="settings-card">
+          <strong>{t("settings.transLayoutBehaviorSection")}</strong>
+          <div className="settings-row">
+            <div className="translation-row-copy">
+              <div className="translation-row-title">
+                {t("settings.transDefaultModeTitle")}
+              </div>
+            </div>
+            <CustomSelect
+              ariaLabel={t("settings.transDefaultModeTitle")}
+              minMenuWidth={248}
+              value={preferences.mode}
+              options={displayModeOptions}
+              onChange={(value) =>
+                savePreferences({
+                  ...preferences,
+                  mode: value === "bilingual" ? "bilingual" : "translated",
+                })
+              }
+            />
+          </div>
+          <SwitchRow
+            heading={t("settings.transSyncSubjectTitle")}
+            desc={t("settings.transSyncSubjectDesc")}
+            checked={preferences.includeSubject}
+            onChange={(includeSubject) =>
+              savePreferences({ ...preferences, includeSubject })
+            }
           />
         </div>
-      </TranslationEngineFields>
+      </div>
       {error && (
         <p className="text-xs" role="alert">
           {error}
         </p>
       )}
-      <div className="settings-card">
-        <strong>{t("settings.transLayoutBehaviorSection")}</strong>
-        <div className="settings-row">
-          <div className="translation-row-copy">
-            <div className="translation-row-title">
-              {t("settings.transDefaultModeTitle")}
-            </div>
-            <div className="text-xs text-muted">
-              {t("settings.transDefaultModeDesc")}
-            </div>
-          </div>
-          <CustomSelect
-            ariaLabel={t("settings.transDefaultModeTitle")}
-            minMenuWidth={248}
-            value={preferences.mode}
-            options={displayModeOptions}
-            onChange={(value) =>
-              savePreferences({
-                ...preferences,
-                mode: value === "bilingual" ? "bilingual" : "translated",
-              })
-            }
-          />
-        </div>
-        <SwitchRow
-          heading={t("settings.transSyncSubjectTitle")}
-          desc={t("settings.transSyncSubjectDesc")}
-          checked={preferences.includeSubject}
-          onChange={(includeSubject) =>
-            savePreferences({ ...preferences, includeSubject })
-          }
-        />
-      </div>
-      <div className="settings-card">
-        <strong>{t("settings.transPrivacyCacheSection")}</strong>
-        <span className="text-xs text-muted">
-          {t("settings.transPrivacyCacheDesc")}
-        </span>
-      </div>
     </div>
   );
 }

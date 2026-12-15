@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { profileApi } from "../../services/backendClient";
@@ -58,9 +59,9 @@ export function PrivacyTab({ openOtp }: { openOtp: () => void }) {
         <strong style={{ fontSize: 14 }}>{t("settings.privacySection")}</strong>
         <div className="settings-row">
           <strong>{t("otp.title")}</strong>
-          <button type="button" className="btn btn-sm" onClick={openOtp}>
+          <Button variant="base" size="sm" onClick={openOtp}>
             {t(`otp.${otpStatus}`)} →
-          </button>
+          </Button>
         </div>
         <SwitchRow
           heading={t("settings.privacyBlockRemoteTitle")}
@@ -108,13 +109,9 @@ export function PrivacyTab({ openOtp }: { openOtp: () => void }) {
             </div>
           </div>
           {trustedDomains.length > 0 && (
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={handleClearTrusted}
-            >
+            <Button variant="secondary" size="sm" onClick={handleClearTrusted}>
               {t("externalLink.settingsClearBtn")}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -129,9 +126,9 @@ export function PrivacyTab({ openOtp }: { openOtp: () => void }) {
               {t("settings.privacyWipeDesc")}
             </div>
           </div>
-          <button
-            type="button"
-            className="btn btn-danger btn-sm"
+          <Button
+            variant="destructive"
+            size="sm"
             onClick={() =>
               workspace.setOverlay({
                 type: "danger-confirm",
@@ -140,7 +137,7 @@ export function PrivacyTab({ openOtp }: { openOtp: () => void }) {
             }
           >
             {t("settings.privacyWipeBtn")}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

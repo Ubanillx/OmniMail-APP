@@ -1,3 +1,4 @@
+import { Button } from "../../ui/button";
 import { useEffect, useState } from "react";
 import { formatUnixTimestamp, useI18n } from "../../../i18n";
 import { buildKeySetupExample } from "../../../services/mcpSnippets";
@@ -98,13 +99,12 @@ export function McpClientsCard() {
             {t("mcp.clientsCountBadge", { count: mcpStore.keys.length })}
           </span>
         </div>
-        <button
-          type="button"
-          className="btn btn-primary btn-sm"
+        <Button
+          size="sm"
           onClick={() => mcpStore.setKeyModalMode({ open: true })}
         >
           {t("mcp.newKeyPrimaryBtn")}
-        </button>
+        </Button>
       </div>
 
       {mcpStore.keys.length === 0 ? (
@@ -137,8 +137,8 @@ export function McpClientsCard() {
                 </div>
 
                 <div className="mcp-client-actions">
-                  <button
-                    type="button"
+                  <Button
+                    variant="plain"
                     className="mcp-row-btn is-strong"
                     onClick={() => void handleCopySnippet(k)}
                   >
@@ -147,20 +147,20 @@ export function McpClientsCard() {
                         ? "mcp.copyApiExample"
                         : "mcp.copyConfigBtn",
                     )}
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    variant="plain"
                     className="mcp-row-btn"
                     onClick={() =>
                       mcpStore.setKeyModalMode({ open: true, editing: k })
                     }
                   >
                     {t("mcp.editKeyBtn")}
-                  </button>
+                  </Button>
                   {confirming ? (
                     <>
-                      <button
-                        type="button"
+                      <Button
+                        variant="plain"
                         className="mcp-row-btn is-danger"
                         onClick={() => {
                           setConfirmRevokeId(null);
@@ -168,23 +168,23 @@ export function McpClientsCard() {
                         }}
                       >
                         {t("mcp.confirmRevokeBtn")}
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        variant="plain"
                         className="mcp-row-btn"
                         onClick={() => setConfirmRevokeId(null)}
                       >
                         {t("mcp.cancelBtn")}
-                      </button>
+                      </Button>
                     </>
                   ) : (
-                    <button
-                      type="button"
+                    <Button
+                      variant="plain"
                       className="mcp-row-btn is-quiet-danger"
                       onClick={() => setConfirmRevokeId(k.id)}
                     >
                       {t("mcp.revokeBtn")}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>

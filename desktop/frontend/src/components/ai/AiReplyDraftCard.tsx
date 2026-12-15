@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
@@ -86,16 +87,16 @@ export function AiReplyDraftCard({
                 isEn ? ["en", t("ai.inEnglish")] : ["zh-CN", t("ai.inChinese")],
               ] satisfies ReadonlyArray<readonly [DraftTarget, string]>
             ).map(([value, label]) => (
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 key={value}
-                type="button"
-                className="btn btn-ghost btn-sm"
                 disabled={busy}
                 aria-pressed={targetLanguage === value}
                 onClick={() => setChoice(value)}
               >
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -104,17 +105,12 @@ export function AiReplyDraftCard({
         <>
           <p className="ai-card-text ai-draft-text">{draft}</p>
           <div className="row ai-draft-actions">
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              disabled={busy}
-              onClick={insert}
-            >
+            <Button size="sm" disabled={busy} onClick={insert}>
               {insertLabel}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
               disabled={busy}
               onClick={() =>
                 generate(
@@ -124,20 +120,19 @@ export function AiReplyDraftCard({
               }
             >
               {changeToneLabel}
-            </button>
+            </Button>
           </div>
         </>
       ) : (
         <>
-          <p className="ai-card-text">{t("ai.draftIntro")}</p>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
+          <Button
+            variant="secondary"
+            size="sm"
             disabled={busy}
             onClick={() => generate(generateDraftLabel, "formal")}
           >
             {generateDraftLabel}
-          </button>
+          </Button>
         </>
       )}
     </section>

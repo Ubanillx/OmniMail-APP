@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useState } from "react";
 import Markdown from "react-markdown";
 import { useI18n } from "../../i18n";
@@ -43,8 +44,8 @@ function ReasoningBlock({
       data-running={running ? "true" : "false"}
       data-open={open ? "true" : "false"}
     >
-      <button
-        type="button"
+      <Button
+        variant="plain"
         className="agent-reasoning-toggle"
         aria-expanded={open}
         onClick={() => setUserOpen(!open)}
@@ -58,7 +59,7 @@ function ReasoningBlock({
           {running && <AgentThinkingWave />}
           <AgentCollapseChevron open={open} />
         </span>
-      </button>
+      </Button>
       <AgentCollapsePanel open={open}>
         <div className="agent-reasoning-body">
           {text}

@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { Icon, type IconName } from "../common/Icon";
 
@@ -57,9 +58,9 @@ export function AgentEmptyWelcome({
 
       <div className="agent-welcome-grid">
         {cards.map((card) => (
-          <button
+          <Button
+            variant="plain"
             key={card.title}
-            type="button"
             className="agent-starter-card"
             onClick={() => onQuickPrompt?.(card.prompt, card.skillId)}
           >
@@ -68,7 +69,7 @@ export function AgentEmptyWelcome({
               <strong className="truncate">{card.title}</strong>
             </div>
             <span>{card.desc}</span>
-          </button>
+          </Button>
         ))}
       </div>
     </div>

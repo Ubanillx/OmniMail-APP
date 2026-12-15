@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
@@ -63,31 +64,24 @@ export function AiConsentModal({
       onClose={() => workspace.setOverlay({ type: "none" })}
       footer={
         <>
-          <button
-            type="button"
-            className="btn btn-ghost"
+          <Button
+            variant="ghost"
             onClick={() =>
               workspace.setOverlay({ type: "settings", tab: "ai" })
             }
           >
             {t("ai.consentGoSettings")}
-          </button>
+          </Button>
           <div className="row">
-            <button
-              type="button"
-              className="btn btn-secondary"
+            <Button
+              variant="secondary"
               onClick={() => workspace.setOverlay({ type: "none" })}
             >
               {t("common.cancel")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={!canConfirm}
-              onClick={handleConfirm}
-            >
+            </Button>
+            <Button disabled={!canConfirm} onClick={handleConfirm}>
               {t("ai.consentConfirmBtn")}
-            </button>
+            </Button>
           </div>
         </>
       }

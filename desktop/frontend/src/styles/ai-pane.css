@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 14px;
+  font-size: var(--ui-text-lg);
   font-weight: 700;
   color: var(--text-ink);
 }
@@ -32,11 +32,11 @@
   gap: 8px;
   height: 32px;
   padding: 0 10px;
-  border-radius: 9px;
+  border-radius: var(--corner-9);
   background: var(--bg-card);
   border: 1px solid var(--border-ai);
   color: var(--brand-ai);
-  font-size: 11px;
+  font-size: var(--ui-text-xs);
   font-weight: 500;
   text-align: left;
   min-width: 0;
@@ -51,7 +51,7 @@
   flex-direction: column;
   gap: 7px;
   padding: 11px;
-  border-radius: 11px;
+  border-radius: var(--corner-11);
   background: var(--bg-card);
   border: 1px solid var(--border-default);
   flex-shrink: 0;
@@ -68,7 +68,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--ui-text-sm);
   font-weight: 700;
   color: var(--text-ink);
   min-width: 0;
@@ -76,7 +76,7 @@
 
 .ai-card-text {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--ui-text-sm);
   line-height: 1.55;
   color: var(--text-body);
   overflow-wrap: anywhere;
@@ -88,10 +88,10 @@
   justify-content: space-between;
   gap: 8px;
   padding: 6px 8px;
-  border-radius: 7px;
+  border-radius: var(--corner-7);
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
-  font-size: 11px;
+  font-size: var(--ui-text-xs);
   min-width: 0;
 }
 
@@ -104,8 +104,8 @@
 
 .ai-chat-bubble {
   padding: 9px 11px;
-  border-radius: 10px;
-  font-size: 12px;
+  border-radius: var(--corner-10);
+  font-size: var(--ui-text-sm);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -125,10 +125,10 @@
   flex-direction: column;
   gap: 6px;
   padding: 11px;
-  border-radius: 11px;
+  border-radius: var(--corner-11);
   border: 1px solid var(--border-default);
   background: var(--bg-card);
-  font-size: 12px;
+  font-size: var(--ui-text-sm);
 }
 .ai-status-box.warning {
   background: var(--status-warning-bg);
@@ -156,7 +156,7 @@
   align-items: center;
   gap: 8px;
   padding: 6px 8px 6px 10px;
-  border-radius: 10px;
+  border-radius: var(--corner-10);
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
 }
@@ -171,7 +171,7 @@
   border: none;
   background: transparent;
   color: var(--text-ink);
-  font-size: 12px;
+  font-size: var(--ui-text-sm);
   outline: none;
 }
 

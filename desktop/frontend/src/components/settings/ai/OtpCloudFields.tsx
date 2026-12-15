@@ -1,3 +1,6 @@
+import { Button } from "../../ui/button";
+import { Input } from "../../ui/input";
+import { Label } from "../../ui/label";
 import { useState } from "react";
 import { useI18n } from "../../../i18n";
 import type { OtpSettings } from "../../../types/settings";
@@ -43,16 +46,18 @@ export function OtpCloudFields({
   return (
     <fieldset className="otp-cloud-fields" disabled={busy}>
       <div className="otp-cloud-grid">
-        <label className="otp-field">
+        <Label className="otp-field">
           <span className="otp-field-label">{t("otp.account")}</span>
-          <input
+          <Input
+            variant="plain"
             className="field-input ai-provider-mono"
             value={account}
+            placeholder={t("otp.accountHint")}
             maxLength={32}
             onChange={(e) => setAccount(e.target.value)}
             spellCheck={false}
           />
-        </label>
+        </Label>
         <div className="otp-field">
           <div className="otp-field-head">
             <span className="otp-field-label">{t("otp.token")}</span>
@@ -66,61 +71,60 @@ export function OtpCloudFields({
             disabled={busy}
             maxLength={512}
             ariaLabel={t("otp.token")}
-            placeholder={stored ? settings.otpCloudflareTokenMasked : undefined}
+            placeholder={
+              stored ? t("settings.savedKeyPlaceholder") : t("otp.tokenHint")
+            }
           />
         </div>
       </div>
 
       {showGateway && (
-        <label className="otp-field">
+        <Label className="otp-field">
           <span className="otp-field-label">{t("otp.gateway")}</span>
-          <input
+          <Input
+            variant="plain"
             className="field-input ai-provider-mono"
             aria-label={t("otp.gateway")}
             value={endpoint}
             maxLength={2048}
-            placeholder="https://..."
+            placeholder="https://gateway.example.com"
             spellCheck={false}
             onChange={(e) => setEndpoint(e.target.value)}
           />
-        </label>
+        </Label>
       )}
 
       <div className="otp-cloud-footer">
-        <button
-          type="button"
+        <Button
+          variant="plain"
           className="otp-gateway-toggle"
           aria-expanded={showGateway}
           onClick={() => setShowGateway((v) => !v)}
         >
           <Icon name={showGateway ? "chevronDown" : "chevronRight"} size={13} />
           <span>{t("otp.gateway")}</span>
-        </button>
+        </Button>
 
         <div className="otp-actions">
           {settings.otpCloudflareTokenMasked && (
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => void onClear().then((ok) => ok && setToken(""))}
             >
               {t("otp.clear")}
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => void run("test")}
           >
             {t("otp.test")}
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={() => void run("save")}
-          >
+          </Button>
+          <Button size="sm" onClick={() => void run("save")}>
             {t("otp.save")}
-          </button>
+          </Button>
         </div>
       </div>
     </fieldset>
