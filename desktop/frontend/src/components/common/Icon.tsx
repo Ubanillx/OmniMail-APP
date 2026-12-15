@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { appIcons } from "./iconRegistry";
 
 export type IconName = keyof typeof appIcons;
@@ -8,7 +9,11 @@ interface IconProps {
   className?: string;
 }
 
-export function Icon({ name, size = 16, className }: IconProps) {
+export const Icon = memo(function Icon({
+  name,
+  size = 16,
+  className,
+}: IconProps) {
   const Glyph = appIcons[name];
   return (
     <Glyph
@@ -20,4 +25,4 @@ export function Icon({ name, size = 16, className }: IconProps) {
       style={{ flexShrink: 0 }}
     />
   );
-}
+});

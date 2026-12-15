@@ -56,7 +56,7 @@ export const compose = {
   removeRecipientAria: "移除 {token}",
   recipientPlaceholder: "输入姓名或邮箱，回车添加…",
   scheduleHeading: "选择定时发送时间",
-  scheduleSubtitle: "到达计划时间后将由本地持久化队列按锁定发件账户发出",
+  scheduleSubtitle: "邮件将使用当前发件邮箱，在指定时间发送。",
   scheduleFooterHint: "关闭应用重启后仍可自动补发",
   confirmTimeBtn: "确认时间",
   customScheduleLabel: "自定义日期与发送时间",

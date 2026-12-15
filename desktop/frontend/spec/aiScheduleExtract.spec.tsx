@@ -150,7 +150,7 @@ it("阅读器将提取入口收敛至顶栏徽章区，授权弹窗通过 Portal
       ':scope > .overlay-motion-root[data-layer="overlay"]',
     )!;
     expect(portal).not.toBeNull();
-    expect(portal.textContent).toContain("本次发送范围说明");
+    expect(portal.textContent).toContain("共享内容");
     expect(portal.textContent).toContain("openai（gpt-4o-mini）");
     expect(portal.textContent).toContain("取消");
     expect(portal.textContent).toContain("同意并提取");

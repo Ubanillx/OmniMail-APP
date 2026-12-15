@@ -5,7 +5,13 @@ import type { MailAiAction } from "./mailAi";
 import type { SettingsTabId } from "./settings";
 
 export type WorkspaceScreen =
-  "mail" | "contacts" | "onboarding" | "muse" | "workbuddy" | "calendar";
+  | "mail"
+  | "contacts"
+  | "onboarding"
+  | "muse"
+  | "workbuddy"
+  | "calendar"
+  | "todo";
 
 export type RuntimeBannerMode =
   "none" | "offline" | "auth-expired" | "auto-reply" | "partial-sync";
@@ -109,7 +115,8 @@ export type OverlayModal =
   | { type: "backup-migration" }
   | { type: "mail-import"; accountId?: string }
   | { type: "data-dir-migrate" }
-  | { type: "contact-edit"; contactId?: string }
+  | { type: "contact-edit"; contactId?: string; group?: string }
+  | { type: "contact-groups"; group?: string }
   | { type: "contact-duplicates"; mode: "review" | "confirm-all" }
   | {
       type: "danger-confirm";

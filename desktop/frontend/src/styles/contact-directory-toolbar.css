@@ -75,7 +75,7 @@
   padding-inline: 11px;
   gap: 8px;
   border: 1px solid var(--contact-warning-border);
-  border-radius: 10px;
+  border-radius: var(--corner-10);
   background: var(--contact-warning-bg);
   color: var(--contact-warning-text);
   font-size: 12px;

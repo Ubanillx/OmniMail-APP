@@ -1,3 +1,5 @@
+import { SenderAvatar } from "../SenderAvatar";
+import { Button } from "../../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
@@ -76,9 +78,11 @@ export function ReaderThreadCard({
     >
       <div className="thread-card-head">
         <div style={headLeftStyle}>
-          <div className="avatar-circle" data-tone={mail.avatarTone}>
-            {msg.senderName.slice(0, 1)}
-          </div>
+          <SenderAvatar
+            name={msg.senderName}
+            email={msg.senderEmail}
+            className="reader-sender-avatar"
+          />
           <div style={{ minWidth: 0, flex: 1 }}>
             <div className="row" style={{ gap: 6, minWidth: 0 }}>
               <strong
@@ -96,8 +100,8 @@ export function ReaderThreadCard({
                 {toLine}
               </span>
               {isLatest && (
-                <button
-                  type="button"
+                <Button
+                  variant="plain"
                   onClick={(e) => {
                     e.stopPropagation();
                     setShowDetailHeaders((v) => !v);
@@ -109,7 +113,7 @@ export function ReaderThreadCard({
                       ? "reader.hideDetails"
                       : "reader.showDetails",
                   )}
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -120,9 +124,9 @@ export function ReaderThreadCard({
             {formatTime(msg.timeText)}
           </span>
           {isLatest && (
-            <button
-              type="button"
-              className="icon-btn thread-star-btn"
+            <Button
+              variant="icon"
+              className="thread-star-btn"
               aria-pressed={mail.starred}
               onClick={(e) => {
                 e.stopPropagation();
@@ -133,7 +137,7 @@ export function ReaderThreadCard({
               )}
             >
               <Icon name="star" size={15} />
-            </button>
+            </Button>
           )}
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { Icon } from "../common/Icon";
 import { Tooltip } from "../common/Tooltip";
@@ -33,38 +34,35 @@ export function AiPaneHeader({
       </div>
       <div className="row" style={{ gap: 4, flexShrink: 0 }}>
         <Tooltip label={resummarizeTip}>
-          <button
-            type="button"
-            className="btn-icon"
+          <Button
+            variant="iconCompact"
             style={hdrBtnStyle}
             disabled={resummarizeDisabled}
             aria-label={resummarizeTip}
             onClick={onResummarize}
           >
             <Icon name="refresh" size={13} />
-          </button>
+          </Button>
         </Tooltip>
         <Tooltip label={settingsTip}>
-          <button
-            type="button"
-            className="btn-icon"
+          <Button
+            variant="iconCompact"
             style={hdrBtnStyle}
             aria-label={settingsTip}
             onClick={onOpenSettings}
           >
             <Icon name="sliders" size={13} />
-          </button>
+          </Button>
         </Tooltip>
         <Tooltip label={closeTip} shortcut="Esc">
-          <button
-            type="button"
-            className="btn-icon"
+          <Button
+            variant="iconCompact"
             style={hdrBtnStyle}
             aria-label={closeTip}
             onClick={onClose}
           >
             <Icon name="x" size={13} />
-          </button>
+          </Button>
         </Tooltip>
       </div>
     </div>

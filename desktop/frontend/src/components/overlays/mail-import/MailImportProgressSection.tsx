@@ -1,3 +1,4 @@
+import { Button } from "../../ui/button";
 import { useI18n, type TranslationKey } from "../../../i18n";
 import {
   computeMailImportPercent,
@@ -99,14 +100,10 @@ export function MailImportProgressSection({
                 shown: failures.length,
               })}
             </span>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={onExportFailures}
-            >
+            <Button variant="secondary" size="sm" onClick={onExportFailures}>
               <Icon name="download" size={13} />
               {t("mailImport.exportFailuresBtn")}
-            </button>
+            </Button>
           </div>
           <div className="mail-import-failures">
             {failures.map((item, idx) => (

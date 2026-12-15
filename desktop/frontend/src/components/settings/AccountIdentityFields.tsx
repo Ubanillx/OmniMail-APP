@@ -1,3 +1,6 @@
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
 import { useI18n } from "../../i18n";
 import { isLocalArchiveAccount, type EmailAccount } from "../../types/account";
 import type { OverlayModal } from "../../types/ui";
@@ -49,10 +52,9 @@ export function AccountIdentityFields({
   return (
     <>
       <div className="adv-identity-grid">
-        <label className="text-xs text-muted">
+        <Label className="text-xs text-muted">
           <span>{t("settings.accountDisplayNameLabel")}</span>
-          <input
-            className="input"
+          <Input
             style={{ marginTop: 4 }}
             maxLength={ACCOUNT_NAME_MAX_LEN}
             value={displayName}
@@ -64,23 +66,22 @@ export function AccountIdentityFields({
           <span className="adv-field-hint">
             {t("settings.accountDisplayNameHint")}
           </span>
-        </label>
-        <label className="text-xs text-muted">
+        </Label>
+        <Label className="text-xs text-muted">
           <span>{t("settings.senderDisplayName")}</span>
-          <input
-            className="input"
+          <Input
             style={{ marginTop: 4 }}
             value={senderName}
+            placeholder={t("settings.senderPlaceholder")}
             onChange={(e) => onSenderNameChange(e.target.value)}
           />
           <span className="adv-field-hint">
             {t("settings.senderDisplayNameHint")}
           </span>
-        </label>
-        <label className="text-xs text-muted">
+        </Label>
+        <Label className="text-xs text-muted">
           <span>{t("settings.defaultReplyTo")}</span>
-          <input
-            className="input"
+          <Input
             style={{ marginTop: 4 }}
             value={replyTo}
             onChange={(e) => onReplyToChange(e.target.value)}
@@ -89,7 +90,7 @@ export function AccountIdentityFields({
           <span className="adv-field-hint">
             {t("settings.defaultReplyToHint")}
           </span>
-        </label>
+        </Label>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -110,9 +111,9 @@ export function AccountIdentityFields({
         <div className="row" style={{ gap: 8 }}>
           {!isLocalArchive &&
             (detail.authMode === "oauth" ? (
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() =>
                   onOpenOverlay({
                     type: "oauth-flow",
@@ -123,12 +124,12 @@ export function AccountIdentityFields({
                 }
               >
                 {t("settings.reauthorizeOAuthBtn")}
-              </button>
+              </Button>
             ) : (
               detail.protocol !== "jmap" && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() =>
                     onOpenOverlay({
                       type: "account-server",
@@ -137,19 +138,19 @@ export function AccountIdentityFields({
                   }
                 >
                   {t("settings.editServerParams")}
-                </button>
+                </Button>
               )
             ))}
           {!isLocalArchive && (
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() =>
                 onOpenOverlay({ type: "diagnostics", accountId: detail.id })
               }
             >
               {t("settings.connDiagnostics")}
-            </button>
+            </Button>
           )}
           <AsyncActionButton
             size="sm"

@@ -1,3 +1,4 @@
+import { Input } from "../ui/input";
 import {
   useMemo,
   useRef,
@@ -126,7 +127,8 @@ export function LabelPickerPopover(props: LabelPickerPopoverProps) {
     >
       <div className="lpp-search-wrap">
         <Icon name="search" size={13} />
-        <input
+        <Input
+          variant="plain"
           ref={inputRef}
           className="lpp-search-input"
           maxLength={LABEL_NAME_MAX_LEN}

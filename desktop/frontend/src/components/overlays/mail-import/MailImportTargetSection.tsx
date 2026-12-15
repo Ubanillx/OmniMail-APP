@@ -1,3 +1,6 @@
+import { Button } from "../../ui/button";
+import { Input } from "../../ui/input";
+import { Label } from "../../ui/label";
 import { useState } from "react";
 import { useI18n } from "../../../i18n";
 import type { EmailAccount } from "../../../types/account";
@@ -71,14 +74,14 @@ export function MailImportTargetSection({
         <strong style={{ fontSize: 13 }}>
           {t("mailImport.targetSectionTitle")}
         </strong>
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm"
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => setShowNewArchive((v) => !v)}
         >
           <Icon name="archive" size={14} />
           {t("mailImport.createLocalArchiveToggle")}
-        </button>
+        </Button>
       </div>
 
       {accounts.length === 0 && (
@@ -90,43 +93,40 @@ export function MailImportTargetSection({
       {showNewArchive && (
         <div className="mail-import-archive-box">
           <div className="mail-import-grid">
-            <label className="mail-import-field text-xs text-muted">
+            <Label className="mail-import-field text-xs text-muted">
               <span>{t("mailImport.localArchiveNameLabel")}</span>
-              <input
-                className="input"
+              <Input
                 maxLength={24}
                 value={archiveName}
                 onChange={(e) => setArchiveName(e.target.value)}
                 placeholder={t("mailImport.localArchiveNamePlaceholder")}
               />
-            </label>
-            <label className="mail-import-field text-xs text-muted">
+            </Label>
+            <Label className="mail-import-field text-xs text-muted">
               <span>{t("mailImport.localArchiveEmailLabel")}</span>
-              <input
-                className="input"
+              <Input
                 maxLength={160}
                 value={archiveEmail}
                 onChange={(e) => setArchiveEmail(e.target.value)}
                 placeholder={t("mailImport.localArchiveEmailPlaceholder")}
               />
-            </label>
+            </Label>
           </div>
           <div className="row" style={{ gap: 8 }}>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
+            <Button
+              size="sm"
               disabled={creatingArchive || !archiveName.trim()}
               onClick={() => void handleCreate()}
             >
               {t("mailImport.localArchiveCreateBtn")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setShowNewArchive(false)}
             >
               {t("mailImport.localArchiveCancelBtn")}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -163,16 +163,15 @@ export function MailImportTargetSection({
         </div>
       </div>
 
-      <label className="mail-import-field text-xs text-muted">
+      <Label className="mail-import-field text-xs text-muted">
         <span>{t("mailImport.extraTagLabel")}</span>
-        <input
-          className="input"
+        <Input
           maxLength={30}
           value={tagLabelName}
           onChange={(e) => onTagLabelChange(e.target.value)}
           placeholder={t("mailImport.extraTagPlaceholder")}
         />
-      </label>
+      </Label>
 
       <div className="mail-import-options">
         <Checkbox checked={markAsRead} onChange={onMarkAsReadChange}>

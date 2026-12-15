@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../../i18n";
 import { DEFAULT_GITHUB_RELEASES_URL } from "../../services/updaterApi";
@@ -110,38 +111,38 @@ export function UpdateFlowModal({
             {isReady &&
               progress?.filePath &&
               !platformCopy.hideSecondaryFolderBtn && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() => void updateStore.openDownloadFolder()}
                 >
                   <Icon name="folder" size={14} />
                   <span>{t(platformCopy.openDownloadDirBtnKey)}</span>
-                </button>
+                </Button>
               )}
           </div>
 
           <div className="row" style={{ gap: 8 }}>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => void openSafeExternalUrl(releaseUrl)}
             >
               <Icon name="external" size={14} />
               <span>{t("overlays.updateOpenGithubBtn")}</span>
-            </button>
+            </Button>
             {isDownloading ? (
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => void updateStore.cancelDownload()}
               >
                 {t("updater.popCancelDownloadBtn")}
-              </button>
+              </Button>
             ) : isReady ? (
-              <button
-                type="button"
-                className="btn btn-primary btn-sm tup-btn-ready"
+              <Button
+                size="sm"
+                className="tup-btn-ready"
                 disabled={flowState === "installing"}
                 onClick={() =>
                   void updateStore.installReadyUpdate(
@@ -151,24 +152,22 @@ export function UpdateFlowModal({
               >
                 <Icon name="checkCircle" size={14} />
                 <span>{t(platformCopy.readyBtnKey)}</span>
-              </button>
+              </Button>
             ) : checkResult?.hasUpdate ? (
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
+              <Button
+                size="sm"
                 onClick={() => void updateStore.startSilentUpdate(true)}
               >
                 <Icon name="zap" size={14} />
                 <span>{t("updater.popSilentUpdateBtn")}</span>
-              </button>
+              </Button>
             ) : (
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
+              <Button
+                size="sm"
                 onClick={() => workspace.setOverlay({ type: "none" })}
               >
                 {t("common.close")}
-              </button>
+              </Button>
             )}
           </div>
         </>

@@ -1,4 +1,6 @@
+import { Button } from "../ui/button";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Separator } from "../ui/separator";
 import { createPortal } from "react-dom";
 import { Icon, type IconName } from "./Icon";
 
@@ -116,14 +118,16 @@ export function ActionMenu({
       >
         {items.map((entry, idx) => {
           if (entry.type === "divider") {
-            return <div key={`div-${idx}`} className="context-menu-divider" />;
+            return (
+              <Separator key={`div-${idx}`} className="context-menu-divider" />
+            );
           }
           const hasSub = Boolean(entry.renderSubmenu);
           const isSubOpen = hasSub && openSub?.idx === idx;
           return (
-            <button
+            <Button
+              variant="plain"
               key={entry.label}
-              type="button"
               role="menuitem"
               disabled={entry.disabled}
               aria-haspopup={hasSub ? "dialog" : undefined}
@@ -179,7 +183,7 @@ export function ActionMenu({
                   )}
                 </span>
               )}
-            </button>
+            </Button>
           );
         })}
       </div>

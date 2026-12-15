@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import { Icon } from "../common/Icon";
@@ -24,9 +25,9 @@ export function ComposeDock() {
         </div>
       </div>
       <div className="row" style={{ gap: 4 }}>
-        <button
-          type="button"
-          className="btn btn-sm"
+        <Button
+          variant="base"
+          size="sm"
           style={{
             background: "rgba(255,255,255,0.16)",
             color: "var(--brand-primary-ink)",
@@ -34,11 +35,10 @@ export function ComposeDock() {
           onClick={() => composeStore.updateDraft({ minimized: false })}
         >
           {t("compose.expandBtn")}
-        </button>
+        </Button>
         <Tooltip label={t("compose.deleteDraftTip")} placement="top">
-          <button
-            type="button"
-            className="btn-icon"
+          <Button
+            variant="iconCompact"
             style={{ color: "var(--brand-primary-ink)" }}
             aria-label={t("compose.deleteDraftTip")}
             onClick={() =>
@@ -49,7 +49,7 @@ export function ComposeDock() {
             }
           >
             <Icon name="x" size={14} />
-          </button>
+          </Button>
         </Tooltip>
       </div>
     </div>

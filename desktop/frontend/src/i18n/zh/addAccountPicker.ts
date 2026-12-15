@@ -16,18 +16,18 @@ export const addAccountPicker = {
   pickerModeOAuth: "OAuth 2.0",
   pickerModeAuthCode: "客户端专用密码",
   pickerModeMxProbe: "MX 域名探测",
-  pickerModeAgentGateway: "原生 Agent 网关",
+  pickerModeAgentGateway: "智能体邮箱",
 
   pickerManualCardTitle: "手动 IMAP / SMTP",
   pickerManualCardSub: "自建邮局 / Coremail / 华为云，支持自定义命名",
-  pickerVaultFootnote: "所有令牌仅加密存于本空间 secrets.vault，永不明文落盘。",
+  pickerVaultFootnote: "授权信息加密保存在当前工作空间。",
 
   pickerSearchPlaceholder: "搜索企业邮箱、自定义域名、服务商或主机名…",
   pickerSearchAria: "搜索邮箱服务商",
   pickerClearSearchAria: "清除搜索关键词",
   pickerSummaryCount: "{category} · 共 {count} 家内置预设",
 
-  pickerGroupAgentHint: "内置原生协议接入 · 无需安装 CLI",
+  pickerGroupAgentHint: "可直接在 OmniMail 中登录",
   pickerGroupStandardHint: "支持 IMAP / SMTP 收发同步与精简简称",
   pickerGroupEnterpriseHint: "输入自定义企业域名后自动匹配服务器并支持命名",
 

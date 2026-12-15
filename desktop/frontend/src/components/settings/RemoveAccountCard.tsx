@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 
 export function RemoveAccountCard({ onRemove }: { onRemove: () => void }) {
@@ -13,13 +14,9 @@ export function RemoveAccountCard({ onRemove }: { onRemove: () => void }) {
             {t("settings.removeAccountDesc")}
           </div>
         </div>
-        <button
-          type="button"
-          className="btn btn-danger btn-sm"
-          onClick={onRemove}
-        >
+        <Button variant="destructive" size="sm" onClick={onRemove}>
           {t("settings.removeAccountBtn")}
-        </button>
+        </Button>
       </div>
     </div>
   );

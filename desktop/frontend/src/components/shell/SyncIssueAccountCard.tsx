@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import {
   formatAccountSyncReason,
@@ -71,8 +72,8 @@ export function SyncIssueAccountCard({
           )}
         </span>
         <div className="ssp-btn-group">
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className="ssp-btn-secondary"
             onClick={() => {
               onClosePopover();
@@ -93,9 +94,9 @@ export function SyncIssueAccountCard({
                 ? "networkProxy.configureAccountProxy"
                 : "topbar.popRunDiagnostics",
             )}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="plain"
             className="ssp-btn-primary"
             data-status={account.status}
             onClick={() => {
@@ -110,7 +111,7 @@ export function SyncIssueAccountCard({
             }}
           >
             {t(isAuth ? "topbar.popReauthorize" : "topbar.popRetryNow")}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

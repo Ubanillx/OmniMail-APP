@@ -1,3 +1,5 @@
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import { ProviderIcon } from "../common/ProviderIcon";
@@ -22,9 +24,9 @@ export function WorkBuddyAccountsSection() {
                   <strong style={{ fontSize: 14 }}>
                     {acc.accountName || t("workbuddy.providerName")}
                   </strong>
-                  <span className="pill pill-accent">
+                  <Badge variant="accent">
                     {t("workbuddy.addModalCardBadge")}
-                  </span>
+                  </Badge>
                 </div>
                 <div className="text-xs text-muted">
                   {t("workbuddy.settingsCardSub", { email: acc.email })}
@@ -32,25 +34,25 @@ export function WorkBuddyAccountsSection() {
               </div>
             </div>
             <div className="row" style={{ gap: 8 }}>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => {
                   workspace.setOverlay({ type: "none" });
                   workBuddyStore.selectAccount(acc.accountId);
                 }}
               >
                 {t("workbuddy.openViewBtn")}
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() =>
                   void workBuddyStore.disconnectAccount(acc.accountId)
                 }
               >
                 {t("workbuddy.disconnectBtn")}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

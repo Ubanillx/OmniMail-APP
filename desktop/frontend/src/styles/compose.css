@@ -24,7 +24,7 @@
   min-height: 40px;
   padding: 5px 16px;
   border-bottom: 1px solid var(--border-default);
-  font-size: 13px;
+  font-size: var(--ui-text-md);
   min-width: 0;
 }
 
@@ -32,7 +32,7 @@
   width: 48px;
   color: var(--text-muted);
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--ui-text-sm);
 }
 
 .recipient-chips {
@@ -54,7 +54,7 @@
   background: var(--bg-selected);
   border: 1px solid var(--border-selected);
   color: var(--brand-accent);
-  font-size: 12px;
+  font-size: var(--ui-text-sm);
   font-weight: 500;
   max-width: 100%;
 }
@@ -95,7 +95,7 @@
   padding: 14px 18px;
   background: var(--bg-card);
   color: var(--text-ink);
-  font-size: 13px;
+  font-size: var(--ui-text-md);
   line-height: 1.65;
 }
 
@@ -121,4 +121,9 @@
   background: var(--brand-primary);
   color: var(--brand-primary-ink);
   box-shadow: var(--shadow-modal);
+}
+
+.compose-editor-loading {
+  width: 42%;
+  height: 14px;
 }

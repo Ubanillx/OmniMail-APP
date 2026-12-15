@@ -19,7 +19,7 @@
   flex: 1 1 0;
   min-inline-size: 0;
   inline-size: auto;
-  border-radius: 8px 0 0 8px;
+  border-radius: var(--corner-8) 0 0 var(--corner-8);
   gap: 5px;
   padding-inline: 6px;
 }
@@ -41,7 +41,7 @@
 
 .reader-toolbar .translation-menu-action {
   inline-size: var(--reader-translation-caret-width);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 var(--corner-8) var(--corner-8) 0;
   border-inline-start: 0;
 }
 
@@ -94,12 +94,12 @@
   padding: 2px;
   gap: 1px;
   border: 1px solid var(--border-default);
-  border-radius: 7px;
+  border-radius: var(--corner-7);
 }
 
 .translation-display-modes button {
   padding: 2px 7px;
-  border-radius: 5px;
+  border-radius: var(--corner-5);
   color: var(--text-secondary);
   white-space: nowrap;
 }
@@ -120,7 +120,7 @@
   overflow: hidden;
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
-  border-radius: 12px;
+  border-radius: var(--corner-12);
   box-shadow: var(--shadow-drawer);
   color: var(--text-ink);
   font-size: 13px;

@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useCallback, useId, useState } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
@@ -85,8 +86,8 @@ export function SidebarAccountSection({
       {!hasAccounts && !accountsHydrated ? (
         <SidebarAccountSkeleton />
       ) : !hasAccounts ? (
-        <button
-          type="button"
+        <Button
+          variant="plain"
           className="account-empty-card"
           onClick={() => {
             onNavigate?.();
@@ -109,7 +110,7 @@ export function SidebarAccountSection({
           <span className="account-empty-cta">
             <Icon name="plus" size={12} /> {t("sidebar.addFirstAccount")}
           </span>
-        </button>
+        </Button>
       ) : !effectiveCollapsed ? (
         <div id={listId} className="nav-section-list">
           {accounts.map((acc) => (

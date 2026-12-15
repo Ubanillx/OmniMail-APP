@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useEffect, useMemo, useState } from "react";
 import { mergePickerPresets, PROVIDER_CATALOG } from "../../data/providers";
 import { localizeProviderPreset, useI18n } from "../../i18n";
@@ -82,21 +83,21 @@ export function AddAccountModal() {
             {t("onboarding.pickerFooterNote")}
           </span>
           <div className="pcm-footer-actions">
-            <button
-              type="button"
-              className="btn pcm-btn-back"
+            <Button
+              variant="base"
+              className="pcm-btn-back"
               onClick={handleManualImap}
             >
               <Icon name="server" size={14} />
               <span>{t("onboarding.pickerManualBtn")}</span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost aam-btn-close"
+            </Button>
+            <Button
+              variant="ghost"
+              className="aam-btn-close"
               onClick={handleClose}
             >
               {t("common.close")}
-            </button>
+            </Button>
           </div>
         </>
       }
@@ -113,14 +114,14 @@ export function AddAccountModal() {
         </div>
 
         <Tooltip label={t("common.closeModal")} shortcut="Esc">
-          <button
-            type="button"
-            className="icon-btn pcm-close-btn"
+          <Button
+            variant="icon"
+            className="pcm-close-btn"
             onClick={handleClose}
             aria-label={t("common.closeModal")}
           >
             <Icon name="x" size={15} />
-          </button>
+          </Button>
         </Tooltip>
       </div>
 

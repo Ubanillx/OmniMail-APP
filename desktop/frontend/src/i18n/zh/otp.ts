@@ -1,4 +1,6 @@
 export const otp = {
+  tokenHint: "输入 Cloudflare API 令牌",
+  accountHint: "输入 32 位 Cloudflare 账户 ID",
   title: "验证码智能提取",
   enable: "自动提取新邮件验证码",
   privacy:

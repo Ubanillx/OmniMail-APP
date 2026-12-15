@@ -1,3 +1,5 @@
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
@@ -94,8 +96,8 @@ export function OmniAiSingleMailSection({
           <AiPrivacyBadge />
         </div>
         <Tooltip label={tr("agentCopilot.omniModelConfigureTip")}>
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className="agent-omni-model-pill"
             onClick={() =>
               workspace.setOverlay({ type: "settings", tab: "ai" })
@@ -105,12 +107,11 @@ export function OmniAiSingleMailSection({
             <span className="truncate">
               {workspace.settings.aiModel || workspace.settings.aiProvider}
             </span>
-          </button>
+          </Button>
         </Tooltip>
         <Tooltip label={tr("ai.resummarizeTip")}>
-          <button
-            type="button"
-            className="btn-icon"
+          <Button
+            variant="iconCompact"
             style={{ width: 30, height: 30, flexShrink: 0 }}
             disabled={isDisabledForMail || busy}
             aria-label={tr("ai.resummarizeTip")}
@@ -122,7 +123,7 @@ export function OmniAiSingleMailSection({
             }
           >
             <Icon name="refresh" size={13} />
-          </button>
+          </Button>
         </Tooltip>
       </div>
 
@@ -164,7 +165,8 @@ export function OmniAiSingleMailSection({
 
       <div className="ai-input-footer">
         <div className="ai-composer">
-          <input
+          <Input
+            variant="plain"
             type="text"
             value={promptInput}
             maxLength={8000}
@@ -176,15 +178,14 @@ export function OmniAiSingleMailSection({
             }}
             placeholder={placeholder}
           />
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
+          <Button
+            size="sm"
             style={sendBtnStyle}
             disabled={isDisabledForMail || busy || !promptInput.trim()}
             onClick={handleSendPrompt}
           >
             {tr("ai.sendBtn")}
-          </button>
+          </Button>
         </div>
         <div className="ai-footnote">{tr("ai.footnote")}</div>
       </div>

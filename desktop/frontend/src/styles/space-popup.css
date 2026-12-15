@@ -1,0 +1,85 @@
+.sidebar-popup {
+  position: fixed;
+  z-index: 85;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: var(--bg-popover);
+  color: var(--text-ink);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-popover);
+  box-shadow: var(--shadow-popover), var(--shadow-card);
+  transform-origin: bottom center;
+  --sidebar-popup-enter: translateY(4px);
+  animation: sidebar-popup-appear var(--dur-fast) var(--ease-enter);
+}
+/* 让鼠标可以穿过入口与浮层之间的 6px 间距。 */
+.sidebar-popup::before {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 8px;
+}
+.sidebar-popup[data-side="bottom"] {
+  transform-origin: top center;
+  --sidebar-popup-enter: translateY(-4px);
+}
+.sidebar-popup[data-side="bottom"]::before {
+  inset: auto 0 100%;
+}
+.sidebar-popup[data-side="right"] {
+  transform-origin: bottom left;
+  --sidebar-popup-enter: translateX(-4px);
+}
+.sidebar-popup[data-side="right"]::before {
+  inset: auto 100% 0 auto;
+  width: 8px;
+  height: 36px;
+}
+.space-popup-list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.space-popup .space-option {
+  flex: none;
+  border-radius: var(--corner-9);
+}
+.space-menu-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  flex: none;
+}
+.space-menu-actions .space-option {
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 2px;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: var(--ui-text-sm);
+  white-space: nowrap;
+}
+.space-menu-actions .space-option:hover:enabled {
+  color: var(--nav-ink);
+  background-color: var(--nav-selected);
+}
+@keyframes sidebar-popup-appear {
+  from {
+    opacity: 0;
+    transform: var(--sidebar-popup-enter) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-popup {
+    animation: none;
+  }
+}

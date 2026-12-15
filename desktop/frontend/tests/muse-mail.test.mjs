@@ -39,10 +39,7 @@ test("Muse Mail 官方品牌 SVG、接入弹窗文案与无实验性/安全边�
   assert.equal(zhCN.muse.loginCardTitle, "专用登录窗口");
   assert.equal(zhCN.muse.openLoginWindowBtn, "打开 Muse 登录窗口");
   assert.equal(zhCN.muse.sessionVerifiedPill, "会话已核验");
-  assert.equal(
-    zhCN.muse.connectionModeValue,
-    "内置原生网关（自动握手 · 只读查看邮件）",
-  );
+  assert.equal(zhCN.muse.connectionModeValue, "只读邮箱");
   assert.equal(zhCN.muse.verifyAndConnectBtn, "验证并连接");
   assert.equal(zhCN.muse.timeUnknown, "时间未知");
 

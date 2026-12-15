@@ -10,8 +10,7 @@ export const workbuddy = {
   prepStep2: "点击右侧「前往浏览器授权」，在官方页面完成账号登录并确认授权。",
   prepStep3: "授权通过后将自动识别绑定的智能体邮箱地址，确认即可开始查阅邮件。",
   prepFootnote: "不同服务商的登录与安全流程可能变化，请以其官方说明为准。",
-  footerNote:
-    "授权令牌经本机加密存储于当前空间凭据库，支持随时在设置中解绑移除。",
+  footerNote: "登录信息加密保存在当前空间，可在设置中解绑。",
 
   authFieldLabel: "浏览器授权登录",
   authCardTitle: "腾讯 WorkBuddy 官方授权",
@@ -46,12 +45,10 @@ export const workbuddy = {
   defaultAccountName: "WorkBuddy 智能体邮箱",
 
   connectionModeLabel: "连接方式",
-  connectionModeValue:
-    "内置原生 REST 网关（HTTPS 自动续期 · 收发记录与附件下载）",
+  connectionModeValue: "查看收发记录和下载附件",
 
   infoBannerTitle: "连接前将自动验证令牌状态与智能体邮箱别名",
-  infoBannerDesc:
-    "授权令牌经本机加密存储于当前空间凭据库，支持随时在设置中解绑移除。",
+  infoBannerDesc: "可在设置中解除绑定。",
   infoBannerReadyDesc:
     "已识别主别名 {email}，点击下方「完成并接入」即可开始查阅收发记录。",
 

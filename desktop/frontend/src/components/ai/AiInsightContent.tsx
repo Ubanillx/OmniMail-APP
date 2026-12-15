@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import type { AiChatTurn, AiMailInsight } from "../../types/workspace";
@@ -56,15 +57,15 @@ export function AiInsightContent({
       />
       <div className="ai-quick-actions">
         {questions.map(([label, question]) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={label}
-            type="button"
-            className="btn btn-secondary btn-sm"
             disabled={busy}
             onClick={() => requestAiAction(label, { kind: "chat", question })}
           >
             {label}
-          </button>
+          </Button>
         ))}
       </div>
       {chats.map((turn) => (

@@ -1,3 +1,4 @@
+import { Button } from "../../ui/button";
 import { useI18n } from "../../../i18n";
 import { Icon } from "../../common/Icon";
 import type { SelectedImageOverlay } from "./useComposeImageOverlay.ts";
@@ -32,25 +33,25 @@ export function ComposeImageToolbar({
       {WIDTH_PRESETS.map((preset) => {
         const active = (overlay.width || null) === preset.value;
         return (
-          <button
+          <Button
+            variant="plain"
             key={preset.label}
-            type="button"
             className={`compose-img-size-btn${active ? " active" : ""}`}
             onClick={() => onResize(preset.value)}
           >
             {preset.label}
-          </button>
+          </Button>
         );
       })}
       <span className="compose-img-bar-sep" aria-hidden="true" />
-      <button
-        type="button"
+      <Button
+        variant="plain"
         className="compose-img-del-btn"
         aria-label={t("compose.removeInlineImageAria")}
         onClick={onRemove}
       >
         <Icon name="x" size={12} />
-      </button>
+      </Button>
     </div>
   );
 }

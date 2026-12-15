@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import type { EmailAccount } from "../../types/account";
 import { CalendarRsvpButtons } from "./CalendarRsvpButtons";
@@ -45,13 +46,13 @@ export function CalendarPendingQueue({
               data-status={ev.conflict ? "conflict" : "free"}
             >
               <div className="cal-row cal-pending-top">
-                <button
-                  type="button"
+                <Button
+                  variant="plain"
                   className="cal-event-link truncate"
                   onClick={() => onSelect(eventKey(ev))}
                 >
                   {ev.title}
-                </button>
+                </Button>
                 <span
                   className="cal-pending-tag"
                   data-status={ev.conflict ? "conflict" : "free"}

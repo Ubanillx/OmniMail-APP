@@ -3,6 +3,7 @@ import { useValuePresence } from "../../state/usePresence";
 import type { OverlayModal } from "../../types/ui";
 import { AiConsentModal } from "../ai/AiConsentModal";
 import { ScheduleSendModal } from "../compose/ScheduleSendModal";
+import { ContactGroupsModal } from "../contacts/groups/ContactGroupsModal";
 import { ContactEditModal } from "../contacts/ContactEditModal";
 import { DuplicateModal } from "../contacts/duplicates/DuplicateModal";
 import {
@@ -124,7 +125,9 @@ function renderModal(
     case "data-dir-migrate":
       return <DataDirMigrateModal />;
     case "contact-edit":
-      return <ContactEditModal contactId={ov.contactId} />;
+      return <ContactEditModal contactId={ov.contactId} group={ov.group} />;
+    case "contact-groups":
+      return <ContactGroupsModal group={ov.group} />;
     case "contact-duplicates":
       return <DuplicateModal key={ov.mode} mode={ov.mode} />;
     case "danger-confirm":

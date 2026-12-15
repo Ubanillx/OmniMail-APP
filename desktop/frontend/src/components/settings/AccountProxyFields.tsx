@@ -1,3 +1,5 @@
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
 import { useEffect, useId, useRef } from "react";
 import { useI18n } from "../../i18n";
 import {
@@ -118,10 +120,9 @@ export function AccountProxyFields({
                 }
               />
             </div>
-            <label className="pcm-field">
+            <Label className="pcm-field">
               <span className="pcm-label">{t("networkProxy.address")}</span>
-              <input
-                className="input"
+              <Input
                 value={value.address}
                 onChange={(e) => handleAddressInput(e.target.value)}
                 aria-describedby={hintId}
@@ -137,7 +138,7 @@ export function AccountProxyFields({
                 maxLength={512}
                 disabled={disabled}
               />
-            </label>
+            </Label>
           </div>
 
           <AccountProxyAuthFields

@@ -6,7 +6,7 @@
   align-items: center;
   gap: 3px;
   padding: 3px 5px;
-  border-radius: 8px;
+  border-radius: var(--corner-8);
   background: rgba(15, 23, 42, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
@@ -16,7 +16,7 @@
 .compose-img-del-btn {
   height: 22px;
   padding: 0 6px;
-  border-radius: 5px;
+  border-radius: var(--corner-5);
   border: none;
   background: transparent;
   color: #e2e8f0;

@@ -1,3 +1,4 @@
+import { scheduleImagePeek } from "./imagePeek";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useI18n } from "../../../i18n";
 import { openSafeExternalUrl } from "../../../state/desktopActions";
@@ -101,7 +102,7 @@ export function SafeMailHtmlView({
   useEffect(() => {
     const root = hostRef.current?.shadowRoot;
     if (!root) return;
-    return attachShadowImageEnhancements(root, {
+    const detach = attachShadowImageEnhancements(root, {
       fallbackText: t("imageLightbox.inlineImageFallbackText"),
       remoteFallbackText: t("imageLightbox.remoteImageFallbackText"),
       retryLabel: t("imageLightbox.inlineImageRetryBtn"),
@@ -111,6 +112,32 @@ export function SafeMailHtmlView({
       onOpenImage,
       onRetryInlineCid,
     });
+    let dismiss: (() => void) | undefined;
+    const hover = (event: Event) => {
+      if (
+        !onOpenImage ||
+        !(event instanceof PointerEvent) ||
+        event.pointerType !== "mouse" ||
+        event.buttons
+      )
+        return;
+      const img = event.target;
+      if (
+        !(img instanceof HTMLImageElement) ||
+        img.dataset.zoomable !== "true" ||
+        !img.complete ||
+        !img.naturalWidth ||
+        img.closest("a[href]")
+      )
+        return;
+      dismiss = scheduleImagePeek(img, img.currentSrc || img.src);
+    };
+    root.addEventListener("pointerover", hover);
+    return () => {
+      dismiss?.();
+      root.removeEventListener("pointerover", hover);
+      detach();
+    };
   }, [normalizedHtml, onOpenImage, onRetryInlineCid, t]);
 
   useLayoutEffect(() => {

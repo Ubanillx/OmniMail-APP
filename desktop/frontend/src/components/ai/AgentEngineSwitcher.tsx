@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import {
   engineDisplayLabel,
@@ -34,8 +35,8 @@ export function AgentEngineSwitcher({
       aria-label={t("agentCopilot.paneTitle")}
     >
       <Tooltip label={t("agentCopilot.engineOmni")}>
-        <button
-          type="button"
+        <Button
+          variant="plain"
           role="tab"
           data-engine="omni"
           aria-selected={!isCliActive}
@@ -44,12 +45,12 @@ export function AgentEngineSwitcher({
         >
           <Icon name="sparkle" size={12} />
           <span className="truncate">{t("agentCopilot.engineOmni")}</span>
-        </button>
+        </Button>
       </Tooltip>
 
       <Tooltip label={t("agentCopilot.externalTabTip")}>
-        <button
-          type="button"
+        <Button
+          variant="plain"
           role="tab"
           data-engine={cliTarget}
           aria-selected={isCliActive}
@@ -63,7 +64,7 @@ export function AgentEngineSwitcher({
           />
           <span className="agent-eng-full truncate">{cliFull}</span>
           <span className="agent-eng-short truncate">{cliShort}</span>
-        </button>
+        </Button>
       </Tooltip>
     </div>
   );

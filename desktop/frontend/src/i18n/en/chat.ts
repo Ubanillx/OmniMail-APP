@@ -1,8 +1,10 @@
 import type { chat as zhChat } from "../zh/chat.ts";
 
 export const chat = {
+  fromMe: "Me",
+  memberSeparator: ", ",
   navLabel: "Chat Inbox",
-  defaultViewTitle: "Default Mail View",
+  defaultViewTitle: "Open on startup",
   defaultViewDesc:
     "Preferred inbox layout on startup (switch anytime in sidebar)",
   defaultViewList: "Classic List",
@@ -84,16 +86,16 @@ export const chat = {
   previewAttachment: "Preview",
   saveAttachment: "Save file",
   sentViaAccount: "Sent via {account}",
-  outboxSending: "Sending in outbox",
+  outboxSending: "Sending",
   outboxScheduled: "Scheduled",
-  outboxFailed: "Delivery failed",
+  outboxFailed: "Failed to send",
   recallCountdownBtn: "Recall ({sec}s)",
   recallBtn: "Recall & edit",
   sendNowBtn: "Send now",
   retrySendBtn: "Retry",
-  recalledToComposerToast: "Recalled and restored to reply box",
-  retryQueuedToast: "Re-queued for delivery",
-  sentNowToast: "Switched to immediate delivery",
+  recalledToComposerToast: "Message recalled. You can edit it now.",
+  retryQueuedToast: "Retry scheduled",
+  sentNowToast: "Sending",
   pendingCardTitle: "Omni AI detected {count} pending item(s)",
   pendingDeadlineBadge: "{deadline}",
   pendingHint: "Check an item to insert a numbered reply stub below",

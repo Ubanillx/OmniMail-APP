@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useEffect, useId, useRef, useState } from "react";
 import { useI18n } from "../../i18n";
 import { parseBackendError } from "../../services/errorParser";
@@ -143,22 +144,21 @@ export function NetworkProxyCard({
       <NetworkProxyFields draft={draft} disabled={busy !== null} edit={edit} />
 
       <div className="network-proxy-actions">
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={busy !== null || (custom && !draft.proxyAddress)}
           onClick={() => void test()}
         >
           {t(busy === "test" ? "networkProxy.testing" : "networkProxy.test")}
-        </button>
-        <button
-          type="button"
-          className="btn btn-primary btn-sm"
+        </Button>
+        <Button
+          size="sm"
           disabled={busy !== null || !dirty || (custom && !draft.proxyAddress)}
           onClick={() => void save()}
         >
           {t(busy === "save" ? "networkProxy.saving" : "networkProxy.save")}
-        </button>
+        </Button>
       </div>
       {result && (
         <div

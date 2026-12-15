@@ -1,3 +1,5 @@
+import { SettingsGroup } from "./SettingsGroup";
+import { Badge } from "../ui/badge";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { profileApi } from "../../services/backendClient";
@@ -15,17 +17,19 @@ export function AiSettingsModeBadge() {
   const { t } = useI18n();
   const automatic = settings.aiEnabled && settings.aiAutoSummarizeOnOpen;
   return (
-    <span className={`pill ${automatic ? "pill-ai" : "pill-neutral"}`}>
+    <Badge variant={automatic ? "ai" : "default"}>
       {!settings.aiEnabled
         ? t("settings.aiModeDisabled")
         : automatic
           ? t("settings.aiModeAutoSummarize")
           : t("settings.aiModeOnDemand")}
-    </span>
+    </Badge>
   );
 }
 
-export function AiSettingsTab() {
+export function AiSettingsTab({
+  initialSection,
+}: { initialSection?: "otp" | "model" } = {}) {
   const { workspace, toastStore } = useApp();
   const { t } = useI18n();
   const s = workspace.settings;
@@ -48,11 +52,8 @@ export function AiSettingsTab() {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+    <div className="settings-stack">
       <div className="settings-card">
-        <strong style={{ fontSize: 14 }}>
-          {t("settings.aiPrivacySection")}
-        </strong>
         <SwitchRow
           heading={t("settings.aiEnableTitle")}
           desc={t("settings.aiEnableDesc")}
@@ -60,37 +61,68 @@ export function AiSettingsTab() {
           disabled={saving}
           onChange={(v) => void savePrivacy({ aiEnabled: v })}
         />
-        <SwitchRow
-          heading={t("settings.aiAutoSummarizeTitle")}
-          desc={t("settings.aiAutoSummarizeDesc")}
-          checked={s.aiAutoSummarizeOnOpen}
-          disabled={saving || !s.aiEnabled}
-          onChange={(v) => void savePrivacy({ aiAutoSummarizeOnOpen: v })}
-        />
-        <div className="text-xs text-muted">
-          {t("settings.aiAutoSummarizeFootnote")}
-        </div>
-        <SwitchRow
-          heading={t("settings.aiConfirmEachTimeTitle")}
-          desc={t("settings.aiConfirmEachTimeDesc")}
-          checked={s.aiRequireConfirmEachTime}
-          disabled={saving}
-          onChange={(v) => void savePrivacy({ aiRequireConfirmEachTime: v })}
-        />
-        <SwitchRow
-          heading={t("settings.aiIncludeSubjectTitle")}
-          desc={t("settings.aiIncludeSubjectDesc")}
-          checked={s.aiIncludeSenderAndAttachments}
-          disabled={saving}
-          onChange={(v) =>
-            void savePrivacy({ aiIncludeSenderAndAttachments: v })
-          }
-        />
+        {s.aiEnabled && (
+          <>
+            <SwitchRow
+              heading={t("settings.aiAutoSummarizeTitle")}
+              desc={t("settings.aiAutoSummarizeDesc")}
+              checked={s.aiAutoSummarizeOnOpen}
+              disabled={saving || !s.aiEnabled}
+              onChange={(v) => void savePrivacy({ aiAutoSummarizeOnOpen: v })}
+            />
+            {s.aiAutoSummarizeOnOpen && (
+              <div className="text-xs text-muted">
+                {t("settings.aiAutoSummarizeFootnote")}
+              </div>
+            )}
+            <SwitchRow
+              heading={t("settings.aiConfirmEachTimeTitle")}
+              desc={t("settings.aiConfirmEachTimeDesc")}
+              checked={s.aiRequireConfirmEachTime}
+              disabled={saving}
+              onChange={(v) =>
+                void savePrivacy({ aiRequireConfirmEachTime: v })
+              }
+            />
+            <SwitchRow
+              heading={t("settings.aiIncludeSubjectTitle")}
+              desc={t("settings.aiIncludeSubjectDesc")}
+              checked={s.aiIncludeSenderAndAttachments}
+              disabled={saving}
+              onChange={(v) =>
+                void savePrivacy({ aiIncludeSenderAndAttachments: v })
+              }
+            />
+          </>
+        )}
       </div>
-
-      <LocalAgentEnginesCard key={`agent-${workspace.activeProfileId}`} />
-      <AiProviderCard key={workspace.activeProfileId} />
-      <OtpExtractCard key={`otp-${workspace.activeProfileId}`} />
+      <SettingsGroup
+        title={t("settings.aiByokSection")}
+        icon="sliders"
+        defaultOpen={initialSection === "model"}
+        summary={
+          s.aiApiKeyMasked ||
+          s.aiProvider === "ollama" ||
+          s.aiProvider === "custom"
+            ? s.aiModel
+            : t("settings.aiBadgePendingKey")
+        }
+      >
+        <AiProviderCard key={workspace.activeProfileId} />
+      </SettingsGroup>
+      <SettingsGroup title={t("settings.agentGroup")} icon="sparkle">
+        <LocalAgentEnginesCard key={workspace.activeProfileId} />
+      </SettingsGroup>
+      <SettingsGroup
+        title={t("settings.otpGroup")}
+        icon="shield"
+        defaultOpen={initialSection === "otp"}
+        summary={t(
+          s.otpExtractEnabled ? "settings.replyOn" : "settings.replyOff",
+        )}
+      >
+        <OtpExtractCard key={workspace.activeProfileId} />
+      </SettingsGroup>
     </div>
   );
 }

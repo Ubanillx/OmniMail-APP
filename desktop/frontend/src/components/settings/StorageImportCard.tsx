@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import { Icon } from "../common/Icon";
@@ -17,9 +18,8 @@ export function StorageImportCard({ accountId }: { accountId?: string }) {
             {t("mailImport.entryCardDesc")}
           </div>
         </div>
-        <button
-          type="button"
-          className="btn btn-primary btn-sm"
+        <Button
+          size="sm"
           style={{ flexShrink: 0 }}
           onClick={() =>
             workspace.setOverlay({
@@ -32,7 +32,7 @@ export function StorageImportCard({ accountId }: { accountId?: string }) {
           {accountId
             ? t("mailImport.entryAccountCardBtn")
             : t("mailImport.entryCardBtn")}
-        </button>
+        </Button>
       </div>
     </div>
   );

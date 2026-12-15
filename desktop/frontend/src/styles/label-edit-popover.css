@@ -57,7 +57,7 @@
 .lep-delete-btn {
   height: 28px;
   padding: 0 9px;
-  border-radius: 7px;
+  border-radius: var(--corner-7);
   background: var(--status-danger-bg);
   color: var(--status-danger);
   font-size: 12px;
@@ -78,7 +78,7 @@
   width: 22px;
   height: 22px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: var(--corner-6);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -87,7 +87,7 @@
 .sidebar-label-row {
   height: 32px;
   padding: 0 8px 0 10px;
-  border-radius: 9px;
+  border-radius: var(--corner-9);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -148,7 +148,7 @@
   right: 0;
   width: 22px;
   height: 22px;
-  border-radius: 6px;
+  border-radius: var(--corner-6);
   background: var(--bg-card);
   border: 1px solid var(--border-default);
   color: var(--text-secondary);

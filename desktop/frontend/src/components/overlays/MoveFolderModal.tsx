@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n, type TranslationKey } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import type { FolderId } from "../../types/mail";
@@ -29,9 +30,9 @@ export function MoveFolderModal({ mailIds }: { mailIds: string[] }) {
       {TARGET_FOLDERS.map((item) => {
         const label = t(item.labelKey);
         return (
-          <button
+          <Button
+            variant="plain"
             key={item.id}
-            type="button"
             className="provider-card"
             onClick={() => {
               mailStore.moveMails(mailIds, item.id);
@@ -50,7 +51,7 @@ export function MoveFolderModal({ mailIds }: { mailIds: string[] }) {
               <strong>{label}</strong>
             </span>
             <Icon name="chevronRight" size={14} />
-          </button>
+          </Button>
         );
       })}
     </ModalShell>

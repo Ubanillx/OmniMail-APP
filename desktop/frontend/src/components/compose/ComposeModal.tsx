@@ -1,3 +1,5 @@
+import { DialogOverlay, DialogContent } from "../ui/dialog";
+import { LazyComposeEditor } from "./LazyComposeEditor";
 import { useCallback, useRef, useState } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
@@ -12,10 +14,7 @@ import { ComposeDropOverlay } from "./ComposeDropOverlay";
 import { ComposeFooterBar, ComposeModalHeader } from "./ComposeFooterBar";
 import { ComposeHeaderFields } from "./ComposeHeaderFields";
 import { ComposeInlineAiBar } from "./ComposeInlineAiBar";
-import {
-  ComposeRichEditor,
-  type ComposeRichEditorHandle,
-} from "./ComposeRichEditor";
+import type { ComposeRichEditorHandle } from "./ComposeRichEditor";
 import { ComposeToolbar } from "./ComposeToolbar";
 import { EMPTY_ACTIVE_FORMATS } from "./editor/composeEditorTypes";
 import { useComposeLinkPopoverState } from "./editor/useComposeLinkPopoverState";
@@ -103,16 +102,10 @@ export function ComposeModal() {
       className="overlay-motion-root"
       data-closing={closing ? "true" : "false"}
     >
-      <div
-        className="modal-backdrop"
-        onMouseDown={(e) => {
-          if (e.target === e.currentTarget) minimizeDraft();
-        }}
-      >
-        <div
-          className="modal-card compose-modal-card"
-          role="dialog"
-          aria-modal="true"
+      <DialogOverlay onDismiss={minimizeDraft}>
+        <DialogContent
+          className="compose-modal-card"
+
           aria-label={t("compose.modalAria")}
           {...dragHandlers}
         >
@@ -153,7 +146,7 @@ export function ComposeModal() {
           <FadeScroll label={t("compose.bodyScrollLabel")}>
             <ComposeInlineAiBar ai={inlineAi} />
             <ComposeCalendarCard />
-            <ComposeRichEditor
+            <LazyComposeEditor
               draftId={draft.id}
               body={draft.body}
               bodyHtml={draft.bodyHtml}
@@ -192,8 +185,8 @@ export function ComposeModal() {
               });
             }}
           />
-        </div>
-      </div>
+        </DialogContent>
+      </DialogOverlay>
     </div>
   );
 }

@@ -74,7 +74,7 @@
   gap: 12px;
   min-height: 36px;
   padding: 4px 12px;
-  border-radius: 8px;
+  border-radius: var(--corner-8);
   background: var(--bg-card);
   border: 1px solid var(--border-default);
 }
@@ -136,13 +136,13 @@
 }
 .mcp-audit-status.is-pill-ai {
   padding: 2px 7px;
-  border-radius: 5px;
+  border-radius: var(--corner-5);
   background: var(--bg-ai-subtle);
   color: var(--brand-ai);
 }
 .mcp-audit-status.is-pill-danger {
   padding: 2px 7px;
-  border-radius: 5px;
+  border-radius: var(--corner-5);
   background: var(--status-danger-bg);
   color: var(--status-danger);
 }
@@ -151,7 +151,7 @@
 .mcp-otp-box {
   display: flex;
   padding: 10px 12px;
-  border-radius: 9px;
+  border-radius: var(--corner-9);
 }
 .mcp-direct-box {
   flex-direction: column;

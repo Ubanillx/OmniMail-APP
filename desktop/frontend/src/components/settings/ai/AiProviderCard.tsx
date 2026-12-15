@@ -1,3 +1,4 @@
+import { Badge } from "../../ui/badge";
 import { useState } from "react";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
@@ -60,13 +61,13 @@ function AiProviderFormCard({
       aria-label={t("settings.aiByokSection")}
     >
       <div className="ai-provider-heading">
-        <strong>{t("settings.aiByokSection")}</strong>
-        <span
-          className={`pill ${form.models?.length ? "pill-success" : "pill-accent"}`}
+        <strong>{t("settings.modelSetup")}</strong>
+        <Badge
+          variant={form.models?.length ? "success" : "accent"}
           role="status"
         >
           {badge}
-        </span>
+        </Badge>
       </div>
       <div className="settings-card ai-provider-surface">
         <div className="ai-provider-row">

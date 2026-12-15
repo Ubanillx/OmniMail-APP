@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
@@ -20,21 +21,22 @@ export function MailListBatchBar() {
         {t("mailList.batchSelected", { count: checkedIds.length })}
       </strong>
       <div style={{ display: "flex", gap: 4 }}>
-        <button
-          type="button"
-          className="btn btn-sm btn-secondary"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => {
             mailStore.markRead(checkedIds, false);
             pushInfo(t("toasts.markedReadCount", { count: checkedIds.length }));
           }}
         >
           {t("mailList.batchMarkRead")}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
           data-batch-label-trigger="true"
           aria-expanded={labelAnchor !== null}
-          className={`btn btn-sm btn-secondary${labelAnchor ? " is-label-open" : ""}`}
+          className={labelAnchor ? "is-label-open" : undefined}
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             const el = e.currentTarget;
@@ -42,7 +44,7 @@ export function MailListBatchBar() {
           }}
         >
           {t("labels.batchLabel")}
-        </button>
+        </Button>
         {labelAnchor && (
           <LabelPickerPopover
             mailIds={checkedIds}
@@ -50,44 +52,43 @@ export function MailListBatchBar() {
             onClose={() => setLabelAnchor(null)}
           />
         )}
-        <button
-          type="button"
-          className="btn btn-sm btn-secondary"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => {
             mailStore.moveMails(checkedIds, "archive");
             pushInfo(t("toasts.batchArchived"));
           }}
         >
           {t("mailList.batchArchive")}
-        </button>
-        <button
-          type="button"
-          className="btn btn-sm btn-secondary"
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() =>
             workspace.setOverlay({ type: "move-folder", mailIds: checkedIds })
           }
         >
           {t("mailList.batchMove")}
-        </button>
-        <button
-          type="button"
-          className="btn btn-sm btn-danger-soft"
+        </Button>
+        <Button
+          variant="dangerSoft"
+          size="sm"
           onClick={() => {
             mailStore.moveMails(checkedIds, "trash");
             pushInfo(t("toasts.batchMovedTrash"));
           }}
         >
           {t("mailList.batchDelete")}
-        </button>
-        <button
-          type="button"
-          className="icon-btn"
+        </Button>
+        <Button
+          variant="icon"
           style={{ width: 24, height: 24 }}
           onClick={mailStore.clearChecked}
           aria-label={t("mailList.batchClearAria")}
         >
           <Icon name="x" size={13} />
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -114,14 +115,12 @@ export function MailListEmptyState({
         <div style={{ fontSize: 12, lineHeight: 1.55, maxWidth: 268 }}>
           {t("mailList.emptyNoAccountDesc")}
         </div>
-        <button
-          type="button"
-          className="btn btn-primary"
+        <Button
           style={{ height: 36, padding: "0 16px" }}
           onClick={() => workspace.setOverlay({ type: "add-account" })}
         >
           <Icon name="plus" size={13} /> {t("sidebar.addFirstAccount")}
-        </button>
+        </Button>
       </div>
     );
   }
@@ -149,9 +148,9 @@ export function MailListEmptyState({
         )}
       </div>
       {hasFilters && (
-        <button
-          type="button"
-          className="btn btn-sm btn-secondary"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => {
             mailStore.setSearchQuery("");
             mailStore.setFilterTab("all");
@@ -160,7 +159,7 @@ export function MailListEmptyState({
           }}
         >
           {t("mailList.resetFilters")}
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -181,13 +180,9 @@ export function MailListLoadError({
         {t("mailList.loadListFailedTitle")}
       </div>
       {detail && <div style={{ fontSize: 12, maxWidth: 260 }}>{detail}</div>}
-      <button
-        type="button"
-        className="btn btn-sm btn-secondary"
-        onClick={onRetry}
-      >
+      <Button variant="secondary" size="sm" onClick={onRetry}>
         {t("mailList.retryLoadMoreBtn")}
-      </button>
+      </Button>
     </div>
   );
 }

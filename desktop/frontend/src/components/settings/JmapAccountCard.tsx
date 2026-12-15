@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { accountApi, parseBackendError } from "../../services/backendClient";
 import { useApp } from "../../state/AppContext";
@@ -26,9 +27,9 @@ export function JmapAccountCard({ account }: { account: EmailAccount }) {
     <section className="settings-card jmap-account-card">
       <div className="row-between">
         <strong>{t("jmap.title")}</strong>
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() =>
             workspace.setOverlay({
               type: "account-server",
@@ -37,7 +38,7 @@ export function JmapAccountCard({ account }: { account: EmailAccount }) {
           }
         >
           {t("jmap.edit")}
-        </button>
+        </Button>
       </div>
       <div className="text-xs text-muted jmap-endpoint">
         {t("jmap.session")}: {account.jmapSessionUrl || t("jmap.autoDiscovery")}

@@ -61,9 +61,7 @@ it("覆盖首包思考光环与计时、MCP 工具旋转中转思考接力、流
     3,
   );
   expect(document.querySelector(".agent-thinking-sweep-bar")).not.toBeNull();
-  expect(document.body.textContent).toContain(
-    "正在连接智能体沙箱与工作区上下文",
-  );
+  expect(document.body.textContent).toContain("正在连接智能体");
 
   await act(async () => {
     vi.advanceTimersByTime(2600);

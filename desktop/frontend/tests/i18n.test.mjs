@@ -86,7 +86,7 @@ test("全局统一英文术语表与翻译品牌边界严格符合设计稿规�
     enUS.settings.transBilibiliFreeOption,
     "Bilibili Free Translate (Recommended)",
   );
-  assert.equal(enUS.settings.transAiByokOption, "AI Assistant Model (BYOK)");
+  assert.equal(enUS.settings.transAiByokOption, "Use the AI assistant’s model");
 
   // Omni AI、安全警示横幅与设置 12 页签术语校验
   assert.equal(enUS.ai.emailSummary, "Email Summary");
