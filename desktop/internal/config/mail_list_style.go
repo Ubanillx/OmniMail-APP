@@ -1,6 +1,8 @@
 package config
 
 const (
+	ThreadNewestFirst     = "desc"
+	ThreadOldestFirst     = "asc"
 	CornerRadiusSmall     = "small"
 	CornerRadiusMedium    = "medium"
 	CornerRadiusLarge     = "large"
@@ -24,6 +26,9 @@ func applyAppearancePatch(out *AppSettings, p AppSettingsPatch) {
 	if v := p.CornerRadius; v != nil && validCornerRadius(*v) {
 		out.CornerRadius = *v
 	}
+	if v := p.ThreadOrder; v != nil && (*v == ThreadNewestFirst || *v == ThreadOldestFirst) {
+		out.ThreadOrder = *v
+	}
 	normalizeAppearance(out)
 }
 
@@ -36,6 +41,9 @@ func validCornerRadius(value string) bool {
 }
 
 func normalizeAppearance(s *AppSettings) {
+	if s.ThreadOrder != ThreadOldestFirst {
+		s.ThreadOrder = ThreadNewestFirst
+	}
 	if !validSpamTrashPosition(s.SpamTrashPosition) {
 		s.SpamTrashPosition = SpamTrashAfterArchive
 	}

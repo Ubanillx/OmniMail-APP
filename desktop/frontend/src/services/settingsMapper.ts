@@ -32,6 +32,7 @@ export function mapBackendSettings(raw: Partial<AppSettings>): AppSettings {
         : "medium",
     spamTrashPosition:
       raw.spamTrashPosition === "bottom" ? "bottom" : "archive",
+    threadOrder: raw.threadOrder === "asc" ? "asc" : "desc",
     mailListStyle: raw.mailListStyle === "divider" ? "divider" : "card",
     offlineRetentionDays:
       raw.offlineRetentionDays === 0 ||

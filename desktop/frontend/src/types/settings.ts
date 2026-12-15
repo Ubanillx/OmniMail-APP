@@ -69,6 +69,7 @@ export interface AppSettings extends ProxySettings, OtpSettings {
   mailListStyle?: MailListStyle;
   cornerRadius?: "small" | "medium" | "large";
   spamTrashPosition?: "archive" | "bottom";
+  threadOrder?: "desc" | "asc";
   fontSize: "small" | "standard" | "large";
   launchAtStartup: boolean;
   silentStartToTray?: boolean;

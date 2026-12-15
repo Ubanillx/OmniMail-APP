@@ -106,6 +106,15 @@ export function AppearanceCard() {
           onChange={(mailListStyle) => updateSettings({ mailListStyle })}
         />
         <SettingsChoice
+          title={t("settings.threadOrder")}
+          value={s.threadOrder ?? "desc"}
+          choices={[
+            { value: "desc", label: t("settings.newestFirst") },
+            { value: "asc", label: t("settings.oldestFirst") },
+          ]}
+          onChange={(threadOrder) => updateSettings({ threadOrder })}
+        />
+        <SettingsChoice
           title={t("settings.densityTitle")}
           desc={t("settings.densityDesc")}
           value={s.density}

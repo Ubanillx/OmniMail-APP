@@ -13,6 +13,7 @@ func DefaultAppSettings() AppSettings {
 		Density:                       "comfortable",
 		MailListStyle:                 MailListStyleCard,
 		SpamTrashPosition:             SpamTrashAfterArchive,
+		ThreadOrder:                   ThreadNewestFirst,
 		CornerRadius:                  CornerRadiusMedium,
 		FontSize:                      "standard",
 		LaunchAtStartup:               false,

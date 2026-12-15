@@ -26,11 +26,12 @@ export function readBrowserAppearance(profile: string): Partial<AppSettings> {
           : "medium",
       spamTrashPosition:
         stored.spamTrashPosition === "bottom" ? "bottom" : "archive",
+      threadOrder: stored.threadOrder === "asc" ? "asc" : "desc",
       mailListStyle: stored.mailListStyle === "divider" ? "divider" : "card",
       density: stored.density === "compact" ? "compact" : "comfortable",
     };
   } catch {
-    return { language };
+    return { language, threadOrder: "desc" };
   }
 }
 
@@ -42,6 +43,7 @@ export function saveBrowserAppearance(profile: string, settings: AppSettings) {
       JSON.stringify({
         cornerRadius,
         spamTrashPosition,
+        threadOrder: settings.threadOrder,
         mailListStyle,
         density,
       }),

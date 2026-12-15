@@ -20,6 +20,7 @@ export const INITIAL_SETTINGS: AppSettings = {
   mailListStyle: "card",
   cornerRadius: "medium",
   spamTrashPosition: "archive",
+  threadOrder: "desc",
   fontSize: "standard",
   launchAtStartup: false,
   closeToTray: true,

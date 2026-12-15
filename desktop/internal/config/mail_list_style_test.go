@@ -88,3 +88,27 @@ func TestCornerRadiusSettings(t *testing.T) {
 		}
 	}
 }
+
+func TestThreadOrderRoundTrip(t *testing.T) {
+	dir := t.TempDir()
+	for _, raw := range []string{`{}`, `{"threadOrder":"invalid"}`} {
+		if err := os.WriteFile(filepath.Join(dir, "settings.json"), []byte(raw), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if got := LoadProfileSettings(dir).ThreadOrder; got != ThreadNewestFirst {
+			t.Fatalf("旧设置应默认最新在前，得到 %q", got)
+		}
+	}
+	current := DefaultAppSettings()
+	for _, order := range []string{ThreadOldestFirst, ThreadNewestFirst} {
+		current = ApplySettingsPatch(current, AppSettingsPatch{ThreadOrder: &order})
+		if err := SaveProfileSettings(dir, current); err != nil {
+			t.Fatal(err)
+		}
+		current = LoadProfileSettings(dir)
+		bad := "other"
+		if current.ThreadOrder != order || ApplySettingsPatch(current, AppSettingsPatch{ThreadOrder: &bad}).ThreadOrder != order {
+			t.Fatalf("会话内邮件顺序未保存或被非法值覆盖，期望 %q", order)
+		}
+	}
+}

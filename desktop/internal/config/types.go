@@ -43,6 +43,7 @@ type AppSettings struct {
 	Density                    string `json:"density"`
 	MailListStyle              string `json:"mailListStyle,omitempty"`
 	SpamTrashPosition          string `json:"spamTrashPosition,omitempty"`
+	ThreadOrder                string `json:"threadOrder,omitempty"`
 	CornerRadius               string `json:"cornerRadius,omitempty"`
 	FontSize                   string `json:"fontSize"`
 	LaunchAtStartup            bool   `json:"launchAtStartup"`
@@ -106,6 +107,7 @@ type AppSettingsPatch struct {
 	Density                       *string          `json:"density,omitempty"`
 	MailListStyle                 *string          `json:"mailListStyle,omitempty"`
 	SpamTrashPosition             *string          `json:"spamTrashPosition,omitempty"`
+	ThreadOrder                   *string          `json:"threadOrder,omitempty"`
 	CornerRadius                  *string          `json:"cornerRadius,omitempty"`
 	FontSize                      *string          `json:"fontSize,omitempty"`
 	LaunchAtStartup               *bool            `json:"launchAtStartup,omitempty"`
