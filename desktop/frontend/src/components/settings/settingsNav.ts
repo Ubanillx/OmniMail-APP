@@ -6,15 +6,53 @@ export interface SettingsNavItem {
   id: SettingsTabId;
   label: string;
   icon: IconName;
+  keywords?: string[];
 }
 
 export function getSettingsNav(
   translate: (key: TranslationKey) => string = globalT,
 ): SettingsNavItem[] {
   return [
-    { id: "general", label: translate("settings.navGeneral"), icon: "sliders" },
+    {
+      id: "general",
+      label: translate("settings.navGeneral"),
+      icon: "sliders",
+      keywords: [
+        translate("settings.languageTitle"),
+        translate("settings.themeTitle"),
+        translate("settings.cornerRadius"),
+        translate("settings.appearanceSection"),
+        translate("settings.spamTrashPosition"),
+        translate("settings.belowArchive"),
+        translate("settings.sidebarBottom"),
+        translate("settings.desktopIntegrationSection"),
+        translate("settings.densityTitle"),
+        "中文",
+        "English",
+        "Language",
+        "Theme",
+        "Dark",
+        "Light",
+        "浅色",
+        "深色",
+        "外观",
+        "主题",
+        "语言",
+        "通知",
+      ],
+    },
     { id: "accounts", label: translate("settings.navAccounts"), icon: "mail" },
-    { id: "sync", label: translate("settings.navSync"), icon: "refresh" },
+    {
+      id: "sync",
+      label: translate("settings.navSync"),
+      icon: "refresh",
+      keywords: [
+        translate("settings.proxyGroup"),
+        translate("settings.historyGroup"),
+        "proxy",
+        "代理",
+      ],
+    },
     { id: "compose", label: translate("settings.navCompose"), icon: "pencil" },
     { id: "rules", label: translate("settings.navRules"), icon: "rule" },
     {
@@ -22,7 +60,20 @@ export function getSettingsNav(
       label: translate("settings.navAutoReply"),
       icon: "autoReply",
     },
-    { id: "ai", label: translate("settings.navAi"), icon: "sparkle" },
+    {
+      id: "ai",
+      label: translate("settings.navAi"),
+      icon: "sparkle",
+      keywords: [
+        translate("settings.otpGroup"),
+        translate("settings.agentGroup"),
+        translate("settings.aiByokSection"),
+        "OTP",
+        "API Key",
+        "验证码",
+        "AI model",
+      ],
+    },
     {
       id: "translation",
       label: translate("settings.navTranslation"),

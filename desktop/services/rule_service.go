@@ -84,10 +84,6 @@ func (s *RuleService) SaveAutoReplyConfig(cfg config.AutoReplyConfig) (config.Au
 	if err != nil {
 		return config.AutoReplyConfig{}, err
 	}
-	settings := config.LoadProfileSettings(sess.ProfileDir)
-	settings.AutoReply = cfg
-	if err := config.SaveProfileSettings(sess.ProfileDir, settings); err != nil {
-		return config.AutoReplyConfig{}, err
-	}
-	return settings.AutoReply, nil
+	settings, err := s.mgr.UpdateSessionSettings(sess, config.AppSettingsPatch{AutoReply: &cfg})
+	return settings.AutoReply, err
 }

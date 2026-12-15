@@ -1,3 +1,5 @@
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { parseBackendError, ruleApi } from "../../services/backendClient";
@@ -45,13 +47,12 @@ export function RulesTab() {
           </strong>
           <div className="text-xs text-muted">{t("settings.rulesDesc")}</div>
         </div>
-        <button
-          type="button"
-          className="btn btn-primary btn-sm"
+        <Button
+          size="sm"
           onClick={() => workspace.setOverlay({ type: "rule-editor" })}
         >
           <Icon name="plus" size={14} /> {t("settings.newRuleBtn")}
-        </button>
+        </Button>
       </div>
 
       {workspace.rules.length === 0 ? (
@@ -69,15 +70,15 @@ export function RulesTab() {
           >
             {t("settings.rulesEmptyDesc")}
           </p>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
+          <Button
+            variant="secondary"
+            size="sm"
             style={{ marginTop: 4 }}
             onClick={() => workspace.setOverlay({ type: "rule-editor" })}
           >
             <Icon name="plus" size={13} />
             <span>{t("settings.newRuleBtn")}</span>
-          </button>
+          </Button>
         </div>
       ) : (
         workspace.rules.map((rule) => {
@@ -98,28 +99,25 @@ export function RulesTab() {
                   <strong className="truncate" style={{ fontSize: 14 }}>
                     {rule.name}
                   </strong>
-                  <span
-                    className="pill pill-neutral"
-                    style={{ display: "inline-flex", gap: 4 }}
-                  >
+                  <Badge style={{ display: "inline-flex", gap: 4 }}>
                     {matchedAcc && (
                       <ProviderIcon provider={matchedAcc.provider} size={13} />
                     )}
                     <span>{scopeLabel}</span>
-                  </span>
+                  </Badge>
                 </div>
                 <div className="row" style={{ gap: 8, flexShrink: 0 }}>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     disabled={runningRuleId === rule.id}
                     onClick={() => handleRunNow(rule.id, rule.name)}
                   >
                     {t("settings.runNowBtn")}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() =>
                       workspace.setOverlay({
                         type: "rule-editor",
@@ -128,7 +126,7 @@ export function RulesTab() {
                     }
                   >
                     {t("common.edit")}
-                  </button>
+                  </Button>
                   <ToggleSwitch
                     ariaLabel={rule.name}
                     checked={rule.enabled}

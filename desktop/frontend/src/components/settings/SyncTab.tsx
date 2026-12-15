@@ -1,3 +1,5 @@
+import { SettingsGroup } from "./SettingsGroup";
+import { Button } from "../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { diagnosticApi, parseBackendError } from "../../services/backendClient";
@@ -50,25 +52,15 @@ export function SyncTab({ focusProxy }: { focusProxy?: boolean }) {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <NetworkProxyCard
-        key={workspace.activeProfileId}
-        settings={s}
-        focus={focusProxy}
-        updateSettings={updateProxySettings}
-      />
+    <div className="settings-stack">
       <div className="settings-card">
         <div className="row-between">
           <strong style={{ fontSize: 14 }}>
             {t("settings.syncStrategyHeading")}
           </strong>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={triggerSyncAll}
-          >
+          <Button size="sm" onClick={triggerSyncAll}>
             <Icon name="refresh" size={13} /> {t("settings.syncAllNowBtn")}
-          </button>
+          </Button>
         </div>
 
         <div className="settings-row">
@@ -131,7 +123,28 @@ export function SyncTab({ focusProxy }: { focusProxy?: boolean }) {
         </div>
       </div>
 
-      <FullHistorySyncCard />
+      <SettingsGroup
+        title={t("settings.proxyGroup")}
+        icon="globe"
+        defaultOpen={focusProxy}
+        summary={
+          s.proxyMode === "system"
+            ? t("settings.proxyInherit")
+            : s.proxyMode === "off"
+              ? t("settings.replyOff")
+              : (s.proxyProtocol ?? "http").toUpperCase()
+        }
+      >
+        <NetworkProxyCard
+          key={workspace.activeProfileId}
+          settings={s}
+          focus={focusProxy}
+          updateSettings={updateProxySettings}
+        />
+      </SettingsGroup>
+      <SettingsGroup title={t("settings.historyGroup")} icon="clock">
+        <FullHistorySyncCard />
+      </SettingsGroup>
 
       <div className="settings-card">
         <div
@@ -147,24 +160,24 @@ export function SyncTab({ focusProxy }: { focusProxy?: boolean }) {
             </div>
           </div>
           <div className="row" style={{ gap: 8, flexShrink: 0 }}>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() =>
                 workspace.setOverlay({ type: "diagnostics", accountId: "" })
               }
             >
               {t("settings.openDiagModalBtn")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
               disabled={exportingDiag}
               onClick={() => void handleExportDiagnostics()}
             >
               <Icon name="download" size={13} />{" "}
               {t("settings.exportDiagBundleBtn")}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

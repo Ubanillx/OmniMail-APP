@@ -26,6 +26,12 @@ export function mapBackendSettings(raw: Partial<AppSettings>): AppSettings {
     themePreference: pref,
     theme: resolveThemeFromPref(pref),
     darkHtmlMode: raw.darkHtmlMode ?? readStoredDarkHtmlMode(),
+    cornerRadius:
+      raw.cornerRadius === "small" || raw.cornerRadius === "large"
+        ? raw.cornerRadius
+        : "medium",
+    spamTrashPosition:
+      raw.spamTrashPosition === "bottom" ? "bottom" : "archive",
     mailListStyle: raw.mailListStyle === "divider" ? "divider" : "card",
     offlineRetentionDays:
       raw.offlineRetentionDays === 0 ||

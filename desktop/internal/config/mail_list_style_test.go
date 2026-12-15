@@ -42,3 +42,49 @@ func TestLoadProfileSettingsNormalizesInvalidMailListStyle(t *testing.T) {
 		t.Fatalf("磁盘异常样式应回落默认 card，实际为 %q", loaded.MailListStyle)
 	}
 }
+
+func TestSpamTrashPositionRoundTrip(t *testing.T) {
+	dir := t.TempDir()
+	for _, raw := range []string{`{}`, `{"spamTrashPosition":"unknown"}`} {
+		if err := os.WriteFile(filepath.Join(dir, "settings.json"), []byte(raw), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if got := LoadProfileSettings(dir).SpamTrashPosition; got != SpamTrashAfterArchive {
+			t.Fatalf("旧配置或无效值应显示在归档下方，得到 %q", got)
+		}
+	}
+	bottom, invalid := SpamTrashAtBottom, "other"
+	next := ApplySettingsPatch(DefaultAppSettings(), AppSettingsPatch{SpamTrashPosition: &bottom})
+	if err := SaveProfileSettings(dir, next); err != nil {
+		t.Fatal(err)
+	}
+	loaded := LoadProfileSettings(dir)
+	if got := ApplySettingsPatch(loaded, AppSettingsPatch{SpamTrashPosition: &invalid}).SpamTrashPosition; got != bottom {
+		t.Fatalf("已保存的底部位置丢失，得到 %q", got)
+	}
+	if got := DefaultAppSettings().SpamTrashPosition; got != SpamTrashAfterArchive {
+		t.Fatal("新空间应在归档下方显示")
+	}
+}
+
+func TestCornerRadiusSettings(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "settings.json"), []byte(`{"cornerRadius":"giant"}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	current := LoadProfileSettings(dir)
+	if current.CornerRadius != CornerRadiusMedium || DefaultAppSettings().CornerRadius != CornerRadiusMedium {
+		t.Fatal("默认圆角应为中档")
+	}
+	for _, v := range []string{CornerRadiusSmall, CornerRadiusLarge, CornerRadiusMedium} {
+		next := ApplySettingsPatch(current, AppSettingsPatch{CornerRadius: &v})
+		if err := SaveProfileSettings(dir, next); err != nil {
+			t.Fatal(err)
+		}
+		current = LoadProfileSettings(dir)
+		bad := "invalid"
+		if current.CornerRadius != v || ApplySettingsPatch(current, AppSettingsPatch{CornerRadius: &bad}).CornerRadius != v {
+			t.Fatalf("圆角选项未保存或被无效值覆盖 %q", v)
+		}
+	}
+}

@@ -78,15 +78,6 @@ export const topbar = {
   clearSearch: "Clear search",
   advancedSearch: "Advanced search filters",
   commandPalette: "Open command palette",
-  switchLanguage: "Switch display language",
-  langLabelFullZh: "简体中文",
-  langLabelShortZh: "中文",
-  langLabelFullEn: "English",
-  langLabelShortEn: "EN",
-  themeGroup: "Appearance mode",
-  toggleTheme: "Toggle light / dark mode",
-  lightMode: "Light mode",
-  darkMode: "Dark mode",
   settingsTooltip: "Settings",
   openSettings: "Open settings",
   noAccount: "No account linked",
@@ -119,7 +110,7 @@ export const topbar = {
   splashCheckingKeyring: "Verifying local vault & sync status…",
   offlineBannerTitle: "Offline mode · Viewing encrypted local cache",
   offlineBannerDesc:
-    "New replies are queued in Outbox and sent automatically once online",
+    "Outgoing messages are saved here and sent when you reconnect.",
   reconnectNow: "Reconnect now",
   authExpiredTitle: "{name} credentials expired",
   authExpiredDesc:
@@ -130,8 +121,9 @@ export const topbar = {
   partialSyncDesc:
     "Other accounts synced normally. Run diagnostics to inspect stage errors",
   runDiagnostics: "Run diagnostics",
-  autoReplyActiveTitle: "Vacation auto-reply active · {account}",
-  autoReplyDefaultAccount: "Work Mail (Gmail)",
+  autoReplyActiveTitle: "Automatic replies on · {account}",
+  autoReplyDefaultAccount: "All accounts",
+  autoReplyMissingAccount: "Account removed",
   autoReplyActiveDetail:
     "· {start} to {end} · Contacts & same-domain only · Replied to {count} senders",
   adjustReplyContent: "Edit auto-reply",

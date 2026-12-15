@@ -1,3 +1,7 @@
+import { SettingDescription } from "./SettingDescription";
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { Kbd } from "../ui/kbd";
 import { getShortcutGroups, useI18n } from "../../i18n";
 import {
   DEFAULT_GITHUB_RELEASES_URL,
@@ -27,9 +31,7 @@ export function ShortcutsTab() {
               <span style={{ fontSize: 13 }}>{item.desc}</span>
               <span className="row" style={{ gap: 4 }}>
                 {adaptShortcutKeys(item.keys, isMac).map((k) => (
-                  <kbd key={k} className="kbd">
-                    {k}
-                  </kbd>
+                  <Kbd key={k}>{k}</Kbd>
                 ))}
               </span>
             </div>
@@ -70,43 +72,30 @@ export function AboutTab() {
         />
 
         <div className="settings-row">
-          <div>
-            <div
-              style={{
-                fontSize: 13,
-                fontWeight: 600,
-                color: "var(--text-ink)",
-              }}
-            >
-              {t("updater.aboutChannelTitle")}
-            </div>
-            <div
-              className="text-xs text-muted"
-              style={{ marginTop: 2, lineHeight: 1.5 }}
-            >
-              {t("updater.aboutChannelDesc")}
-            </div>
-          </div>
+          <SettingDescription
+            heading={t("updater.aboutChannelTitle")}
+            desc={t("updater.aboutChannelDesc")}
+          />
 
           <div
             className="about-channel-seg"
             role="group"
             aria-label={t("updater.aboutChannelTitle")}
           >
-            <button
-              type="button"
+            <Button
+              variant="plain"
               className={`about-channel-seg-btn${activeChannel === "stable" ? " active" : ""}`}
               onClick={() => void updateStore.setChannel("stable")}
             >
               {t("updater.aboutChannelStable")}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="plain"
               className={`about-channel-seg-btn${activeChannel === "beta" ? " active" : ""}`}
               onClick={() => void updateStore.setChannel("beta")}
             >
               {t("updater.aboutChannelBeta")}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -128,10 +117,10 @@ export function AboutTab() {
               {t(platformCopy.aboutSecurityDescKey)}
             </div>
           </div>
-          <span className="pill pill-success" style={{ flexShrink: 0 }}>
+          <Badge variant="success" style={{ flexShrink: 0 }}>
             <Icon name="shield" size={13} />
             <span>{t("updater.aboutSecurityBadge")}</span>
-          </span>
+          </Badge>
         </div>
       </div>
 
@@ -140,43 +129,43 @@ export function AboutTab() {
           {t("updater.aboutLinksCardTitle")}
         </strong>
         <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => void openSafeExternalUrl(OFFICIAL_WEBSITE_URL)}
           >
             <Icon name="external" size={13} />
             <span>{t("updater.aboutOfficialWebsiteBtn")}</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => void openSafeExternalUrl(githubReleaseUrl)}
           >
             <Icon name="external" size={13} />
             <span>{t("updater.aboutGithubReleasesBtn")}</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() =>
               workspace.setOverlay({ type: "legal-doc", doc: "terms" })
             }
           >
             {t("updater.aboutTermsCleanBtn")}
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() =>
               workspace.setOverlay({ type: "legal-doc", doc: "privacy" })
             }
           >
             {t("updater.aboutPrivacyCleanBtn")}
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() =>
               workspace.setOverlay({
                 type: "diagnostics",
@@ -185,7 +174,7 @@ export function AboutTab() {
             }
           >
             {t("settings.aboutExportDiagBtn")}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
