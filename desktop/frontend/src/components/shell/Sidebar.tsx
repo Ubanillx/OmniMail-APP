@@ -1,3 +1,6 @@
+import { CalendarRailEntry } from "./CalendarRailEntry";
+import { SpamTrashFolders } from "./SpamTrashFolders";
+import { Button } from "../ui/button";
 import { Fragment } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
@@ -74,28 +77,28 @@ export function Sidebar({
       {menu.popup}
       <div className="sidebar-core-fixed">
         <div className="sidebar-top-row">
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className="compose-cta"
             onClick={() => composeStore.openNewCompose()}
           >
             <Icon name="pen" size={15} />
             <span className="truncate">{t("sidebar.compose")}</span>
-          </button>
+          </Button>
           {onToggleCollapse && (
             <Tooltip
               label={t("sidebar.collapseTip")}
               shortcut={toggleShortcut}
               placement="right"
             >
-              <button
-                type="button"
-                className="icon-btn icon-btn-bordered sidebar-collapse-btn"
+              <Button
+                variant="iconOutline"
+                className="sidebar-collapse-btn"
                 onClick={onToggleCollapse}
                 aria-label={t("sidebar.collapseTip")}
               >
                 <Icon name="chevronLeft" size={15} />
-              </button>
+              </Button>
             </Tooltip>
           )}
         </div>
@@ -111,9 +114,10 @@ export function Sidebar({
             const count = countForFolder(mails, item.id, folderCounts);
             return (
               <Fragment key={item.id}>
-                <button
+                <Button
+                  variant="plain"
                   onContextMenu={(e) => menu.open(e, item.id, item.label)}
-                  type="button"
+
                   className={`nav-item ${isActive ? "active" : ""}`}
                   onClick={() => openFolder(item.id)}
                 >
@@ -122,11 +126,11 @@ export function Sidebar({
                     <span className="nav-item-label">{item.label}</span>
                   </span>
                   {count > 0 && <span className="nav-count">{count}</span>}
-                </button>
+                </Button>
 
                 {item.id === "inbox" && chatView && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="plain"
                     className={`nav-item ${inMail && isChatMode ? "active" : ""}`}
                     onClick={openChatInbox}
                   >
@@ -139,23 +143,14 @@ export function Sidebar({
                     {inboxCount > 0 && (
                       <span className="nav-count">{inboxCount}</span>
                     )}
-                  </button>
+                  </Button>
                 )}
               </Fragment>
             );
           })}
+          <SpamTrashFolders placement="archive" layout="wide" />
         </nav>
-        <button
-          type="button"
-          className={`nav-item ${workspace.screen === "calendar" ? "active" : ""}`}
-          onClick={() => workspace.setScreen("calendar")}
-        >
-          <span className="nav-item-main">
-            <Icon name="calendar" size={14} />
-            {t("calendar.nav")}
-          </span>
-        </button>
-
+        <CalendarRailEntry layout="wide" />
         <div className="sidebar-divider" />
       </div>
 
@@ -164,26 +159,7 @@ export function Sidebar({
       </FadeScroll>
 
       <div className="sidebar-footer">
-        <div className="sidebar-footer-pair">
-          <button
-            type="button"
-            className={`sidebar-mini-btn ${inMail && !isChatMode && activeFolder === "spam" && !activeLabelId ? "active" : ""}`}
-            onClick={() => openFolder("spam")}
-            onContextMenu={(e) => menu.open(e, "spam", t("sidebar.spam"))}
-          >
-            <Icon name="spam" size={13} />
-            <span className="truncate">{t("sidebar.spam")}</span>
-          </button>
-          <button
-            type="button"
-            className={`sidebar-mini-btn ${inMail && !isChatMode && activeFolder === "trash" && !activeLabelId ? "active" : ""}`}
-            onClick={() => openFolder("trash")}
-            onContextMenu={(e) => menu.open(e, "trash", t("sidebar.trash"))}
-          >
-            <Icon name="trash" size={13} />
-            <span className="truncate">{t("sidebar.trash")}</span>
-          </button>
-        </div>
+        <SpamTrashFolders placement="bottom" layout="wide" />
 
         <ProfileSwitcherCard />
       </div>

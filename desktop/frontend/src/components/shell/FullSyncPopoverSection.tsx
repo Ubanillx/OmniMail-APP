@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import { resolveSidebarAccountTitle } from "../../utils/accountDisplay";
@@ -42,8 +43,8 @@ export function FullSyncPopoverSection() {
                     {resolveSidebarAccountTitle(account, lang)}
                   </span>
                 </span>
-                <button
-                  type="button"
+                <Button
+                  variant="plain"
                   className="ssp-full-sync-action"
                   onClick={() =>
                     void (isRunning
@@ -55,7 +56,7 @@ export function FullSyncPopoverSection() {
                   }
                 >
                   {isRunning ? t("fullSync.pauseBtn") : t("fullSync.resumeBtn")}
-                </button>
+                </Button>
               </div>
               <div className="ssp-full-sync-sub truncate">
                 {formatFullSyncStatusText(state, t)}

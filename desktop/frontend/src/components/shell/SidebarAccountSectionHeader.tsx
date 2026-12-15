@@ -1,3 +1,5 @@
+import { Button } from "../ui/button";
+import { Skeleton } from "../ui/skeleton";
 import { useI18n } from "../../i18n";
 import type { EmailAccount } from "../../types/account";
 import { resolveSidebarAccountTitle } from "../../utils/accountDisplay";
@@ -12,14 +14,10 @@ export function SidebarAccountSkeleton() {
           className="row"
           style={{ height: 34, padding: "0 8px", gap: 8 }}
         >
-          <span
-            className="omni-shimmer-bar"
+          <Skeleton
             style={{ width: 22, height: 22, borderRadius: 7, flexShrink: 0 }}
           />
-          <span
-            className="omni-shimmer-bar"
-            style={{ width: `${w}%`, height: 12, borderRadius: 4 }}
-          />
+          <Skeleton style={{ width: `${w}%`, height: 12, borderRadius: 4 }} />
         </div>
       ))}
     </div>
@@ -55,8 +53,8 @@ export function SidebarAccountSectionHeader({
     <>
       <div className="nav-section-head">
         {hasAccounts ? (
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className="nav-section-toggle"
             aria-expanded={!effectiveCollapsed}
             aria-controls={listId}
@@ -83,7 +81,7 @@ export function SidebarAccountSectionHeader({
                 title={t("sidebar.accountsHasIssueAria")}
               />
             )}
-          </button>
+          </Button>
         ) : (
           <span className="truncate">
             {t("sidebar.accounts")}
@@ -91,13 +89,13 @@ export function SidebarAccountSectionHeader({
           </span>
         )}
 
-        <button
-          type="button"
+        <Button
+          variant="plain"
           className="nav-section-action"
           onClick={onAddAccount}
         >
           <Icon name="plus" size={12} /> {t("sidebar.addAccountBtn")}
-        </button>
+        </Button>
       </div>
 
       {effectiveCollapsed && activeAccount && (
@@ -108,15 +106,15 @@ export function SidebarAccountSectionHeader({
               {resolveSidebarAccountTitle(activeAccount, lang)}
             </span>
           </span>
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className="sidebar-account-filter-clear"
             aria-label={t("sidebar.clearAccountFilterAria")}
             title={t("sidebar.clearAccountFilterAria")}
             onClick={onClearAccountFilter}
           >
             <Icon name="x" size={11} />
-          </button>
+          </Button>
         </div>
       )}
     </>

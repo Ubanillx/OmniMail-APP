@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useRef, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n";
@@ -78,13 +79,13 @@ export function SyncStatusPopover({
           </div>
           <span className="ssp-subtitle">{t("topbar.popSubtitle")}</span>
         </div>
-        <button
-          type="button"
+        <Button
+          variant="plain"
           className="ssp-retry-all-btn"
           onClick={() => triggerSyncAll()}
         >
           {issueCount > 0 ? t("topbar.popRetryAll") : t("topbar.popSyncAll")}
-        </button>
+        </Button>
       </div>
 
       {syncingCount > 0 && (

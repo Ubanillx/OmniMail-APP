@@ -14,7 +14,7 @@
   right: 0;
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: var(--corner-6);
   background: var(--bg-card);
   border: 1px solid var(--border-default);
   color: var(--text-secondary);
@@ -54,7 +54,7 @@
   position: fixed;
   z-index: 95;
   padding: 14px;
-  border-radius: 12px;
+  border-radius: var(--corner-12);
   background: #ffffff;
   border: 1px solid #cbd5e1;
   box-shadow:

@@ -6,7 +6,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 0 8px;
-  border-radius: 10px;
+  border-radius: var(--corner-10);
   border: 1px solid transparent;
   text-align: left;
   min-width: 0;

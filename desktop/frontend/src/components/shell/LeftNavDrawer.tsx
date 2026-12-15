@@ -1,3 +1,6 @@
+import { CalendarRailEntry } from "./CalendarRailEntry";
+import { SpamTrashFolders } from "./SpamTrashFolders";
+import { Button } from "../ui/button";
 import { Fragment } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
@@ -50,24 +53,21 @@ export function LeftNavDrawer({ closing = false }: { closing?: boolean }) {
               <strong className="drawer-head-title truncate">
                 {t("sidebar.drawerTitle")}
               </strong>
-              <span className="drawer-mode-chip">
-                {t("sidebar.drawerModeChip")}
-              </span>
             </div>
             <Tooltip label={t("sidebar.closeDrawerTip")} shortcut="Esc">
-              <button
-                type="button"
-                className="icon-btn icon-btn-bordered drawer-close-btn"
+              <Button
+                variant="iconOutline"
+                className="drawer-close-btn"
                 onClick={close}
                 aria-label={t("sidebar.closeDrawerTip")}
               >
                 <Icon name="x" size={13} />
-              </button>
+              </Button>
             </Tooltip>
           </div>
 
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className="compose-cta compose-cta-drawer"
             onClick={() => {
               close();
@@ -76,7 +76,7 @@ export function LeftNavDrawer({ closing = false }: { closing?: boolean }) {
           >
             <Icon name="pen" size={14} />
             <span>{t("sidebar.compose")}</span>
-          </button>
+          </Button>
 
           <nav
             className="nav-section"
@@ -92,9 +92,10 @@ export function LeftNavDrawer({ closing = false }: { closing?: boolean }) {
               const count = countForFolder(mails, item.id, folderCounts);
               return (
                 <Fragment key={item.id}>
-                  <button
+                  <Button
+                    variant="plain"
                     onContextMenu={(e) => menu.open(e, item.id, item.label)}
-                    type="button"
+
                     className={`nav-item nav-item-drawer ${isActive ? "active" : ""}`}
                     onClick={() => openDrawerFolder(item.id)}
                   >
@@ -103,11 +104,11 @@ export function LeftNavDrawer({ closing = false }: { closing?: boolean }) {
                       <span className="nav-item-label">{item.label}</span>
                     </span>
                     {count > 0 && <span className="nav-count">{count}</span>}
-                  </button>
+                  </Button>
 
                   {item.id === "inbox" && chatView && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="plain"
                       className={`nav-item nav-item-drawer ${inMail && isChatMode ? "active" : ""}`}
                       onClick={() => {
                         workspace.setScreen("mail");
@@ -135,26 +136,14 @@ export function LeftNavDrawer({ closing = false }: { closing?: boolean }) {
                       {inboxCount > 0 && (
                         <span className="nav-count">{inboxCount}</span>
                       )}
-                    </button>
+                    </Button>
                   )}
                 </Fragment>
               );
             })}
+            <SpamTrashFolders placement="archive" layout="drawer" />
           </nav>
-          <button
-            type="button"
-            className={`nav-item nav-item-drawer ${workspace.screen === "calendar" ? "active" : ""}`}
-            onClick={() => {
-              close();
-              workspace.setScreen("calendar");
-            }}
-          >
-            <span className="nav-item-main">
-              <Icon name="calendar" size={13} />
-              {t("calendar.nav")}
-            </span>
-          </button>
-
+          <CalendarRailEntry layout="drawer" />
           <div className="sidebar-divider" />
         </div>
 
@@ -163,26 +152,7 @@ export function LeftNavDrawer({ closing = false }: { closing?: boolean }) {
         </FadeScroll>
 
         <div className="sidebar-footer">
-          <div className="sidebar-footer-pair">
-            <button
-              type="button"
-              className={`sidebar-mini-btn ${inMail && !isChatMode && activeFolder === "spam" && !activeLabelId ? "active" : ""}`}
-              onContextMenu={(e) => menu.open(e, "spam", t("sidebar.spam"))}
-              onClick={() => openDrawerFolder("spam")}
-            >
-              <Icon name="spam" size={13} />
-              <span>{t("sidebar.spam")}</span>
-            </button>
-            <button
-              type="button"
-              className={`sidebar-mini-btn ${inMail && !isChatMode && activeFolder === "trash" && !activeLabelId ? "active" : ""}`}
-              onContextMenu={(e) => menu.open(e, "trash", t("sidebar.trash"))}
-              onClick={() => openDrawerFolder("trash")}
-            >
-              <Icon name="trash" size={13} />
-              <span>{t("sidebar.trash")}</span>
-            </button>
-          </div>
+          <SpamTrashFolders placement="bottom" layout="drawer" />
 
           <ProfileSwitcherCard compact />
         </div>
