@@ -18,12 +18,11 @@ export const addAccountPicker: typeof zhPicker = {
   pickerModeOAuth: "OAuth 2.0",
   pickerModeAuthCode: "Client App Password",
   pickerModeMxProbe: "MX Auto-Detect",
-  pickerModeAgentGateway: "Native Agent Gateway",
+  pickerModeAgentGateway: "Agent mail",
 
   pickerManualCardTitle: "Manual IMAP / SMTP",
   pickerManualCardSub: "Self-hosted / Coremail / Huawei Cloud · Custom naming",
-  pickerVaultFootnote:
-    "All tokens stay encrypted in local secrets.vault and never touch disk in plaintext.",
+  pickerVaultFootnote: "Sign-in information is encrypted in this workspace.",
 
   pickerSearchPlaceholder:
     "Search enterprise mail, custom domain, provider, or host…",
@@ -31,7 +30,7 @@ export const addAccountPicker: typeof zhPicker = {
   pickerClearSearchAria: "Clear search query",
   pickerSummaryCount: "{category} · {count} built-in presets",
 
-  pickerGroupAgentHint: "Built-in native protocol · Zero external CLI",
+  pickerGroupAgentHint: "Sign in from OmniMail",
   pickerGroupStandardHint: "Full IMAP / SMTP sync with concise labels",
   pickerGroupEnterpriseHint:
     "Auto-matches custom enterprise domains via MX with custom naming",

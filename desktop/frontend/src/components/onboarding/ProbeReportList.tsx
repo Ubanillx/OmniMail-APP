@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { type ReactNode, useState } from "react";
 import { useI18n } from "../../i18n";
 import type { ConnectionTestReport } from "../../services/backendClient";
@@ -73,14 +74,14 @@ export function PreparationGuideCard({
         <div className="pcm-prep-bottom">
           {previewSlot}
           {officialGuideUrl && (
-            <button
-              type="button"
-              className="btn pcm-guide-btn"
+            <Button
+              variant="base"
+              className="pcm-guide-btn"
               onClick={handleOpenGuide}
             >
               <span>{t("onboarding.viewOfficialGuideBtn")}</span>
               <Icon name="external" size={14} />
-            </button>
+            </Button>
           )}
           <p className="pcm-prep-footnote">
             {footnoteText ?? t("onboarding.noAutoRedirectHint")}
