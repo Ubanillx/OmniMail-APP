@@ -1,3 +1,4 @@
+import { Button } from "../../ui/button";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
@@ -90,9 +91,8 @@ export function QuickReplyBox({ mail }: { mail: MailItem }) {
             <div className="row-between" style={{ gap: 8 }}>
               <div className="row" style={{ gap: 6, minWidth: 0 }}>
                 <Tooltip label={fullComposeTip} placement="top">
-                  <button
-                    type="button"
-                    className="icon-btn"
+                  <Button
+                    variant="icon"
                     style={iconBtnStyle}
                     aria-label={fullComposeTip}
                     onMouseDown={(e) => e.preventDefault()}
@@ -105,12 +105,11 @@ export function QuickReplyBox({ mail }: { mail: MailItem }) {
                     }
                   >
                     <Icon name="paperclip" size={14} />
-                  </button>
+                  </Button>
                 </Tooltip>
                 <Tooltip label={aiDraftTip} placement="top">
-                  <button
-                    type="button"
-                    className="icon-btn"
+                  <Button
+                    variant="icon"
                     style={aiBtnStyle}
                     aria-label={aiDraftTip}
                     onMouseDown={(e) => e.preventDefault()}
@@ -122,31 +121,28 @@ export function QuickReplyBox({ mail }: { mail: MailItem }) {
                     }
                   >
                     <Icon name="sparkle" size={14} />
-                  </button>
+                  </Button>
                 </Tooltip>
-                <span className="text-xs text-muted truncate">
-                  {t(
-                    receiveOnly
-                      ? "onboarding.oauthOutlookSendBlocked"
-                      : "reader.quickReplyLockHint",
-                  )}
-                </span>
+                {receiveOnly && (
+                  <span className="text-xs text-muted truncate">
+                    {t("onboarding.oauthOutlookSendBlocked")}
+                  </span>
+                )}
               </div>
 
               <div className="row" style={{ gap: 8, flexShrink: 0 }}>
                 {viewport === "wide" && (
                   <span className="kbd">Ctrl + Enter</span>
                 )}
-                <button
-                  type="button"
-                  className="btn btn-sm btn-primary"
+                <Button
+                  size="sm"
                   disabled={!hasText || receiveOnly}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={handleSend}
                 >
                   <span>{t("reader.sendBtn")}</span>
                   <Icon name="send" size={13} />
-                </button>
+                </Button>
               </div>
             </div>
           </div>

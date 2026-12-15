@@ -1,3 +1,4 @@
+import { Button } from "../../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../../i18n";
 import { mailApi, parseBackendError } from "../../../services/backendClient";
@@ -143,25 +144,27 @@ export function MeetingInviteCard({
         <div className="cal-action-group">
           {canRespond &&
             states.map((status) => (
-              <button
-                type="button"
+              <Button
+                variant={
+                  (pending ?? current.rsvp) === status ? "default" : "secondary"
+                }
+                size="sm"
                 key={status}
                 disabled={Boolean(pending)}
                 aria-pressed={(pending ?? current.rsvp) === status}
-                className={`btn btn-sm ${(pending ?? current.rsvp) === status ? "btn-primary" : "btn-secondary"}`}
                 onClick={() => respond(status)}
               >
                 {t(`calendar.${status}`)}
-              </button>
+              </Button>
             ))}
         </div>
         <div className="cal-action-group">
           {!cancelled && (
             <CalendarJoinActions link={invite.meetingLink} onError={feedback} />
           )}
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => {
               void mailApi
                 .exportMeetingICS(mailId)
@@ -177,7 +180,7 @@ export function MeetingInviteCard({
             }}
           >
             <Icon name="download" size={13} /> {t("calendar.export")}
-          </button>
+          </Button>
         </div>
       </footer>
     </section>

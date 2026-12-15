@@ -139,7 +139,6 @@ export const reader = {
     "Write a reply, or insert an Omni AI draft and review before sending…",
   quickReplyFullComposeTip: "Open full composer & attach files",
   quickReplyAiDraftTip: "Draft reply with Omni AI",
-  quickReplyLockHint: "Locked to original recipient account to prevent mix-ups",
   sendBtn: "Send",
   draftBannerText: "Local unsent draft — resume editing or send anytime.",
   continueEditDraft: "Edit draft",
