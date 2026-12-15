@@ -1,3 +1,4 @@
+import { ContactsNavEntry, type ContactsEntryProps } from "./ContactsNavEntry";
 import { ProfileSwitcherCard } from "./ProfileSwitcherCard";
 import { SpamTrashFolders } from "./SpamTrashFolders";
 import { Button } from "../ui/button";
@@ -14,9 +15,10 @@ export * from "./sidebarFolders";
 const NON_CHAT_FOLDERS = ["drafts", "outbox", "scheduled", "spam", "trash"];
 
 export function SidebarIconRail({
+  onContactView,
   onExpand,
   isMac = false,
-}: { onExpand?: () => void; isMac?: boolean } = {}) {
+}: ContactsEntryProps & { onExpand?: () => void; isMac?: boolean }) {
   const { workspace, mailStore, composeStore, aiStore } = useApp();
   const chatView = useOptionalChatView();
   const { t } = useI18n();
@@ -132,6 +134,7 @@ export function SidebarIconRail({
         })}
         <SpamTrashFolders placement="archive" layout="rail" />
         <CalendarRailEntry />
+        <ContactsNavEntry layout="rail" onContactView={onContactView} />
       </div>
 
       <div className="icon-rail-stack">

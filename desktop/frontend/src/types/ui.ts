@@ -115,7 +115,8 @@ export type OverlayModal =
   | { type: "backup-migration" }
   | { type: "mail-import"; accountId?: string }
   | { type: "data-dir-migrate" }
-  | { type: "contact-edit"; contactId?: string }
+  | { type: "contact-edit"; contactId?: string; group?: string }
+  | { type: "contact-groups"; group?: string }
   | { type: "contact-duplicates"; mode: "review" | "confirm-all" }
   | {
       type: "danger-confirm";

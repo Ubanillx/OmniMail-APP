@@ -1,3 +1,4 @@
+import { ContactsNavEntry, type ContactsEntryProps } from "./ContactsNavEntry";
 import { CalendarRailEntry } from "./CalendarRailEntry";
 import { SpamTrashFolders } from "./SpamTrashFolders";
 import { Button } from "../ui/button";
@@ -19,7 +20,7 @@ import { SidebarResizeHandle } from "./SidebarResizeHandle";
 import { useFolderReadMenu } from "./useFolderReadMenu";
 import type { SidebarResizeProps } from "./useSidebarLayout";
 
-interface SidebarProps {
+interface SidebarProps extends ContactsEntryProps {
   collapsed?: boolean;
   onToggleCollapse?: () => void;
   resize?: SidebarResizeProps;
@@ -27,11 +28,12 @@ interface SidebarProps {
 }
 
 export function Sidebar({
+  onContactView,
   collapsed = false,
   onToggleCollapse,
   resize,
   isMac = false,
-}: SidebarProps = {}) {
+}: SidebarProps) {
   const menu = useFolderReadMenu();
   const { viewport, workspace, mailStore, composeStore } = useApp();
   const chatView = useOptionalChatView();
@@ -43,6 +45,7 @@ export function Sidebar({
   if (viewport === "compact" || collapsed) {
     return (
       <SidebarIconRail
+        onContactView={onContactView}
         onExpand={viewport === "compact" ? undefined : onToggleCollapse}
         isMac={isMac}
       />
@@ -151,7 +154,7 @@ export function Sidebar({
           <SpamTrashFolders placement="archive" layout="wide" />
         </nav>
         <CalendarRailEntry layout="wide" />
-        <div className="sidebar-divider" />
+        <ContactsNavEntry onContactView={onContactView} />
       </div>
 
       <FadeScroll className="sidebar-scroll" label={t("sidebar.ariaScroll")}>

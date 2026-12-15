@@ -1,7 +1,9 @@
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import { Icon } from "../common/Icon";
-import { CONTACT_GROUPS } from "./ContactsSidebar";
+import { useContactGroups } from "./contactViews";
 import { ContactsToolbarActions } from "./ContactsToolbarActions";
 import { useDuplicateCenter } from "./duplicates/DuplicateCenter";
 import { DuplicateNotice } from "./duplicates/DuplicateNotice";
@@ -26,11 +28,25 @@ export function ContactsDirectoryHeader({
   const { workspace } = useApp();
   const { t, localizeGroup } = useI18n();
   const center = useDuplicateCenter();
+  const groups = useContactGroups();
   return (
     <div className="contacts-dir-header">
-      <div>
+      <div className="row-between contact-heading">
         <h1 className="modal-title truncate">{title}</h1>
-        <div className="modal-sub truncate">{t("contacts.directorySub")}</div>
+        {!blacklist && (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() =>
+              workspace.setOverlay({
+                type: "contact-groups",
+                group: groupFilter ?? undefined,
+              })
+            }
+          >
+            <Icon name="users" size={14} /> {t("contacts.manageGroups")}
+          </Button>
+        )}
       </div>
       {!blacklist && (
         <>
@@ -40,6 +56,7 @@ export function ContactsDirectoryHeader({
             aria-label={t("contacts.toolbarAria")}
           >
             <ContactsToolbarActions
+              group={groupFilter}
               groupCount={center.groups.length}
               onReview={() =>
                 workspace.setOverlay({
@@ -49,38 +66,42 @@ export function ContactsDirectoryHeader({
               }
             />
             <div className="contacts-toolbar-end">
-              <input
+              <Input
                 type="search"
-                className="input"
+
                 value={query}
                 onChange={(e) => onQuery(e.target.value)}
                 aria-label={t("contacts.searchAria")}
                 placeholder={t("contacts.searchPlaceholder")}
               />
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
+              <Button
+                size="sm"
                 title={t("contacts.newContact")}
                 aria-label={t("contacts.newContact")}
-                onClick={() => workspace.setOverlay({ type: "contact-edit" })}
+                onClick={() =>
+                  workspace.setOverlay({
+                    type: "contact-edit",
+                    group: groupFilter ?? undefined,
+                  })
+                }
               >
                 <Icon name="plus" size={14} />
                 <span>{t("contacts.newContact")}</span>
-              </button>
+              </Button>
             </div>
           </div>
           <DuplicateNotice />
           {compact && (
             <div className="contacts-compact-groups">
-              {[null, ...CONTACT_GROUPS].map((group) => (
-                <button
-                  type="button"
-                  key={group ?? "all"}
-                  className={`btn btn-sm ${groupFilter === group ? "btn-primary" : "btn-secondary"}`}
+              {[null, ...groups.map((group) => group.name)].map((group) => (
+                <Button
+                  variant={groupFilter === group ? "default" : "secondary"}
+                  size="sm"
+                  key={group === null ? "all" : "group-" + group}
                   onClick={() => onGroup(groupFilter === group ? null : group)}
                 >
                   {group ? localizeGroup(group) : t("contacts.allGroups")}
-                </button>
+                </Button>
               ))}
             </div>
           )}

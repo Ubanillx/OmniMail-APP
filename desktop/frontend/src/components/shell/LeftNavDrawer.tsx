@@ -1,3 +1,4 @@
+import { ContactsNavEntry, type ContactsEntryProps } from "./ContactsNavEntry";
 import { CalendarRailEntry } from "./CalendarRailEntry";
 import { SpamTrashFolders } from "./SpamTrashFolders";
 import { Button } from "../ui/button";
@@ -13,7 +14,10 @@ import { SidebarAccountsAndLabels } from "./SidebarAccountsAndLabels";
 import { countForFolder, getMainFolders } from "./SidebarIconRail";
 import { useFolderReadMenu } from "./useFolderReadMenu";
 
-export function LeftNavDrawer({ closing = false }: { closing?: boolean }) {
+export function LeftNavDrawer({
+  closing = false,
+  onContactView,
+}: ContactsEntryProps & { closing?: boolean }) {
   const menu = useFolderReadMenu();
   const { workspace, mailStore, composeStore } = useApp();
   const chatView = useOptionalChatView();
@@ -144,7 +148,7 @@ export function LeftNavDrawer({ closing = false }: { closing?: boolean }) {
             <SpamTrashFolders placement="archive" layout="drawer" />
           </nav>
           <CalendarRailEntry layout="drawer" />
-          <div className="sidebar-divider" />
+          <ContactsNavEntry layout="drawer" onContactView={onContactView} />
         </div>
 
         <FadeScroll className="sidebar-scroll" label={t("sidebar.ariaScroll")}>

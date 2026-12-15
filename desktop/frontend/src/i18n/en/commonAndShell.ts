@@ -170,7 +170,7 @@ export const sidebar = {
   labels: "Labels",
   manageLabelsTip: "Manage or create labels",
   manageLabelsAria: "Manage labels",
-  contactsAndVip: "Contacts & VIP",
+  contacts: "Contacts",
   iconRailAria: "Compact navigation rail",
   openDrawerTip: "Open navigation & accounts drawer",
   railAddAccount: "Add",

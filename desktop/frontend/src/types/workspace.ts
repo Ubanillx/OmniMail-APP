@@ -49,6 +49,7 @@ export interface ContactItem {
   vip: boolean;
   blocked: boolean;
   mailCount: number;
+  lastContactAt?: number;
   lastContactText: string;
   phone?: string;
   note?: string;

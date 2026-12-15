@@ -158,7 +158,7 @@ export const sidebar = {
   labels: "标签",
   manageLabelsTip: "管理或新建标签",
   manageLabelsAria: "管理邮件标签",
-  contactsAndVip: "联系人与 VIP",
+  contacts: "联系人",
   iconRailAria: "紧凑模式图标导航栏",
   openDrawerTip: "展开导航与邮箱抽屉",
   railAddAccount: "邮箱",

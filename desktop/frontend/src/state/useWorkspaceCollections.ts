@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { useGroupDirectory } from "./useGroupDirectory";
 import { INITIAL_ACCOUNTS } from "../data/accounts";
 import { INITIAL_BLACKLIST, INITIAL_CONTACTS } from "../data/contacts";
 import { INITIAL_RULES } from "../data/rulesAndDiagnostics";
@@ -57,24 +58,15 @@ export function useWorkspaceCollections() {
     setAccounts((prev) => prev.filter((a) => a.id !== id));
   }, []);
 
-  const upsertContact = useCallback((contact: ContactItem) => {
-    setContacts((prev) =>
-      prev.some((c) => c.id === contact.id)
-        ? prev.map((c) => (c.id === contact.id ? contact : c))
-        : [contact, ...prev],
+  const upsertContact = useCallback(async (contact: ContactItem) => {
+    const saved = await contactApi.saveContact(contact);
+    setContacts((previous) =>
+      previous.some((item) => item.id === contact.id || item.id === saved.id)
+        ? previous.map((item) =>
+            item.id === contact.id || item.id === saved.id ? saved : item,
+          )
+        : [saved, ...previous],
     );
-    void contactApi
-      .saveContact(contact)
-      .then((saved) =>
-        setContacts((prev) =>
-          prev.some((c) => c.id === contact.id || c.id === saved.id)
-            ? prev.map((c) =>
-                c.id === contact.id || c.id === saved.id ? saved : c,
-              )
-            : [saved, ...prev],
-        ),
-      )
-      .catch(() => undefined);
   }, []);
 
   const deleteContact = useCallback((id: string) => {
@@ -158,7 +150,12 @@ export function useWorkspaceCollections() {
   const activeProfile =
     profiles.find((p) => p.id === activeProfileId) ?? profiles[0] ?? null;
 
+  const directory = useGroupDirectory(
+    activeProfileId,
+    Boolean(activeProfile?.locked),
+  );
   return {
+    ...directory,
     isDesktop: desktop,
     profiles,
     setProfiles,
