@@ -86,7 +86,7 @@
   align-items: flex-start;
   gap: 11px;
   padding: 10px 11px;
-  border-radius: 10px;
+  border-radius: var(--corner-10);
   background: var(--bg-card);
   border: 1px solid var(--border-default);
 }
@@ -139,7 +139,7 @@
 .cal-ai-spin {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--corner-8);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -185,7 +185,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 7px 10px 7px 12px;
-  border-radius: 10px;
+  border-radius: var(--corner-10);
   background: var(--bg-surface);
   border: 1px dashed var(--border-strong);
   font-size: 12px;

@@ -186,6 +186,7 @@ func RunMigrations(db *sql.DB) error {
 		{accountSizeCoverMigrationVersion, migrateAccountSizeCoverIndexes},
 		{mailImportMigrationVersion, migrateMailImportIndexes},
 		{signatureHTMLMigrationVersion, migrateAccountSignatureHTML},
+		{calendarTodoVersion, migrateCalendarTodo},
 	}
 	for _, m := range tailMigrations {
 		if !hasMigrationVersion(db, m.ver) {

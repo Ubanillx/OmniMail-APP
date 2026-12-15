@@ -13,6 +13,7 @@ import (
 )
 
 type CalendarEvent struct {
+	CompletedAtMs  int64                        `json:"completedAtMs"`
 	UID            string                       `json:"uid"`
 	AccountID      string                       `json:"accountId"`
 	MessageID      string                       `json:"messageId"`
@@ -51,7 +52,7 @@ func (s *MailService) ListCalendarEvents(ctx context.Context, startAtMs, endAtMs
 }
 
 func listCalendarEvents(ctx context.Context, db *sql.DB, startAtMs, endAtMs int64) ([]CalendarEvent, error) {
-	rows, err := db.QueryContext(ctx, `SELECT e.uid,e.account_id,coalesce(m.id,''),e.title,e.start_at,e.end_at,e.is_all_day,
+	rows, err := db.QueryContext(ctx, `SELECT e.completed_at,e.uid,e.account_id,coalesce(m.id,''),e.title,e.start_at,e.end_at,e.is_all_day,
 		e.timezone,e.organizer_name,e.organizer_email,e.location,e.meeting_link,e.description,e.rsvp_status,e.method,
 		e.source,e.sequence,e.prev_start_at,e.prev_end_at,e.attendees_json,coalesce(m.subject,''),coalesce(m.snippet,''),
 		e.method<>'CANCEL' AND EXISTS(SELECT 1 FROM calendar_events other WHERE
@@ -68,7 +69,7 @@ func listCalendarEvents(ctx context.Context, db *sql.DB, startAtMs, endAtMs int6
 	for rows.Next() {
 		var item CalendarEvent
 		var attendeeJSON string
-		if err := rows.Scan(&item.UID, &item.AccountID, &item.MessageID, &item.Title, &item.StartAtMs, &item.EndAtMs,
+		if err := rows.Scan(&item.CompletedAtMs, &item.UID, &item.AccountID, &item.MessageID, &item.Title, &item.StartAtMs, &item.EndAtMs,
 			&item.IsAllDay, &item.Timezone, &item.OrganizerName, &item.OrganizerEmail, &item.Location, &item.MeetingLink,
 			&item.Description, &item.RSVP, &item.Method, &item.Source, &item.Sequence, &item.PrevStartAtMs, &item.PrevEndAtMs,
 			&attendeeJSON, &item.MailSubject, &item.MailSnippet, &item.Conflict); err != nil {

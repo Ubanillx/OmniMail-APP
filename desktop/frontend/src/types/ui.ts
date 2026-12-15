@@ -5,7 +5,13 @@ import type { MailAiAction } from "./mailAi";
 import type { SettingsTabId } from "./settings";
 
 export type WorkspaceScreen =
-  "mail" | "contacts" | "onboarding" | "muse" | "workbuddy" | "calendar";
+  | "mail"
+  | "contacts"
+  | "onboarding"
+  | "muse"
+  | "workbuddy"
+  | "calendar"
+  | "todo";
 
 export type RuntimeBannerMode =
   "none" | "offline" | "auth-expired" | "auto-reply" | "partial-sync";

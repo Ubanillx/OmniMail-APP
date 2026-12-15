@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { mailApi, parseBackendError } from "../../services/backendClient";
@@ -40,8 +41,8 @@ export function CalendarRsvpButtons({
       {responses.map((status) => {
         const active = activeRsvp === status;
         return (
-          <button
-            type="button"
+          <Button
+            variant="plain"
             key={status}
             disabled={Boolean(pending)}
             aria-pressed={active}
@@ -62,7 +63,7 @@ export function CalendarRsvpButtons({
             }}
           >
             {labelFor(status)}
-          </button>
+          </Button>
         );
       })}
     </div>
