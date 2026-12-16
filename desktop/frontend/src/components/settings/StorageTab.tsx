@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useEffect, useState } from "react";
 import { useI18n } from "../../i18n";
 import {
@@ -69,7 +70,6 @@ export function StorageTab() {
             </strong>
             <div className="text-xs text-muted">
               {t("settings.storageBootstrapSub", {
-                path: storage.bootstrapPath,
                 free: formatBytes(
                   breakdown?.diskFreeBytes ?? storage.freeBytes,
                 ),
@@ -77,21 +77,20 @@ export function StorageTab() {
             </div>
           </div>
           <div className="row" style={{ flexShrink: 0 }}>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => void desktopBridge.openDataDir()}
             >
               <Icon name="folder" size={14} /> {t("settings.storageOpenDirBtn")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
+            </Button>
+            <Button
+              size="sm"
               onClick={() => workspace.setOverlay({ type: "data-dir-migrate" })}
             >
               <Icon name="external" size={14} />{" "}
               {t("settings.storageMigrateDirBtn")}
-            </button>
+            </Button>
           </div>
         </div>
         <div className="storage-path-box selectable truncate">
@@ -122,13 +121,9 @@ export function StorageTab() {
               {(totalMb / 1024).toFixed(2)} GB /{" "}
               {workspace.settings.attachmentCacheLimitGb}.00 GB
             </strong>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={handleClearCache}
-            >
+            <Button variant="secondary" size="sm" onClick={handleClearCache}>
               {t("settings.storageClearCacheBtn")}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -185,13 +180,13 @@ export function StorageTab() {
               {t("settings.storageBackupDesc")}
             </div>
           </div>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => workspace.setOverlay({ type: "backup-migration" })}
           >
             {t("settings.storageOpenBackupBtn")}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

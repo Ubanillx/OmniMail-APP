@@ -1,3 +1,7 @@
+import { ContactsNavEntry, type ContactsEntryProps } from "./ContactsNavEntry";
+import { ProfileSwitcherCard } from "./ProfileSwitcherCard";
+import { SpamTrashFolders } from "./SpamTrashFolders";
+import { Button } from "../ui/button";
 import { Fragment } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
@@ -5,31 +9,19 @@ import { useOptionalChatView } from "../../state/ChatViewContext";
 import { Icon } from "../common/Icon";
 import { CalendarRailEntry } from "./CalendarRailEntry";
 import { Tooltip } from "../common/Tooltip";
-import {
-  MAIN_FOLDERS,
-  countForFolder,
-  getMainFolders,
-  mainFolders,
-  type MainFolderItem,
-} from "./sidebarFolders";
-
-export {
-  MAIN_FOLDERS,
-  countForFolder,
-  getMainFolders,
-  mainFolders,
-  type MainFolderItem,
-};
+import { countForFolder, getMainFolders } from "./sidebarFolders";
+export * from "./sidebarFolders";
 
 const NON_CHAT_FOLDERS = ["drafts", "outbox", "scheduled", "spam", "trash"];
 
 export function SidebarIconRail({
+  onContactView,
   onExpand,
   isMac = false,
-}: { onExpand?: () => void; isMac?: boolean } = {}) {
+}: ContactsEntryProps & { onExpand?: () => void; isMac?: boolean }) {
   const { workspace, mailStore, composeStore, aiStore } = useApp();
   const chatView = useOptionalChatView();
-  const { t, localizeText } = useI18n();
+  const { t } = useI18n();
   const { mails, folderCounts, activeFolder, activeLabelId, searchQuery } =
     mailStore;
   const folders = getMainFolders(t);
@@ -57,14 +49,14 @@ export function SidebarIconRail({
     >
       <div className="icon-rail-stack">
         <Tooltip label={toggleTip} shortcut={toggleShortcut} placement="right">
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className="icon-rail-btn icon-rail-trigger"
             onClick={openSidebarOrDrawer}
             aria-label={toggleTip}
           >
             <Icon name={onExpand ? "chevronRight" : "menu"} size={15} />
-          </button>
+          </Button>
         </Tooltip>
 
         <Tooltip
@@ -72,14 +64,14 @@ export function SidebarIconRail({
           shortcut="C"
           placement="right"
         >
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className="icon-rail-compose"
             onClick={() => composeStore.openNewCompose()}
             aria-label={t("sidebar.compose")}
           >
             <Icon name="pen" size={15} />
-          </button>
+          </Button>
         </Tooltip>
 
         <div className="icon-rail-divider" />
@@ -100,8 +92,8 @@ export function SidebarIconRail({
                 shortcut={item.shortcut}
                 placement="right"
               >
-                <button
-                  type="button"
+                <Button
+                  variant="plain"
                   className={`icon-rail-btn ${isActive ? "active" : ""}`}
                   onClick={() => {
                     chatView?.setViewMode("list");
@@ -111,7 +103,7 @@ export function SidebarIconRail({
                   aria-label={item.label}
                 >
                   <Icon name={item.icon} size={15} />
-                </button>
+                </Button>
               </Tooltip>
 
               {item.id === "inbox" && chatView && (
@@ -121,8 +113,8 @@ export function SidebarIconRail({
                   shortcut="Alt+V"
                   placement="right"
                 >
-                  <button
-                    type="button"
+                  <Button
+                    variant="plain"
                     className={`icon-rail-btn ${inMail && isChatMode ? "active" : ""}`}
                     onClick={() => {
                       workspace.setScreen("mail");
@@ -134,26 +126,29 @@ export function SidebarIconRail({
                     aria-label={t("chat.navLabel")}
                   >
                     <Icon name="chatBubble" size={15} />
-                  </button>
+                  </Button>
                 </Tooltip>
               )}
             </Fragment>
           );
         })}
+        <SpamTrashFolders placement="archive" layout="rail" />
+        <CalendarRailEntry />
+        <ContactsNavEntry layout="rail" onContactView={onContactView} />
       </div>
 
       <div className="icon-rail-stack">
-        <CalendarRailEntry />
+        <SpamTrashFolders placement="bottom" layout="rail" />
         {workspace.accounts.length === 0 ? (
           <Tooltip label={t("topbar.addFirstAccountTip")} placement="right">
-            <button
-              type="button"
+            <Button
+              variant="plain"
               className="icon-rail-accounts-badge is-empty"
               onClick={() => workspace.setOverlay({ type: "add-account" })}
               aria-label={t("topbar.addFirstAccountTip")}
             >
               <Icon name="plus" size={10} /> {t("sidebar.railAddAccount")}
-            </button>
+            </Button>
           </Tooltip>
         ) : (
           <Tooltip
@@ -161,8 +156,8 @@ export function SidebarIconRail({
             badge={workspace.accounts.length}
             placement="right"
           >
-            <button
-              type="button"
+            <Button
+              variant="plain"
               className="icon-rail-accounts-badge"
               onClick={openSidebarOrDrawer}
               aria-label={t("sidebar.railSwitchAccountsTip")}
@@ -170,30 +165,10 @@ export function SidebarIconRail({
               {t("sidebar.railAccountsCount", {
                 count: workspace.accounts.length,
               })}
-            </button>
+            </Button>
           </Tooltip>
         )}
-        <Tooltip
-          label={t("sidebar.railSwitchProfileTip", {
-            name: localizeText(
-              workspace.activeProfile?.name || t("common.personalWorkspace"),
-            ),
-          })}
-          placement="right"
-        >
-          <button
-            type="button"
-            className="profile-avatar icon-rail-avatar"
-            onClick={() =>
-              workspace.setOverlay({ type: "profile-manage", mode: "switch" })
-            }
-            aria-label={t("sidebar.switchProfileAria")}
-          >
-            {localizeText(
-              workspace.activeProfile?.badge || t("common.personalBadge"),
-            )}
-          </button>
-        </Tooltip>
+        <ProfileSwitcherCard rail />
       </div>
     </aside>
   );

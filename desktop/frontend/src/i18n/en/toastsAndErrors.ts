@@ -76,8 +76,7 @@ export const toasts = {
   aiComposeInterrupted: "AI writing interrupted",
   pickFutureTime: "Choose a future send time",
   scheduledSetTitle: "Scheduled for {time}",
-  scheduledSetDetail:
-    "Click “Schedule send” at the bottom of the composer to confirm",
+  scheduledSetDetail: "Select Confirm scheduled send to finish.",
   vcardImported: "vCard imported: {imported} added, {updated} enriched",
   importVCardFailed: "Failed to import vCard",
   exportedVCard: "Exported vCard contacts file",
@@ -106,12 +105,12 @@ export const toasts = {
   runRuleFailed: "Failed to run rule",
   autoReplySavedTitle: "Auto-reply settings saved",
   autoReplyActiveDetail:
-    "RFC3834 loop protection and 4-day rate limit are active",
+    "Replies will follow the selected schedule and recipient rules.",
   autoReplyInactiveDetail: "Auto-reply is currently turned off",
   saveFailedGeneric: "Save failed",
   clearedAttCacheTitle: "Cleared local attachment cache ({size} freed)",
   clearedAttCacheDetail:
-    "Message bodies and file metadata remain intact; download again anytime",
+    "Message bodies are kept. Download attachments again when needed.",
   clearAttCacheFailed: "Failed to clear attachment cache",
   connectSaveAccountFailed: "Failed to connect or save account",
   copiedAuthUrl: "Copied authorization URL",

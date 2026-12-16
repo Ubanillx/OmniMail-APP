@@ -10,7 +10,7 @@
   flex-direction: column;
   gap: 9px;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--corner-12);
   border: 1px solid var(--ai-guard-soft-border);
   background: var(--ai-guard-soft-bg);
   font-size: 12px;
@@ -68,7 +68,7 @@
   flex-direction: column;
   gap: 3px;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: var(--corner-8);
   background: var(--ai-guard-soft-box-bg);
   border: 1px solid var(--ai-guard-soft-border);
 }
@@ -106,7 +106,7 @@
   gap: 6px;
   height: 34px;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: var(--corner-8);
   border: none;
   background: var(--ai-guard-soft-cta-bg);
   color: var(--ai-guard-soft-cta-ink);
@@ -138,7 +138,7 @@
   gap: 6px;
   height: 32px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: var(--corner-8);
   background: var(--ai-guard-hard-lock-bg);
   border: 1px solid var(--ai-guard-hard-border);
   color: var(--ai-guard-hard-title);
@@ -153,7 +153,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 5px 9px;
-  border-radius: 8px;
+  border-radius: var(--corner-8);
   background: var(--ai-guard-override-bg);
   border: 1px solid var(--ai-guard-override-border);
   color: var(--ai-guard-override-ink);

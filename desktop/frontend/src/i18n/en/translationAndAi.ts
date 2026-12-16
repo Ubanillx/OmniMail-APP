@@ -137,7 +137,6 @@ export const ai = {
   insertReply: "Insert reply",
   insertLangDraft: "Insert {lang} draft",
   changeTone: "Change tone",
-  draftIntro: "Triggered strictly on demand — never generated automatically.",
   generateReplyDraft: "Generate reply draft",
   quickReleaseNotesLabel: "Release notes",
   quickReleaseNotesPrompt:
@@ -150,7 +149,7 @@ export const ai = {
     "Extract action items, owners, and deadlines from the email; note any unspecified details.",
   processingTitle: "Processing AI request…",
   stopGenerating: "Stop",
-  processingPrivacyHint: "No addresses, attachments, or filenames are sent.",
+  processingPrivacyHint: "Attachment contents and file names are excluded.",
   dismissBtn: "Dismiss",
   errFailedTitle: "AI request incomplete",
   errFailedDetail:
@@ -172,17 +171,17 @@ export const ai = {
     "Spam, Trash, and phishing-risk emails never send content to AI.",
   errSensitiveAction: "Privacy settings",
   consentHeading: "Confirm Omni AI Data Scope",
-  consentSubtitle: "Action: {action} · Explicit one-time trigger",
+  consentSubtitle: "{action}",
   consentGoSettings: "AI Settings",
   consentConfirmBtn: "Confirm & send to AI",
-  consentScopeHeading: "Data shared in this request",
+  consentScopeHeading: "What will be shared",
   consentIncludedLabel: "Included: ",
   consentChatExtra: ", your question, and recent turns in this thread",
-  consentExcludedLabel: "Never shared: ",
+  consentExcludedLabel: "Excluded",
   consentModelLabel: "Active model: ",
   consentRememberAria: "Remember my choice",
   consentRememberLabel:
-    "Remember this choice and skip confirmation prompts next time (re-enable anytime in Settings)",
+    "Skip this step for future AI requests. You can turn confirmation back on in Settings.",
   previewAnalyzedReply: "Analysis completed from the message body.",
   desktopOnlyAiError: "Configure AI services in the OmniMail desktop app",
 } satisfies typeof zhAi;

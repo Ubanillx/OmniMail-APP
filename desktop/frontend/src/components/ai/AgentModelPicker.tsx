@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import {
   useCallback,
   useMemo,
@@ -97,9 +98,9 @@ export function AgentModelPicker({
 
   return (
     <>
-      <button
+      <Button
+        variant="plain"
         ref={btnRef}
-        type="button"
         role="combobox"
         aria-expanded={isOpen}
         aria-haspopup="listbox"
@@ -116,7 +117,7 @@ export function AgentModelPicker({
           {triggerMeta.label}
         </span>
         <Icon name="chevronDown" size={11} className="select-chevron" />
-      </button>
+      </Button>
 
       {geo && (
         <AgentModelPopover

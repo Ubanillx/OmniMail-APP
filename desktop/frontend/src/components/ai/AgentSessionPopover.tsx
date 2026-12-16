@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n";
@@ -51,16 +52,16 @@ export function AgentSessionPopover({
   return (
     <>
       <Tooltip label={t("agentCopilot.historyBtnAria")}>
-        <button
+        <Button
+          variant="iconCompact"
           ref={btnRef}
-          type="button"
-          className={`btn-icon agent-hdr-icon-btn${geo ? " is-active" : ""}`}
+          className={`agent-hdr-icon-btn${geo ? " is-active" : ""}`}
           aria-label={t("agentCopilot.historyBtnAria")}
           aria-expanded={geo !== null}
           onClick={toggle}
         >
           <Icon name="clock" size={13} />
-        </button>
+        </Button>
       </Tooltip>
 
       {geo &&
@@ -78,8 +79,8 @@ export function AgentSessionPopover({
           >
             <div className="row-between agent-session-pop-head">
               <strong>{t("agentCopilot.historyBtnAria")}</strong>
-              <button
-                type="button"
+              <Button
+                variant="plain"
                 className="agent-session-new-inline"
                 onClick={() => {
                   onNewSession();
@@ -88,7 +89,7 @@ export function AgentSessionPopover({
               >
                 <Icon name="plus" size={11} />
                 <span>{t("agentCopilot.newSessionBtn")}</span>
-              </button>
+              </Button>
             </div>
 
             <div className="agent-session-list">
@@ -100,9 +101,9 @@ export function AgentSessionPopover({
                 sessions.slice(0, 12).map((sess) => {
                   const active = sess.id === activeSessionId;
                   return (
-                    <button
+                    <Button
+                      variant="plain"
                       key={sess.id}
-                      type="button"
                       className="agent-session-item"
                       data-active={active}
                       onClick={() => {
@@ -112,7 +113,7 @@ export function AgentSessionPopover({
                     >
                       <span className="truncate">{sess.title}</span>
                       <small>{fmtTime(sess.updatedAt)}</small>
-                    </button>
+                    </Button>
                   );
                 })
               )}

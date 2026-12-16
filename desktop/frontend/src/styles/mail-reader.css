@@ -80,7 +80,7 @@
 }
 
 .reader-nav-count {
-  font-size: 12px;
+  font-size: var(--ui-text-sm);
   color: var(--text-muted);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -130,7 +130,7 @@
   gap: 12px;
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  font-size: 13px;
+  font-size: var(--ui-text-md);
 }
 
 .security-banner.warning {
@@ -176,7 +176,7 @@
   padding: 10px 14px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-default);
-  font-size: 12px;
+  font-size: var(--ui-text-sm);
   color: var(--text-secondary);
   display: grid;
   gap: 4px;
@@ -184,7 +184,7 @@
 
 .thread-body {
   padding: 16px 18px;
-  font-size: 14px;
+  font-size: var(--ui-text-lg);
   line-height: 1.65;
   color: var(--text-body);
   display: flex;

@@ -1,3 +1,4 @@
+import { Button } from "../../ui/button";
 import { useI18n } from "../../../i18n";
 
 export function MailImportFooter({
@@ -26,41 +27,30 @@ export function MailImportFooter({
         <span className="text-xs text-muted">
           {t("mailImport.footerIdleHint")}
         </span>
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={!canStart}
-          onClick={onStart}
-        >
+        <Button disabled={!canStart} onClick={onStart}>
           {t("mailImport.startBtn")}
-        </button>
+        </Button>
       </>
     );
   }
   if (active) {
     return (
       <>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={onBackground}
-        >
+        <Button variant="secondary" onClick={onBackground}>
           {t("mailImport.backgroundBtn")}
-        </button>
-        <button type="button" className="btn btn-danger" onClick={onStop}>
+        </Button>
+        <Button variant="destructive" onClick={onStop}>
           {t("mailImport.stopBtn")}
-        </button>
+        </Button>
       </>
     );
   }
   return (
     <>
-      <button type="button" className="btn btn-secondary" onClick={onNewImport}>
+      <Button variant="secondary" onClick={onNewImport}>
         {t("mailImport.newImportBtn")}
-      </button>
-      <button type="button" className="btn btn-primary" onClick={onDone}>
-        {t("mailImport.closeBtn")}
-      </button>
+      </Button>
+      <Button onClick={onDone}>{t("mailImport.closeBtn")}</Button>
     </>
   );
 }

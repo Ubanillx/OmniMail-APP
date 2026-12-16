@@ -125,7 +125,6 @@ export const reader = {
     "写下你的回复，或点击右侧 Omni AI 插入草稿后人工核对发送…",
   quickReplyFullComposeTip: "完整回复窗口并添加附件",
   quickReplyAiDraftTip: "使用 Omni AI 起草回复",
-  quickReplyLockHint: "回复自动锁定原收件账户，避免发错身份",
   sendBtn: "发送",
   draftBannerText: "这是一封未发出的本地草稿，可随时恢复编辑或发送。",
   continueEditDraft: "继续编辑草稿",

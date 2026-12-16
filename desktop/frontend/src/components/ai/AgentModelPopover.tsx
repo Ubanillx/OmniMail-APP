@@ -1,3 +1,5 @@
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 import { useLayoutEffect, useRef, type KeyboardEvent, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n";
@@ -50,7 +52,8 @@ export function AgentModelPopover({
         maxHeight: geo.maxHeight,
       }}
     >
-      <input
+      <Input
+        variant="plain"
         ref={searchRef}
         type="search"
         className="agent-model-search"
@@ -65,11 +68,12 @@ export function AgentModelPopover({
           {choices.map((c, idx) => {
             const selected = !c.isCustom && c.value === selectedValue;
             return (
-              <button
+              <Button
+                variant="plain"
                 key={
                   c.isCustom ? `__custom_${c.value}` : c.value || "__default"
                 }
-                type="button"
+
                 role="option"
                 aria-selected={selected}
                 className={`agent-model-option${selected ? " selected" : ""}${focusIdx === idx ? " focused" : ""}`}
@@ -90,7 +94,7 @@ export function AgentModelPopover({
                   )}
                   {selected && <Icon name="check" size={12} />}
                 </span>
-              </button>
+              </Button>
             );
           })}
           {choices.length === 0 && (

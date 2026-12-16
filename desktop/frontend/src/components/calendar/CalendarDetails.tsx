@@ -1,3 +1,5 @@
+import { TodoCheck } from "../todo/TodoCheck";
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { mailApi, parseBackendError } from "../../services/backendClient";
 import { useApp } from "../../state/AppContext";
@@ -42,14 +44,10 @@ export function CalendarDetails({
           <strong>{t("calendar.pickEvent")}</strong>
           <p>{t("calendar.pickEventSub")}</p>
           {canCreateLocal && onCreateLocal && (
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={onCreateLocal}
-            >
+            <Button variant="secondary" size="sm" onClick={onCreateLocal}>
               <Icon name="plus" size={13} />
               <span>{t("calendar.newNote")}</span>
-            </button>
+            </Button>
           )}
         </div>
         <CalendarPreferences />
@@ -74,8 +72,10 @@ export function CalendarDetails({
       : event.source === "ai_extracted" || event.source === "agent"
         ? "AI"
         : event.source === "manual"
-          ? "LOCAL"
-          : `ICS · SEQ:${event.sequence}${event.prevStartAtMs > 0 ? ` ${t("calendar.rescheduled")}` : ""}`;
+          ? t("calendar.manualSource")
+          : event.prevStartAtMs > 0
+            ? t("calendar.rescheduled")
+            : t("calendar.todoMeeting");
 
   return (
     <aside className="panel-card cal-details">
@@ -98,6 +98,11 @@ export function CalendarDetails({
             </div>
             <div className="cal-detail-meta">
               <h3>{event.title}</h3>
+              <TodoCheck
+                key={JSON.stringify([event.accountId, event.uid])}
+                event={event}
+                withLabel
+              />
               <p>
                 {dateFmt.format(event.startAtMs)} ·{" "}
                 {eventTime(
@@ -140,9 +145,9 @@ export function CalendarDetails({
                 />
               )}
               {event.messageId && event.source !== "ai_extracted" && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   aria-label={t("calendar.export")}
                   title={t("calendar.export")}
                   onClick={() => {
@@ -152,7 +157,7 @@ export function CalendarDetails({
                   }}
                 >
                   {t("calendar.icsShort")}
-                </button>
+                </Button>
               )}
             </div>
           )}

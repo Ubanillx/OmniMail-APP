@@ -1,3 +1,5 @@
+import { SettingsGroup } from "./SettingsGroup";
+import { Button } from "../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { accountApi, parseBackendError } from "../../services/backendClient";
@@ -105,17 +107,17 @@ export function AccountDetailView({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div className="row-between">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onBack}>
+        <Button variant="ghost" size="sm" onClick={onBack}>
           <Icon name="arrowLeft" size={14} /> {t("settings.backToAccountsList")}
-        </button>
+        </Button>
         {!isDefault && detail.sendMode !== "receive-only" && (
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => void makeDefault()}
           >
             {t("settings.setAsDefaultSender")}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -157,12 +159,21 @@ export function AccountDetailView({
       <StorageImportCard accountId={detail.id} />
       {!isLocalArchiveAccount(detail) && (
         <>
-          <AccountProxyCard
+          <SettingsGroup
             key={detail.id}
-            account={detail}
-            focus={focusProxy}
-          />
-          <FullHistorySyncCard accountId={detail.id} />
+            title={t("settings.proxyGroup")}
+            icon="globe"
+            defaultOpen={focusProxy}
+          >
+            <AccountProxyCard
+              key={detail.id}
+              account={detail}
+              focus={focusProxy}
+            />
+          </SettingsGroup>
+          <SettingsGroup title={t("settings.historyGroup")} icon="clock">
+            <FullHistorySyncCard accountId={detail.id} />
+          </SettingsGroup>
         </>
       )}
       <RemoveAccountCard

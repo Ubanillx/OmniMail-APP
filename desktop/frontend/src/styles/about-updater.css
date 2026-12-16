@@ -65,7 +65,7 @@
   gap: 12px;
   flex-wrap: wrap;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--corner-10);
   background: rgba(37, 99, 235, 0.08);
   border: 1px solid rgba(37, 99, 235, 0.22);
   color: var(--brand-accent);
@@ -111,7 +111,7 @@
   align-items: center;
   padding: 3px;
   gap: 3px;
-  border-radius: 9px;
+  border-radius: var(--corner-9);
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
   flex-shrink: 0;
@@ -120,7 +120,7 @@
 .about-channel-seg-btn {
   height: 28px;
   padding: 0 11px;
-  border-radius: 6px;
+  border-radius: var(--corner-6);
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
@@ -140,7 +140,7 @@
   align-items: flex-start;
   gap: 8px;
   padding: 9px 11px;
-  border-radius: 9px;
+  border-radius: var(--corner-9);
   background: var(--status-danger-bg);
   border: 1px solid rgba(220, 38, 38, 0.28);
   color: var(--status-danger);
@@ -170,7 +170,7 @@
 
 .ufm-mac-steps-box {
   padding: 10px 12px;
-  border-radius: 9px;
+  border-radius: var(--corner-9);
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
 }

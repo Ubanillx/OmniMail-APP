@@ -45,10 +45,7 @@ test("WorkBuddy 官方品牌 PNG 尺寸、双栏设计稿文案与零实验性/�
   assert.equal(zhCN.workbuddy.startAuthBtn, "前往浏览器授权");
   assert.equal(zhCN.workbuddy.authVerifiedPill, "授权已核验");
   assert.equal(zhCN.workbuddy.defaultAccountName, "WorkBuddy 智能体邮箱");
-  assert.equal(
-    zhCN.workbuddy.connectionModeValue,
-    "内置原生 REST 网关（HTTPS 自动续期 · 收发记录与附件下载）",
-  );
+  assert.equal(zhCN.workbuddy.connectionModeValue, "查看收发记录和下载附件");
   assert.equal(zhCN.workbuddy.completeConnectBtn, "完成并接入");
 
   const bannedZh = /实验性|Beta|私有协议|安全边界/i;

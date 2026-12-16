@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useMemo, useState, type CSSProperties } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
@@ -82,8 +83,8 @@ export function CalendarSidebar({
     const checked = !hidden.includes(layer.id);
     return (
       <Tooltip key={layer.id} label={layer.tooltip} placement="right">
-        <button
-          type="button"
+        <Button
+          variant="plain"
           role="checkbox"
           aria-checked={checked}
           aria-label={layer.label}
@@ -99,7 +100,7 @@ export function CalendarSidebar({
           <span className="cal-source-count" data-nonzero={layer.count > 0}>
             {layer.count}
           </span>
-        </button>
+        </Button>
       </Tooltip>
     );
   };
@@ -122,21 +123,21 @@ export function CalendarSidebar({
           <div className="cal-row cal-section-head">
             <strong>{t("calendar.layers")}</strong>
             {hidden.length > 0 && (
-              <button
-                type="button"
+              <Button
+                variant="plain"
                 className="cal-link-action"
                 onClick={() => onHidden([])}
               >
                 {t("calendar.allSources")}
-              </button>
+              </Button>
             )}
           </div>
           <div className="cal-source-list">
             {visibleAccounts.map(renderLayerRow)}
             {(collapsedCount > 0 || accountsExpanded) &&
               accountLayers.length > 4 && (
-                <button
-                  type="button"
+                <Button
+                  variant="plain"
                   className="cal-expand-accounts-btn"
                   aria-expanded={accountsExpanded}
                   onClick={() => setAccountsExpanded((prev) => !prev)}
@@ -153,7 +154,7 @@ export function CalendarSidebar({
                     size={12}
                     className={`cal-expand-chevron${accountsExpanded ? " is-open" : ""}`}
                   />
-                </button>
+                </Button>
               )}
           </div>
           {specialLayers.length > 0 && (
@@ -171,11 +172,6 @@ export function CalendarSidebar({
           onSelect={onSelect}
         />
       </FadeScroll>
-
-      <footer className="cal-row cal-side-foot">
-        <span className="truncate">{t("calendar.footerSync")}</span>
-        <code>{t("calendar.footerStorage")}</code>
-      </footer>
     </aside>
   );
 }

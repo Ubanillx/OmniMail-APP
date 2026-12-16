@@ -9,10 +9,10 @@ import { McpStatusCard } from "./McpStatusCard";
 export { McpHeaderStatusBadge };
 
 export function McpSettingsTab() {
-  const { mcpStore } = useApp();
+  const { refreshAll } = useApp().mcpStore;
   useEffect(() => {
-    void mcpStore.refreshAll();
-  }, [mcpStore.refreshAll]);
+    void refreshAll();
+  }, [refreshAll]);
 
   return (
     <div className="mcp-settings-stage">

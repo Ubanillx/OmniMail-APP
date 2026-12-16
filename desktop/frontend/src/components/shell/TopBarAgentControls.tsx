@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import { engineDisplayLabel } from "../../state/agentTurnMerge";
@@ -19,10 +20,10 @@ export function TopBarAgentToggle({ isMac }: { isMac: boolean }) {
 
   return (
     <Tooltip label={label} shortcut={shortcut}>
-      <button
-        type="button"
+      <Button
+        variant="iconOutline"
         id="global-agent-toggle"
-        className="icon-btn icon-btn-bordered topbar-agent-btn"
+        className="topbar-agent-btn"
         data-active={aiOpen ? "true" : undefined}
         data-live={mcpLive ? "true" : undefined}
         aria-controls="mail-ai-pane"
@@ -37,7 +38,7 @@ export function TopBarAgentToggle({ isMac }: { isMac: boolean }) {
         {mcpLive && (
           <span className="topbar-agent-live-dot" aria-hidden="true" />
         )}
-      </button>
+      </Button>
     </Tooltip>
   );
 }

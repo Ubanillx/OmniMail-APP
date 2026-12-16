@@ -38,8 +38,14 @@ export function MailReaderPane() {
   }>();
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const selectedMailId = selectedMail?.id;
+  const messages = selectedMail?.messages;
+  const oldestFirst = workspace.settings.threadOrder === "asc";
+  const thread = useMemo(() => {
+    if (!messages || oldestFirst || messages.length < 2) return messages;
+    return [...messages].reverse();
+  }, [messages, oldestFirst]);
   const scrollScope = selectedMailId
-    ? `${workspace.activeProfileId}:${selectedMailId}`
+    ? `${workspace.activeProfileId}:${selectedMailId}:${oldestFirst}`
     : "";
   const { scrolled, showReturnTop } =
     scrollScope && scrollState?.scope === scrollScope ? scrollState : AT_TOP;
@@ -86,6 +92,7 @@ export function MailReaderPane() {
     const next = filteredMails[currentIndex + delta];
     if (next) mailStore.openMail(next.id);
   };
+  const latest = selectedMail.messages[selectedMail.messages.length - 1];
   const hasHtmlBody = selectedMail.messages.some((m) => Boolean(m.bodyHtml));
   const showHtmlThemeToggle =
     workspace.settings.theme === "dark" && hasHtmlBody;
@@ -144,8 +151,8 @@ export function MailReaderPane() {
             />
             <ReaderSecurityBanners mail={selectedMail} />
             <ReaderCalendarCard key={selectedMail.id} mail={selectedMail} />
-            {selectedMail.messages.map((msg, idx) => {
-              const isLatest = idx === selectedMail.messages.length - 1;
+            {thread?.map((msg) => {
+              const isLatest = msg === latest;
               const isExpanded =
                 isLatest ||
                 !msg.collapsed ||

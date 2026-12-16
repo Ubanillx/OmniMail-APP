@@ -1,7 +1,7 @@
 /* SyncStatusPopover 底部健康汇总条与全绿恢复卡片（对齐 1859607977:3079） */
 .ssp-healthy-summary,
 .ssp-all-healthy-card {
-  border-radius: 10px;
+  border-radius: var(--corner-10);
   background: #f7f9fc;
   border: 1px solid #e2e7f0;
 }
@@ -92,7 +92,7 @@
 
 .ssp-syncing-row {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--corner-10);
   background: #f8fafc;
   border: 1px solid #dbe4f0;
   display: flex;
@@ -153,7 +153,7 @@
 
 .ssp-slow-sync-banner {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--corner-10);
   background: #fffbeb;
   border: 1px solid #fcd34d;
   display: flex;

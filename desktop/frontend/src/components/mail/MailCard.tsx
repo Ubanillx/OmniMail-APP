@@ -1,3 +1,5 @@
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
 import { useEffect, useRef, type MouseEvent } from "react";
 import { useI18n } from "../../i18n";
 import type { MailItem } from "../../types/mail";
@@ -111,22 +113,18 @@ export function MailCard({
       {mail.otp && <MailOtpInline mail={mail} variant="list" />}
       {mail.meetingInvite && (
         <div className="cal-action-group">
-          <span className="pill pill-accent">
+          <Badge variant="accent">
             <Icon name="calendar" size={12} />{" "}
             {mail.meetingInvite.dateTimeText || t("calendar.invite")}
-          </span>
+          </Badge>
           {mail.meetingInvite.prevDateTimeText && (
-            <span className="pill pill-accent">
-              {t("calendar.rescheduled")}
-            </span>
+            <Badge variant="accent">{t("calendar.rescheduled")}</Badge>
           )}
           {mail.meetingInvite.method === "CANCEL" ? (
-            <span className="pill pill-danger">{t("calendar.cancelled")}</span>
+            <Badge variant="destructive">{t("calendar.cancelled")}</Badge>
           ) : (
             mail.meetingInvite.conflictStatus === "conflict" && (
-              <span className="pill pill-warning">
-                {t("calendar.conflict")}
-              </span>
+              <Badge variant="warning">{t("calendar.conflict")}</Badge>
             )
           )}
         </div>
@@ -149,16 +147,16 @@ export function MailCard({
             <Icon name="paperclip" size={12} />
           )}
           {rightMeta && (
-            <span className={`pill mail-meta-pill ${rightMeta.cls}`}>
+            <Badge variant="base" className={`mail-meta-pill ${rightMeta.cls}`}>
               {rightMeta.showAttachmentIcon && (
                 <Icon name="paperclip" size={11} />
               )}
               <span className="truncate">{rightMeta.text}</span>
-            </span>
+            </Badge>
           )}
           {onToggleStar ? (
-            <button
-              type="button"
+            <Button
+              variant="plain"
               className={`mail-card-star-btn${mail.starred ? " is-starred" : ""}`}
               aria-pressed={mail.starred}
               aria-label={starActionLabel}
@@ -169,7 +167,7 @@ export function MailCard({
               }}
             >
               <Icon name="star" size={13} />
-            </button>
+            </Button>
           ) : (
             mail.starred && (
               <span

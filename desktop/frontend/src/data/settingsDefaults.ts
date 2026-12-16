@@ -1,5 +1,13 @@
 import type { AppSettings } from "../types/settings";
 
+function localDate(daysAhead: number) {
+  const date = new Date();
+  date.setDate(date.getDate() + daysAhead);
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 export const INITIAL_SETTINGS: AppSettings = {
   proxyMode: "system",
   proxyProtocol: "http",
@@ -10,6 +18,9 @@ export const INITIAL_SETTINGS: AppSettings = {
   language: "zh-CN",
   density: "comfortable",
   mailListStyle: "card",
+  cornerRadius: "medium",
+  spamTrashPosition: "archive",
+  threadOrder: "desc",
   fontSize: "standard",
   launchAtStartup: false,
   closeToTray: true,
@@ -60,14 +71,14 @@ export const INITIAL_SETTINGS: AppSettings = {
   agentCodebuddyEndpoint: "",
   autoReply: {
     enabled: false,
-    accountId: "acc-gmail",
-    startTime: "2026-11-18 09:00",
-    endTime: "2026-11-22 18:00",
+    accountId: "all",
+    startTime: localDate(0),
+    endTime: localDate(3),
     contactsAndSameDomainOnly: true,
     limitOncePer4Days: true,
-    subject: "自动回复：外出差旅期间邮件处理说明（11 月 18 日 – 11 月 22 日）",
-    body: "你好，感谢来信。\n我目前于 11 月 18 日至 11 月 22 日外出差旅，期间回复邮件可能有所延迟。如有紧急版本评审或线上交付事项，请联系林知夏（zhixia@studio.example）。\n返回后我会第一时间查阅并回复你的邮件，谢谢理解！",
-    repliedCount: 7,
+    subject: "",
+    body: "",
+    repliedCount: 0,
   },
 };
 

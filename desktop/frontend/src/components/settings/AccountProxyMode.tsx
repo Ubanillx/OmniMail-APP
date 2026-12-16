@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useRef, type KeyboardEvent } from "react";
 import { useI18n } from "../../i18n";
 import type { AccountProxyMode as Mode } from "../../services/accountProxyApi";
@@ -62,9 +63,9 @@ export function AccountProxyMode({
       onKeyDown={keyboard}
     >
       {modes.map((mode) => (
-        <button
+        <Button
+          variant="plain"
           key={mode}
-          type="button"
           role="radio"
           value={mode}
           disabled={disabled}
@@ -73,7 +74,7 @@ export function AccountProxyMode({
           onClick={() => onChange(mode)}
         >
           {t(LABEL_KEYS[mode])}
-        </button>
+        </Button>
       ))}
     </div>
   );

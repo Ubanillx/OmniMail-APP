@@ -17,14 +17,14 @@
 .agent-user-skill-tag {
   display: inline-block;
   padding: 1px 7px;
-  border-radius: 5px;
+  border-radius: var(--corner-5);
   background: #2563eb;
   color: #ffffff;
   font: 600 10.5px var(--font-mono);
 }
 
 .agent-reasoning-box {
-  border-radius: 9px;
+  border-radius: var(--corner-9);
   border: 1px dashed var(--agent-tool-trace-border);
   background: var(--agent-tool-trace-bg);
   overflow: hidden;
@@ -81,7 +81,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 6px 10px;
-  border-radius: 7px;
+  border-radius: var(--corner-7);
   color: var(--text-muted);
   font-size: 11px;
   font-weight: 600;
@@ -100,7 +100,7 @@
   display: flex;
   flex-direction: column;
   padding: 7px 8px;
-  border-radius: 10px;
+  border-radius: var(--corner-10);
   background: var(--agent-tool-trace-bg);
   border: 1px solid var(--agent-tool-trace-border);
 }
@@ -111,7 +111,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 3px 4px;
-  border-radius: 7px;
+  border-radius: var(--corner-7);
   color: var(--text-ink);
   font-size: 11px;
   font-weight: 700;
@@ -138,7 +138,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 5px 7px;
-  border-radius: 7px;
+  border-radius: var(--corner-7);
   background: var(--bg-card);
   border: 1px solid var(--border-default);
   font-size: 11px;
@@ -153,7 +153,7 @@
 }
 .agent-approval-gate-btn {
   padding: 2px 7px;
-  border-radius: 6px;
+  border-radius: var(--corner-6);
   border: 1px solid var(--agent-approval-gate-border);
   background: var(--agent-approval-gate-bg);
   color: var(--text-ink);
@@ -169,7 +169,7 @@
   gap: 8px;
   margin: 6px 10px 2px;
   padding: 7px 10px;
-  border-radius: 9px;
+  border-radius: var(--corner-9);
   background: var(--agent-ui-focus-bg);
   border: 1.5px solid var(--agent-ui-focus-border);
   color: var(--agent-engine-active-fg);

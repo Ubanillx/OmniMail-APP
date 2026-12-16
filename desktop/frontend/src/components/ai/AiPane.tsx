@@ -1,3 +1,5 @@
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
@@ -146,7 +148,8 @@ export function AiPane({
 
       <div className="ai-input-footer">
         <div className="ai-composer">
-          <input
+          <Input
+            variant="plain"
             type="text"
             value={promptInput}
             maxLength={8000}
@@ -158,15 +161,14 @@ export function AiPane({
             }}
             placeholder={placeholder}
           />
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
+          <Button
+            size="sm"
             style={sendBtnStyle}
             disabled={isDisabledForMail || busy || !promptInput.trim()}
             onClick={handleSendPrompt}
           >
             {tr("ai.sendBtn")}
-          </button>
+          </Button>
         </div>
         <div className="ai-footnote">{tr("ai.footnote")}</div>
       </div>

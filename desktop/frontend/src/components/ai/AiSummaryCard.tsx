@@ -1,3 +1,5 @@
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import type { AiMailInsight } from "../../types/workspace";
@@ -38,9 +40,9 @@ export function AiSummaryCard({
           )}
         </span>
         {foreignLanguage && (
-          <span className="pill pill-ai">
+          <Badge variant="ai">
             {languageCode(foreignLanguage)} → {languageCode(uiLanguage)}
-          </span>
+          </Badge>
         )}
       </div>
       {ready ? (
@@ -74,16 +76,15 @@ export function AiSummaryCard({
       ) : (
         <>
           <p className="ai-card-text">{t("ai.summaryIntro")}</p>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
+          <Button
+            size="sm"
             disabled={busy}
             onClick={() =>
               requestAiAction(summarizeLabel, summaryAction(source))
             }
           >
             {summarizeLabel}
-          </button>
+          </Button>
         </>
       )}
     </section>

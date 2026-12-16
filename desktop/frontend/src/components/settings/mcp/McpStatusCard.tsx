@@ -1,3 +1,7 @@
+import { INITIAL_SETTINGS } from "../../../data/settingsDefaults";
+import { Button } from "../../ui/button";
+import { Input } from "../../ui/input";
+import { Label } from "../../ui/label";
 import { useState } from "react";
 import { useI18n } from "../../../i18n";
 import { parseBackendError } from "../../../services/backendClient";
@@ -8,11 +12,12 @@ export function McpStatusCard() {
   const { workspace, mcpStore, toastStore } = useApp();
   const { t } = useI18n();
   const st = mcpStore.status;
+  const port = st.port || INITIAL_SETTINGS.mcpPort || 42891;
   const [customPort, setCustomPort] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [portErr, setPortErr] = useState("");
 
-  const portDraft = customPort ?? String(st.port || 42891);
+  const portDraft = customPort ?? String(port);
   const parsedPort = Number(portDraft.trim());
   const portValid =
     Number.isInteger(parsedPort) && parsedPort >= 1024 && parsedPort <= 65535;
@@ -26,7 +31,9 @@ export function McpStatusCard() {
   const handleToggle = async (next: boolean) => {
     setSaving(true);
     setPortErr("");
-    const targetPort = portValid ? parsedPort : st.port || 42891;
+    const targetPort = portValid
+      ? parsedPort
+      : st.port || INITIAL_SETTINGS.mcpPort;
     const res = await mcpStore.updateServerConfig(next, targetPort);
     if (!res.ok) setPortErr(res.error.message);
     else setCustomPort(null);
@@ -76,23 +83,25 @@ export function McpStatusCard() {
           <div className="mcp-endpoint-pill">
             <code className="mcp-endpoint-url">{st.endpointUrl}</code>
             <span className="mcp-endpoint-sep" aria-hidden="true" />
-            <button
-              type="button"
+            <Button
+              variant="plain"
               className="mcp-inline-copy-btn"
               onClick={() => void copyEndpoint()}
             >
               {t("mcp.copyEndpointBtn")}
-            </button>
+            </Button>
           </div>
 
-          <label className="mcp-port-box">
+          <Label className="mcp-port-box">
             <span className="mcp-port-label">{t("mcp.portLabel")}</span>
-            <input
+            <Input
+              variant="plain"
               type="text"
               inputMode="numeric"
               aria-label={t("mcp.portInputAria")}
               className="mcp-port-input"
               value={portDraft}
+              placeholder={String(port)}
               onChange={(e) => {
                 setCustomPort(e.target.value.replace(/[^\d]/g, "").slice(0, 5));
                 if (portErr) setPortErr("");
@@ -101,27 +110,27 @@ export function McpStatusCard() {
                 if (e.key === "Enter" && portDirty) void handleSavePort();
               }}
             />
-          </label>
+          </Label>
 
           {portDirty && (
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
+            <Button
+              variant="secondary"
+              size="sm"
               disabled={saving}
               onClick={() => void handleSavePort()}
             >
               {t("mcp.savePortBtn")}
-            </button>
+            </Button>
           )}
 
           {st.enabled && (
-            <button
-              type="button"
+            <Button
+              variant="plain"
               className={`mcp-pause-btn ${st.paused ? "is-resume" : ""}`}
               onClick={() => void mcpStore.togglePaused(!st.paused)}
             >
               {st.paused ? t("mcp.resumeReceiveBtn") : t("mcp.pauseReceiveBtn")}
-            </button>
+            </Button>
           )}
         </div>
       </div>

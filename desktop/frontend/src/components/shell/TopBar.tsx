@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import { isMacClient, usesNativeWindowFrame } from "../../utils/platform";
@@ -15,7 +16,6 @@ import { WindowControls, handleDragRegionDoubleClick } from "./WindowControls";
 export function TopBar() {
   const { viewport, workspace, updateStore } = useApp();
   const { t } = useI18n();
-  const { settings } = workspace;
   const isCompact = viewport === "compact";
   const isMac = isMacClient(updateStore.buildInfo.platform);
   const nativeFrame = usesNativeWindowFrame(updateStore.buildInfo.platform);
@@ -32,14 +32,14 @@ export function TopBar() {
       onDoubleClick={handleDragRegionDoubleClick}
     >
       <div className="topbar-left">
-        <button
-          type="button"
+        <Button
+          variant="plain"
           className="topbar-brand-btn"
           onClick={() => workspace.setScreen("mail")}
           aria-label={t("topbar.backToInbox")}
         >
           <BrandLogo size={28} showWordmark />
-        </button>
+        </Button>
 
         <TopBarSyncChip />
         <TopBarImportChip />
@@ -52,63 +52,10 @@ export function TopBar() {
         <TopBarUpdateChip />
         <TopBarAgentToggle isMac={isMac} />
 
-        {!isCompact && (
-          <Tooltip
-            label={`${t("topbar.switchLanguage")} · ${
-              settings.language === "zh-CN"
-                ? t("topbar.langLabelFullEn")
-                : t("topbar.langLabelFullZh")
-            }`}
-          >
-            <button
-              type="button"
-              className="icon-btn icon-btn-bordered topbar-lang-btn"
-              aria-label={t("topbar.switchLanguage")}
-              onClick={() =>
-                workspace.updateSettings({
-                  language: settings.language === "zh-CN" ? "en-US" : "zh-CN",
-                })
-              }
-            >
-              <Icon name="globe" size={15} />
-            </button>
-          </Tooltip>
-        )}
-
-        <div
-          className="theme-segmented"
-          role="group"
-          aria-label={t("topbar.themeGroup")}
-        >
-          <span className="theme-seg-indicator" aria-hidden="true" />
-          <Tooltip label={t("topbar.toggleTheme")}>
-            <button
-              type="button"
-              className="theme-seg-btn"
-              data-seg-theme="light"
-              onClick={workspace.toggleTheme}
-              aria-label={t("topbar.lightMode")}
-            >
-              <Icon name="sun" size={14} />
-            </button>
-          </Tooltip>
-          <Tooltip label={t("topbar.toggleTheme")}>
-            <button
-              type="button"
-              className="theme-seg-btn"
-              data-seg-theme="dark"
-              onClick={workspace.toggleTheme}
-              aria-label={t("topbar.darkMode")}
-            >
-              <Icon name="moon" size={14} />
-            </button>
-          </Tooltip>
-        </div>
-
         <Tooltip label={t("topbar.settingsTooltip")} shortcut="Ctrl+,">
-          <button
-            type="button"
-            className="icon-btn icon-btn-bordered topbar-settings-btn"
+          <Button
+            variant="iconOutline"
+            className="topbar-settings-btn"
             onClick={() => {
               const goAbout =
                 updateStore.chipVisible &&
@@ -129,7 +76,7 @@ export function TopBar() {
                 aria-hidden="true"
               />
             )}
-          </button>
+          </Button>
         </Tooltip>
 
         {!nativeFrame && <WindowControls />}

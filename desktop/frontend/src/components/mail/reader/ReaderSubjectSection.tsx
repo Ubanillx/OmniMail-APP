@@ -1,3 +1,5 @@
+import { Badge } from "../../ui/badge";
+import { Button } from "../../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
@@ -47,21 +49,20 @@ export function ReaderSubjectSection({
     <>
       <div className="reader-badges-row">
         <div className="reader-badges-chips">
-          <span className="pill pill-neutral reader-account-pill">
+          <Badge className="reader-account-pill">
             <ProviderIcon provider={mail.provider} size={16} />
             <span>{mail.accountTag}</span>
-          </span>
+          </Badge>
           {mail.meetingInvite && (
-            <span className="pill pill-blue">
-              {t("reader.calendarInvitePill")}
-            </span>
+            <Badge variant="blue">{t("reader.calendarInvitePill")}</Badge>
           )}
           {labels.map((lbl) => {
             const dispName = localizeText(lbl.name);
             return (
-              <span
+              <Badge
+                variant="base"
                 key={lbl.id}
-                className="pill reader-label-chip"
+                className="reader-label-chip"
                 style={{
                   background: `${lbl.color}18`,
                   color: lbl.color,
@@ -74,8 +75,8 @@ export function ReaderSubjectSection({
                   aria-hidden="true"
                 />
                 <span>{dispName}</span>
-                <button
-                  type="button"
+                <Button
+                  variant="plain"
                   className="reader-label-chip-remove"
                   aria-label={t("labels.removeSubjectLabelAria", {
                     name: dispName,
@@ -86,13 +87,13 @@ export function ReaderSubjectSection({
                   }}
                 >
                   <Icon name="x" size={11} />
-                </button>
-              </span>
+                </Button>
+              </Badge>
             );
           })}
           <Tooltip label={t("labels.addSubjectLabelTip")} shortcut="L">
-            <button
-              type="button"
+            <Button
+              variant="plain"
               aria-label={t("labels.addSubjectLabelTip")}
               aria-expanded={pickerAnchor !== null}
               className={`reader-label-add-chip${pickerAnchor ? " is-open" : ""}`}
@@ -104,25 +105,23 @@ export function ReaderSubjectSection({
               }}
             >
               <Icon name="plus" size={11} />
-            </button>
+            </Button>
           </Tooltip>
           {mail.statusBadge && (
-            <span className="pill pill-warning">
-              {localizeText(mail.statusBadge)}
-            </span>
+            <Badge variant="warning">{localizeText(mail.statusBadge)}</Badge>
           )}
         </div>
         <div className="reader-badges-tail">
           {showExtractChip && (
-            <button
-              type="button"
+            <Button
+              variant="plain"
               className="reader-extract-schedule-chip"
               disabled={extractState.busy}
               onClick={() => requestMailScheduleExtraction(mail.id)}
             >
               <Icon name="sparkle" size={12} />
               <span>{t("calendar.extract")}</span>
-            </button>
+            </Button>
           )}
           <span className="reader-thread-meta">
             {mail.meetingInvite

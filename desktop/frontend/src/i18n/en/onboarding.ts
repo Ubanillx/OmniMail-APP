@@ -4,8 +4,6 @@ import { connectDock } from "./connectDock.ts";
 export const onboarding = {
   pageScrollLabel: "First-run setup guide",
   brandTagline: "Local-first multi-account desktop workspace",
-  switchToDark: "Dark mode",
-  switchToLight: "Light mode",
   saveAndEnter: "Open workspace",
   setupHeading: "Welcome to OmniMail",
   setupDesc:
@@ -24,9 +22,9 @@ export const onboarding = {
     "Supports Browser OAuth, App Passwords, and standard IMAP/SMTP · Tray behavior, login autostart, and data directory migration can be adjusted anytime in Settings",
   saveDataDirFailed: "Failed to initialize data directory",
   checkDirPermFallback: "Check directory permissions and try again",
-  heroPill: "OmniMail {version} · Desktop Workspace",
-  heroTitleLine1: "Every important inbox,",
-  heroTitleLine2: "unified in calm order",
+  heroPill: "OmniMail {version}",
+  heroTitleLine1: "All your mail,",
+  heroTitleLine2: "one inbox",
   heroDesc:
     "Built for creators and engineering teams managing multiple accounts. Mail indexes and rules stay on your device, with credentials encrypted in your OS vault — web login passwords are never stored.",
   heroFeat1Title: "Unified Multi-Account Inbox",
@@ -35,13 +33,13 @@ export const onboarding = {
   heroFeat2Title: "Automatic Recipient Account Lock",
   heroFeat2Desc:
     "Replies lock automatically to the original recipient account to eliminate cross-identity mix-ups.",
-  heroFeat3Title: "Privacy-Clear Omni AI Copilot",
+  heroFeat3Title: "AI mail assistant",
   heroFeat3Desc:
     "On-demand summaries, action items, and reply drafts using message body only — addresses and files never leave your device.",
   installReadyTitle: "Setup ready (inherited from installer)",
   installReadyPath: "Data dir: {dir} · Relocate anytime in Settings",
   installReadyReadonlyBadge: "Read-only",
-  appearanceLangTitle: "Appearance & Language",
+  appearanceLangTitle: "Language and appearance",
   appearanceLangHint: "Only items not set in installer",
   initThemeAria: "Initial theme preference",
   themeSystemOpt: "Theme: System",
@@ -51,8 +49,7 @@ export const onboarding = {
   langZhOpt: "Language: 简体中文",
   langEnOpt: "Language: English",
   addAccountHeading: "Add Mail Account",
-  addAccountSubtitle:
-    "10 built-in provider presets · Credentials encrypted via Windows DPAPI per workspace",
+  addAccountSubtitle: "Choose your provider or enter server settings manually.",
   otherManualImapBtn: "Other Mailbox · Manual IMAP / SMTP",
   compatInfoTitle: "Provider Presets & Protocol Notes",
   compatBullet1Prefix: "• ",
@@ -70,8 +67,7 @@ export const onboarding = {
   fullEmailLabel: "Email address",
   fullEmailPlaceholder: "Enter full email address, e.g. name@example.com",
   authCodeOrAppPwdLabel: "App password / Authorization code",
-  dpapiVaultPlaceholder:
-    "Encrypted into local DPAPI vault — never stored in plaintext",
+  dpapiVaultPlaceholder: "Enter an authorization code or password",
   authCodeOrAppPwdAria: "Client authorization code or app password",
   imapHostPortLabel: "IMAP Host ({port})",
   smtpHostPortLabel: "SMTP Host ({port})",
@@ -79,8 +75,7 @@ export const onboarding = {
   prepStepsSub:
     "Follow these steps on your provider's web portal to generate an app password",
   oauthHeading: "{provider} · Browser OAuth",
-  oauthSubtitle:
-    "Complete PKCE sign-in in your default browser; token received on 127.0.0.1",
+  oauthSubtitle: "Authorize in your browser, then return to OmniMail.",
   use16CharAppPwd: "Use 16-char App Password",
   reopenBrowser: "Reopen browser",
   oauthWaitingTitle: "Waiting for browser authorization…",
@@ -107,7 +102,7 @@ export const onboarding = {
   displayNameLabel: "Display name",
   emailAddressLabel: "Email address",
   appPwdLabel: "Password / App password",
-  appPwdPlaceholder: "Encrypted via DPAPI into local vault",
+  appPwdPlaceholder: "Enter an authorization code or app password",
   appPwdAria: "Password or app password",
   imapServerLabel: "Incoming server (IMAP)",
   imapPortLabel: "IMAP port",

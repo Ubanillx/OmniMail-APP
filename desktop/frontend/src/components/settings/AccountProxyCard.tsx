@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useEffect, useId, useRef } from "react";
 import { useI18n } from "../../i18n";
 import { HandshakeSteps } from "../common/HandshakeSteps";
@@ -79,9 +80,9 @@ export function AccountProxyCard({
 
       <div className="network-proxy-actions">
         {canRetry && (
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
+          <Button
+            variant="secondary"
+            size="sm"
             disabled={Boolean(s.busy) || (s.dirty && !s.valid)}
             onClick={() => void s.run("retry")}
           >
@@ -90,24 +91,23 @@ export function AccountProxyCard({
                 ? "networkProxy.accountRetry"
                 : "networkProxy.accountRetryClean",
             )}
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={Boolean(s.busy) || !s.valid}
           onClick={() => void s.run("test")}
         >
           {t(s.busy === "test" ? "networkProxy.testing" : "networkProxy.test")}
-        </button>
-        <button
-          type="button"
-          className="btn btn-primary btn-sm"
+        </Button>
+        <Button
+          size="sm"
           disabled={Boolean(s.busy) || !s.valid || !s.dirty}
           onClick={() => void s.run("save")}
         >
           {t(s.busy === "save" ? "networkProxy.saving" : "networkProxy.save")}
-        </button>
+        </Button>
       </div>
 
       {(s.busy === "test" || s.report) && (

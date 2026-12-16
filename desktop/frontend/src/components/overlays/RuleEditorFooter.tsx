@@ -1,3 +1,5 @@
+import { Button } from "../ui/button";
+import { Label } from "../ui/label";
 import type { ReactNode } from "react";
 import { useI18n } from "../../i18n";
 import type { RulePreviewResult } from "../../services/backendClient";
@@ -11,7 +13,7 @@ export function RuleFieldRow({
 }) {
   return (
     <div>
-      <label className="text-xs text-muted">{label}</label>
+      <Label className="text-xs text-muted">{label}</Label>
       <div style={{ marginTop: 4 }}>{children}</div>
     </div>
   );
@@ -66,35 +68,26 @@ export function RuleEditorFooter({
     <>
       <div className="row" style={{ gap: 6 }}>
         {hasExisting && (
-          <button
-            type="button"
-            className="btn btn-danger btn-sm"
-            onClick={onDelete}
-          >
+          <Button variant="destructive" size="sm" onClick={onDelete}>
             {t("common.delete")}
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={!canPreview}
-          className="btn btn-secondary btn-sm"
           onClick={onPreview}
         >
           {t("overlays.ruleTestPreviewBtn")}
-        </button>
+        </Button>
       </div>
       <div className="row">
-        <button type="button" className="btn btn-secondary" onClick={onCancel}>
+        <Button variant="secondary" onClick={onCancel}>
           {t("common.cancel")}
-        </button>
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={!canSave}
-          onClick={onSave}
-        >
+        </Button>
+        <Button disabled={!canSave} onClick={onSave}>
           {t("overlays.ruleSaveBtn")}
-        </button>
+        </Button>
       </div>
     </>
   );

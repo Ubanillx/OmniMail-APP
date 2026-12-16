@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { DEFAULT_AGENT_SKILLS } from "../../services/agentMockData";
 import type { AgentSkillMeta } from "../../types/agent";
@@ -76,9 +77,9 @@ export function AgentSkillBar({
           {filtered.map((skill) => {
             const meta = localizedMeta(skill);
             return (
-              <button
+              <Button
+                variant="plain"
                 key={skill.id}
-                type="button"
                 role="option"
                 aria-selected={false}
                 className="agent-slash-item"
@@ -91,7 +92,7 @@ export function AgentSkillBar({
                 <span className="text-muted" style={{ fontSize: 10 }}>
                   {meta.desc}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -99,16 +100,16 @@ export function AgentSkillBar({
 
       <div className="agent-skill-strip">
         {list.map((skill) => (
-          <button
+          <Button
+            variant="plain"
             key={skill.id}
-            type="button"
             disabled={disabled}
             data-active={selectedSkillId === skill.id}
             className="agent-skill-pill"
             onClick={() => onSelectSkill(skill)}
           >
             {pillLabel(skill)}
-          </button>
+          </Button>
         ))}
       </div>
     </div>

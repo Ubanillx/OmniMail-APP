@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import type { CSSProperties } from "react";
 import { useI18n } from "../../i18n";
 import type { ToastNotice } from "../../types/ui";
@@ -64,9 +65,9 @@ export function ToastStack({
 
             <div className="row" style={{ gap: 6, flexShrink: 0 }}>
               {toast.actionLabel && toast.onAction && (
-                <button
-                  type="button"
-                  className="btn btn-sm"
+                <Button
+                  variant="base"
+                  size="sm"
                   style={{
                     height: 26,
                     padding: "0 10px",
@@ -81,17 +82,16 @@ export function ToastStack({
                   }}
                 >
                   {toast.actionLabel}
-                </button>
+                </Button>
               )}
-              <button
-                type="button"
-                className="icon-btn"
+              <Button
+                variant="icon"
                 style={{ color: "#94a3b8", width: 24, height: 24 }}
                 onClick={() => onDismiss(toast.id)}
                 aria-label={t("common.dismissNotice")}
               >
                 <Icon name="x" size={13} />
-              </button>
+              </Button>
             </div>
           </div>
 

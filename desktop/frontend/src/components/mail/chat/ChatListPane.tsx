@@ -1,3 +1,4 @@
+import { Button } from "../../ui/button";
 import { useState } from "react";
 import { isSyncLabelActive, useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
@@ -62,14 +63,14 @@ export function ChatListPane({
             {!readOnlyExit && <MarkAllReadButton busy={isBusy} />}
             {!isCompact && (
               <Tooltip label={t("mailList.refreshSyncTip")} shortcut="Ctrl+R">
-                <button
-                  type="button"
-                  className={`icon-btn icon-btn-bordered list-head-icon-btn${isBusy ? " is-spinning" : ""}`}
+                <Button
+                  variant="iconOutline"
+                  className={`list-head-icon-btn${isBusy ? " is-spinning" : ""}`}
                   onClick={triggerSyncAll}
                   aria-label={t("mailList.refreshSyncTip")}
                 >
                   <Icon name="refresh" size={13} />
-                </button>
+                </Button>
               </Tooltip>
             )}
             <ChatListFilterMenu

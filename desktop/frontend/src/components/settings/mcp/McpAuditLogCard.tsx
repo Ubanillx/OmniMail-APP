@@ -1,3 +1,4 @@
+import { Button } from "../../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
@@ -79,30 +80,30 @@ export function McpAuditLogCard() {
                     ],
                   ] as const
                 ).map(([id, label]) => (
-                  <button
+                  <Button
+                    variant="plain"
                     key={id}
-                    type="button"
                     className={`mcp-filter-item ${mcpStore.auditFilter === id ? "is-active" : ""}`}
                     onClick={() => void mcpStore.changeAuditFilter(id)}
                   >
                     {label}
-                  </button>
+                  </Button>
                 ))}
               </div>
               {mcpStore.auditLogs.length > 0 && (
-                <button
-                  type="button"
+                <Button
+                  variant="plain"
                   className="mcp-inline-copy-btn"
                   onClick={() => void mcpStore.clearLogs()}
                 >
                   {t("mcp.clearAuditBtn")}
-                </button>
+                </Button>
               )}
             </>
           )}
 
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className="mcp-audit-toggle-btn"
             aria-expanded={expanded}
             onClick={() => setManualExpanded(!expanded)}
@@ -111,7 +112,7 @@ export function McpAuditLogCard() {
               {expanded ? t("mcp.collapseAuditBtn") : t("mcp.expandAuditBtn")}
             </span>
             <Icon name={expanded ? "chevronUp" : "chevronDown"} size={12} />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -154,13 +155,13 @@ export function McpAuditLogCard() {
 
                     <div className="mcp-audit-right">
                       {isPending ? (
-                        <button
-                          type="button"
+                        <Button
+                          variant="plain"
                           className="mcp-jump-approve-btn"
                           onClick={() => handleJumpToApproval(log.approvalId)}
                         >
                           {t("mcp.goToApproveBtn")}
-                        </button>
+                        </Button>
                       ) : (
                         <span className={`mcp-audit-status ${rightSt.cls}`}>
                           {rightSt.text}

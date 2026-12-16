@@ -25,7 +25,7 @@
   padding: 3px;
   width: fit-content;
   max-width: 100%;
-  border-radius: 9px;
+  border-radius: var(--corner-9);
   background: var(--bg-subtle);
   border: 1px solid var(--border-default);
 }
@@ -33,7 +33,7 @@
 .otp-seg-btn {
   height: 28px;
   padding: 0 11px;
-  border-radius: 6px;
+  border-radius: var(--corner-6);
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
@@ -133,7 +133,7 @@
   align-items: center;
   gap: 4px;
   padding: 4px 6px 4px 2px;
-  border-radius: 6px;
+  border-radius: var(--corner-6);
   font-size: 12px;
   font-weight: 500;
   color: var(--text-secondary);

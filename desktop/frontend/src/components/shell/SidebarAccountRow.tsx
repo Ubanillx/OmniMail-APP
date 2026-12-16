@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useI18n, type TranslationKey } from "../../i18n";
 import {
   formatAccountSyncReason,
@@ -81,8 +82,8 @@ export function SidebarAccountRow({
           );
         }}
       >
-        <button
-          type="button"
+        <Button
+          variant="plain"
           className="account-row-main-btn"
           aria-pressed={active}
           aria-label={t("sidebar.accountUnreadAria", {
@@ -103,11 +104,11 @@ export function SidebarAccountRow({
               {subText}
             </span>
           </div>
-        </button>
+        </Button>
 
         {hasIssue ? (
-          <button
-            type="button"
+          <Button
+            variant="plain"
             className="account-issue-pill"
             data-status={acc.status}
             onClick={(e) => {
@@ -138,7 +139,7 @@ export function SidebarAccountRow({
                     : "topbar.sidebarPillDiagnose",
               )}
             </span>
-          </button>
+          </Button>
         ) : (
           <div className="account-row-tail">
             <div className="account-row-stats">
@@ -151,8 +152,8 @@ export function SidebarAccountRow({
               </span>
               <span className="account-unread-count">{acc.unreadCount}</span>
             </div>
-            <button
-              type="button"
+            <Button
+              variant="plain"
               className="account-rename-btn"
               aria-label={t("sidebar.renameAccountBtn")}
               onClick={(e) => {
@@ -162,7 +163,7 @@ export function SidebarAccountRow({
               }}
             >
               <Icon name="pencil" size={12} />
-            </button>
+            </Button>
           </div>
         )}
       </div>

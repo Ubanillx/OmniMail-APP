@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { useState, type CSSProperties, type MouseEvent } from "react";
 import { isSyncLabelActive, useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
@@ -133,16 +134,16 @@ export function MailListPane({
         >
           <span className="filter-tabs-indicator" aria-hidden="true" />
           {tabs.map((tab) => (
-            <button
+            <Button
+              variant="plain"
               key={tab.id}
-              type="button"
               role="tab"
               aria-selected={filterTab === tab.id}
               className={`filter-tab ${filterTab === tab.id ? "active" : ""}`}
               onClick={() => mailStore.setFilterTab(tab.id)}
             >
               {tab.label}
-            </button>
+            </Button>
           ))}
         </div>
         <div

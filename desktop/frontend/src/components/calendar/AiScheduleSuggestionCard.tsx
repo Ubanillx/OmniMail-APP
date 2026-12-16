@@ -1,3 +1,5 @@
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { Icon } from "../common/Icon";
 import {
@@ -30,15 +32,15 @@ export function AiScheduleSuggestionCard({
   return (
     <>
       {!showCard && showIdleTrigger && (
-        <button
-          type="button"
-          className="btn btn-ai btn-sm"
+        <Button
+          variant="ai"
+          size="sm"
           disabled={busy}
           onClick={() => ctrl.setConsent(true)}
         >
           <Icon name="sparkle" size={14} />
           <span>{t("calendar.extract")}</span>
-        </button>
+        </Button>
       )}
 
       {extracting && <AiScheduleLoadingCard />}
@@ -77,7 +79,7 @@ export function AiScheduleSuggestionCard({
                       : "calendar.free",
                 )}
               </span>
-              <span className="pill pill-ai">{t("calendar.aiSource")}</span>
+              <Badge variant="ai">{t("calendar.aiSource")}</Badge>
             </div>
           </header>
 
@@ -96,28 +98,24 @@ export function AiScheduleSuggestionCard({
             <div className="cal-action-group">
               {suggestion.saved ? (
                 <>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={ctrl.jump}
-                  >
+                  <Button size="sm" onClick={ctrl.jump}>
                     <Icon name="calendar" size={13} />
                     <span>{t("calendar.saved")} ↗</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     disabled={busy}
                     onClick={ctrl.remove}
                   >
                     {t("calendar.remove")}
-                  </button>
+                  </Button>
                 </>
               ) : (
                 <>
-                  <button
-                    type="button"
-                    className={`btn btn-sm ${conflict ? "btn-secondary" : "btn-primary"}`}
+                  <Button
+                    variant={conflict ? "secondary" : "default"}
+                    size="sm"
                     disabled={busy || !canSave}
                     onClick={ctrl.save}
                   >
@@ -125,18 +123,18 @@ export function AiScheduleSuggestionCard({
                     <span>
                       {t(conflict ? "calendar.saveAnyway" : "calendar.save")}
                     </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     disabled={busy}
                     onClick={() => ctrl.setEditing(!editing)}
                   >
                     {t(editing ? "calendar.doneEdit" : "calendar.edit")}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     disabled={busy}
                     onClick={() => {
                       ctrl.setSuggestion(undefined);
@@ -144,19 +142,19 @@ export function AiScheduleSuggestionCard({
                     }}
                   >
                     {t("calendar.dismiss")}
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
+            <Button
+              variant="secondary"
+              size="sm"
               disabled={!canSave}
               onClick={ctrl.exportIcs}
             >
               <Icon name="download" size={13} />
               <span>{t("calendar.export")}</span>
-            </button>
+            </Button>
           </footer>
         </section>
       )}

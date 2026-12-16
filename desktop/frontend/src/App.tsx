@@ -44,7 +44,7 @@ function OmniMailShell() {
   const { isMac, dataPlatform, isFullscreen } = usePlatformDomSync(
     updateStore.buildInfo.platform,
   );
-  const contactsNav = useContactsNavState();
+  const nav = useContactsNavState();
   const isLockedBoot =
     Boolean(workspace.activeProfile?.locked) ||
     (workspace.overlay.type === "profile-manage" &&
@@ -122,9 +122,10 @@ function OmniMailShell() {
                 aria-label={t("common.mainWorkspace")}
               >
                 {activeRoute === "contacts" ? (
-                  <ContactsSidebar {...contactsNav} />
+                  <ContactsSidebar {...nav} collapsed={sidebar.collapsed} />
                 ) : (
                   <Sidebar
+                    onContactView={nav.openView}
                     collapsed={sidebar.collapsed}
                     onToggleCollapse={sidebar.toggleCollapsed}
                     resize={sidebar.resize}
@@ -133,13 +134,16 @@ function OmniMailShell() {
                 )}
                 <WorkspaceStageSlot
                   activeRoute={activeRoute}
-                  contactsNav={contactsNav}
+                  contactsNav={nav}
                   aiDocked={dockAi ? aiStore.aiOpen : undefined}
                 />
               </main>
 
               {leftDrawer.mounted && (
-                <LeftNavDrawer closing={leftDrawer.closing} />
+                <LeftNavDrawer
+                  closing={leftDrawer.closing}
+                  onContactView={nav.openView}
+                />
               )}
               <MailAiSidebar
                 open={aiStore.aiOpen}
@@ -170,10 +174,8 @@ function OmniMailShell() {
         <LaunchSplash
           waiting={splash.phase === "waiting"}
           exiting={splash.phase === "exiting"}
-          progress={splash.progress}
           isSlowLoad={splash.isSlowLoad}
           statusText={splash.statusText}
-          version={updateStore.buildInfo.version}
         />
       )}
     </div>

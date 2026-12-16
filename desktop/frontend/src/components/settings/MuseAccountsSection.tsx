@@ -1,3 +1,5 @@
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import { ProviderIcon } from "../common/ProviderIcon";
@@ -17,9 +19,7 @@ export function MuseAccountsSection() {
               <strong style={{ fontSize: 14 }}>
                 {museStore.status.accountName || t("muse.settingsCardTitle")}
               </strong>
-              <span className="pill pill-accent">
-                {t("muse.addModalCardBadge")}
-              </span>
+              <Badge variant="accent">{t("muse.addModalCardBadge")}</Badge>
             </div>
             <div className="text-xs text-muted">
               {t("muse.settingsCardSub", {
@@ -29,23 +29,23 @@ export function MuseAccountsSection() {
           </div>
         </div>
         <div className="row" style={{ gap: 8 }}>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => {
               workspace.setOverlay({ type: "none" });
               workspace.setScreen("muse");
             }}
           >
             {t("muse.openViewBtn")}
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => void museStore.disconnect()}
           >
             {t("muse.disconnectBtn")}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

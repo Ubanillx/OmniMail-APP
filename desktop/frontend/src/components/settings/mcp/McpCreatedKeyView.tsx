@@ -1,3 +1,4 @@
+import { Button } from "../../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../../i18n";
 import {
@@ -80,16 +81,10 @@ export function McpCreatedKeyView({
             <span className="truncate">{t("mcp.tokenOnceWarn")}</span>
           </span>
           <div className="mcp-editor-actions">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => void copyJson()}
-            >
+            <Button variant="secondary" onClick={() => void copyJson()}>
               {t(isAPI ? "mcp.copyApiExample" : "mcp.copyJsonBtn")}
-            </button>
-            <button type="button" className="btn btn-primary" onClick={onClose}>
-              {t("mcp.doneBtn")}
-            </button>
+            </Button>
+            <Button onClick={onClose}>{t("mcp.doneBtn")}</Button>
           </div>
         </div>
       }
@@ -100,13 +95,13 @@ export function McpCreatedKeyView({
             <span className="mcp-field-label">
               {t("mcp.plainTokenBoxLabel")}
             </span>
-            <button
-              type="button"
+            <Button
+              variant="plain"
               className="mcp-row-btn is-strong"
               onClick={() => void copyToken()}
             >
               {t("mcp.copyTokenOnlyBtn")}
-            </button>
+            </Button>
           </div>
           <code className="mcp-plain-token-value">{result.plainToken}</code>
         </div>
@@ -114,16 +109,16 @@ export function McpCreatedKeyView({
         {!isAPI && (
           <div className="mcp-snippet-tabs" role="tablist">
             {tabs.map((item) => (
-              <button
+              <Button
+                variant="plain"
                 key={item.id}
-                type="button"
                 role="tab"
                 aria-selected={tab === item.id}
                 className={`mcp-snippet-tab ${tab === item.id ? "is-active" : ""}`}
                 onClick={() => setTab(item.id)}
               >
                 {item.label}
-              </button>
+              </Button>
             ))}
           </div>
         )}

@@ -1,3 +1,5 @@
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
 import { useEffect, useState } from "react";
 import { useI18n } from "../../i18n";
 import {
@@ -57,9 +59,8 @@ export function MailSourceModal({ mailId }: { mailId: string }) {
               : t("overlays.sourceVerifyHint")}
           </span>
           <div className="row" style={{ gap: 8 }}>
-            <button
-              type="button"
-              className="btn btn-secondary"
+            <Button
+              variant="secondary"
               onClick={() => {
                 void mailApi.exportMessageEML(mailId).then(
                   (p) =>
@@ -74,10 +75,9 @@ export function MailSourceModal({ mailId }: { mailId: string }) {
             >
               <Icon name="download" size={14} />{" "}
               {t("overlays.sourceExportEmlBtn")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
+            </Button>
+            <Button
+              variant="secondary"
               onClick={() => {
                 void navigator.clipboard?.writeText(rawSource);
                 toastStore.pushToast({
@@ -87,28 +87,24 @@ export function MailSourceModal({ mailId }: { mailId: string }) {
               }}
             >
               <Icon name="copy" size={14} /> {t("overlays.sourceCopyAllBtn")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => workspace.setOverlay({ type: "none" })}
-            >
+            </Button>
+            <Button onClick={() => workspace.setOverlay({ type: "none" })}>
               {t("common.close")}
-            </button>
+            </Button>
           </div>
         </>
       }
     >
       {sourceView && (
         <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
-          <span className="pill pill-neutral">SPF: {sourceView.spf}</span>
-          <span className="pill pill-neutral">DKIM: {sourceView.dkim}</span>
-          <span className="pill pill-neutral">DMARC: {sourceView.dmarc}</span>
-          <span className="pill pill-neutral">
+          <Badge>SPF: {sourceView.spf}</Badge>
+          <Badge>DKIM: {sourceView.dkim}</Badge>
+          <Badge>DMARC: {sourceView.dmarc}</Badge>
+          <Badge>
             {t("overlays.sourceHopsBadge", {
               count: sourceView.hops?.length ?? 0,
             })}
-          </span>
+          </Badge>
         </div>
       )}
       <ScrollCodeBlock maxHeight={360} label={t("overlays.sourceScrollLabel")}>
