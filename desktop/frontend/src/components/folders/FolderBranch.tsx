@@ -50,6 +50,7 @@ export function FolderBranch({ node, depth, onNavigate }: BranchProps) {
         className={`folder-row${active ? " current" : ""}${over ? " drop" : ""}`}
         style={{ paddingInlineStart: Math.min(5, depth) * 12 }}
         onContextMenu={(e) => {
+          if (f.localOnly) return;
           e.preventDefault();
           setAnchor({ x: e.clientX, y: e.clientY });
         }}
@@ -92,25 +93,36 @@ export function FolderBranch({ node, depth, onNavigate }: BranchProps) {
             onNavigate?.();
           }}
         >
-          <Icon name={f.present ? "folder" : "wifiOff"} size={15} />
+          <Icon
+            name={f.present || f.localOnly ? "folder" : "wifiOff"}
+            size={15}
+          />
           <span className="truncate">{depth ? name : path}</span>
-          {!f.present && (
-            <span className="folder-offline">{t("folders.offline")}</span>
+          {!f.present && (!f.localOnly || depth === 0) && (
+            <span className="folder-offline">
+              {t(
+                f.localOnly
+                  ? "mailImport.localArchiveBadge"
+                  : "folders.offline",
+              )}
+            </span>
           )}
           {unread > 0 && <span className="nav-count">{unread}</span>}
         </Button>
-        <Button
-          variant="plain"
-          className="folder-more"
-          aria-label={t("folders.more", { name })}
-          aria-haspopup="menu"
-          onClick={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            setAnchor({ x: r.left, y: r.bottom });
-          }}
-        >
-          <Icon name="more" size={15} />
-        </Button>
+        {!f.localOnly && (
+          <Button
+            variant="plain"
+            className="folder-more"
+            aria-label={t("folders.more", { name })}
+            aria-haspopup="menu"
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              setAnchor({ x: r.left, y: r.bottom });
+            }}
+          >
+            <Icon name="more" size={15} />
+          </Button>
+        )}
       </div>
       {anchor && (
         <ActionMenu

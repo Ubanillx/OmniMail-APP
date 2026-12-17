@@ -1,20 +1,19 @@
 export const mailImport = {
-  modalHeading: "Batch Import Local Mail",
+  modalHeading: "Import mail",
   modalSubtitle:
-    "Import .eml and .mbox archives from Foxmail, Thunderbird, or local folders completely offline.",
-  sourceSectionTitle: "1. Select Mail Sources",
-  pickFilesBtn: "Choose .eml / .mbox Files",
-  pickDirectoryBtn: "Choose Folder (Recursive)",
+    "Import Outlook PST, EML and MBOX files. PST archives keep their folder hierarchy.",
+  sourceSectionTitle: "Mail sources",
+  pickFilesBtn: "Choose files",
+  pickDirectoryBtn: "Choose folder",
   scanningBtn: "Scanning folder…",
-  sourceEmptyHint:
-    "Select multiple .eml / .mbox files or pick an entire exported archive folder (subfolders are scanned recursively).",
+  sourceEmptyHint: "Select multiple files or scan a folder and its subfolders.",
   sourceSummaryTitle: "Found {total} mail files ({size})",
-  sourceSummaryBreakdown: "{eml} .eml · {mbox} .mbox",
+  sourceSummaryBreakdown: "{pst} PST · {eml} EML · {mbox} MBOX",
   sourceSubdirHint:
     "Detected {count} subfolders that can map to labels: {sample}",
   sourceSkippedHint: "Ignored {count} non-mail files",
   clearSourceBtn: "Reselect",
-  targetSectionTitle: "2. Destination & Options",
+  targetSectionTitle: "Destination and options",
   targetAccountLabel: "Target Account",
   targetAccountAria: "Select destination account",
   targetAccountPlaceholder: "Select destination account",
@@ -35,17 +34,13 @@ export const mailImport = {
   folderArchive: "Archive",
   folderInbox: "Inbox",
   folderSent: "Sent",
-  markAsReadLabel:
-    "Mark imported messages as read (recommended to avoid unread floods)",
-  skipDuplicatesLabel:
-    "Skip duplicates automatically (deduplicated by Message-ID & raw hash, resumable)",
-  mapSubdirsLabel:
-    "Auto-create and apply labels from subfolder names (preserves Foxmail folders)",
+  markAsReadLabel: "Mark all imported messages as read",
+  skipDuplicatesLabel: "Skip duplicates and resume interrupted imports",
+  mapSubdirsLabel: "Use local subfolder names as labels",
   extraTagLabel: "Apply Extra Label (Optional)",
-  extraTagPlaceholder: "e.g. Foxmail Import",
-  footerIdleHint:
-    "Runs strictly locally. Nothing is uploaded, and no auto-replies or notifications are sent.",
-  startBtn: "Start Batch Import",
+  extraTagPlaceholder: "e.g. Historical mail",
+  footerIdleHint: "Save on this device only",
+  startBtn: "Import",
   backgroundBtn: "Run in Background",
   stopBtn: "Stop Import",
   newImportBtn: "Import Another Source",
@@ -64,12 +59,12 @@ export const mailImport = {
   failuresTitle: "Failures ({total} total, showing first {shown})",
   exportFailuresBtn: "Export Failure List (.txt)",
   exportFailuresSuccess: "Exported import failure log",
-  entryCardTitle: "Batch Import Local Mail (.eml / .mbox)",
+  entryCardTitle: "Import Outlook PST, EML and MBOX",
   entryCardDesc:
-    "Migrate thousands of archived emails from Foxmail with recursive folders, subfolder labels, deduplication, and local archive accounts.",
+    "Keep Outlook folders, skip duplicates and optionally upload PST archives to IMAP.",
   entryCardBtn: "Import Local Mail",
-  entryAccountCardBtn: "Import .eml / .mbox",
-  sidebarMenuImport: "Import Local Mail (.eml / .mbox)",
+  entryAccountCardBtn: "Import PST / EML / MBOX",
+  sidebarMenuImport: "Import mail (PST / EML / MBOX)",
   topbarChipRunning: "Importing · {imported}",
   topbarChipTooltip: "Click to view batch import progress or cancel",
   toastDoneTitle: "Import finished: {imported} messages imported",
@@ -78,4 +73,23 @@ export const mailImport = {
   toastFailedTitle: "Batch import failed",
   noAccountHint:
     "No accounts yet. Create a local archive account below to start importing.",
+  uploadPst: "Upload PST messages and folders to IMAP",
+  pstHint:
+    "Files stay on this device unless you enable upload to the selected mailbox.",
+  pstLocal:
+    "PST folders will be saved locally. Select an IMAP account to enable upload.",
+  uploadScope:
+    "Upload PST mail, attachments and folders to {email}. Matching folders will merge and duplicates will be skipped.",
+  pstLayout: "PST folders",
+  pstHierarchy: "Keep Outlook hierarchy",
+  otherFolder: "EML / MBOX destination",
+  footerUploadHint: "Save locally, then upload PST",
+  uploadStart: "Import and upload",
+  uploadRunning: "Syncing to IMAP…",
+  pstResult: "{folders} PST folders read · {skipped} non-mail items skipped",
+  cloudResult: "{folders} IMAP folders · {total} messages in this batch",
+  uploadResult:
+    "{uploaded} uploaded · {existing} on server · {failed} sync errors",
+  partial: "Local import finished with sync errors",
+  retryHint: "To retry, select the same PST and account and enable upload.",
 };

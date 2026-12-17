@@ -18,13 +18,16 @@ export type FolderNode = { folder: CloudFolder; children: FolderNode[] };
 export function folderTree(list: CloudFolder[]) {
   const nodes = new Map<string, FolderNode>();
   const roots: FolderNode[] = [];
+  const key = (folder: CloudFolder, path: string) =>
+    JSON.stringify([folder.accountId, Boolean(folder.localOnly), path]);
   for (const folder of list) {
-    nodes.set(folder.path, { folder, children: [] });
+    nodes.set(key(folder, folder.path), { folder, children: [] });
   }
   for (const node of nodes.values()) {
     const { path, delimiter } = node.folder;
     const pos = delimiter ? path.lastIndexOf(delimiter) : -1;
-    const parent = pos > 0 ? nodes.get(path.slice(0, pos)) : null;
+    const parent =
+      pos > 0 ? nodes.get(key(node.folder, path.slice(0, pos))) : null;
     if (parent) parent.children.push(node);
     else roots.push(node);
   }

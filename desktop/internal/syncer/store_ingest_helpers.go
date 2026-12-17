@@ -42,6 +42,9 @@ func findExistingIngestedMessage(db *sql.DB, in IngestInput, rfcClean string) (s
 	}
 	// 本地已发送记录和服务器未返回 COPYUID 的移动记录在首次发现目标 UID 时复用原邮件。
 	if rfcClean != "" && in.RemoteUID > 0 {
+		if id, err := bindPendingPST(db, in, rfcClean); err != nil || id != "" {
+			return id, err
+		}
 		var boundID string
 		err := db.QueryRow(`SELECT id FROM messages WHERE account_id=? AND rfc_message_id=? AND remote_uid=0
  AND (remote_mailbox_id=? OR (folder='sent' AND ?='sent' AND remote_mailbox_id='')) LIMIT 1`,

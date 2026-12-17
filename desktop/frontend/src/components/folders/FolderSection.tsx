@@ -18,8 +18,15 @@ export function FolderSection({
   const { workspace, mailStore } = useApp();
   const { t } = useI18n();
   const [collapsed, setCollapsed] = useState(false);
-  const accounts = workspace.accounts.filter(canUseFolders);
+  const accounts = workspace.accounts.filter(
+    (a) =>
+      canUseFolders(a) ||
+      workspace.folders?.some((f) => f.accountId === a.id && f.localOnly),
+  );
   const current = accounts.find((a) => a.id === mailStore.activeAccountId);
+  const canCreate = current
+    ? canUseFolders(current)
+    : accounts.some(canUseFolders);
   const groups = (current ? [current] : accounts)
     .map((account) => ({
       account,
@@ -57,7 +64,7 @@ export function FolderSection({
             {modal && t("folders.manage")}
           </Button>
         </Tooltip>
-        {accounts.length > 0 && (
+        {canCreate && (
           <Tooltip label={t("folders.new")}>
             <Button
               variant="plain"
@@ -88,7 +95,7 @@ export function FolderSection({
           {!workspace.foldersLoading &&
             !workspace.foldersFailed &&
             !groups.length &&
-            accounts.length > 0 && (
+            canCreate && (
               <Button className="folder-first" variant="plain" onClick={create}>
                 <Icon name="folder" size={15} />
                 {t("folders.new")}

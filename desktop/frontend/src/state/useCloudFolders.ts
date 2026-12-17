@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as MailService from "../../bindings/omnimail/services/mailservice";
 import type { EmailAccount } from "../types/account";
-import { canUseFolders, isCloudId, type CloudFolder } from "./cloudFolders";
+import { isCloudId, type CloudFolder } from "./cloudFolders";
 import { useProfileGuard } from "./useProfileGuard";
 import { isWailsDesktop } from "./storageHelpers";
 
@@ -18,7 +18,6 @@ export function useCloudFolders(profile: string, accounts: EmailAccount[]) {
   const version = useRef(0);
   const [retry, setRetry] = useState(0);
   const key = accounts
-    .filter(canUseFolders)
     .map((a) => [a.id, a.status, a.lastSyncedAt].join(":"))
     .join("|");
   const desktop = isWailsDesktop();
@@ -104,6 +103,7 @@ export function useCloudFolders(profile: string, accounts: EmailAccount[]) {
         .map((f) => {
           const child =
             folder.delimiter &&
+            !f.localOnly &&
             f.path.startsWith(folder.path + folder.delimiter);
           if (
             f.accountId !== folder.accountId ||

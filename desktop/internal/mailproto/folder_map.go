@@ -61,6 +61,10 @@ func DiscoverMailboxes(client *imapclient.Client) ([]DiscoveredMailbox, error) {
 		if out[i].NoSelect || out[i].LocalFolder != "custom" {
 			continue
 		}
+		// PST 中的 Sent、Trash 等目录是历史邮件，不能成为系统移动目标。
+		if strings.HasPrefix(strings.ToLower(out[i].RemoteName), "outlook - ") {
+			continue
+		}
 		fallback := matchByNameFallback(out[i].RemoteName)
 		if fallback != "custom" && !assigned[fallback] {
 			assigned[fallback] = true

@@ -14,6 +14,7 @@ import (
 )
 
 type Folder struct {
+	LocalOnly  bool   `json:"localOnly,omitempty"`
 	ID         string `json:"id"`
 	AccountID  string `json:"accountId"`
 	Path       string `json:"path"`
@@ -39,10 +40,13 @@ func IsCustom(id string) bool {
 }
 
 func List(db *sql.DB) ([]Folder, error) {
-	rows, err := db.Query(`SELECT m.local_folder,m.account_id,m.remote_name,f.delimiter,f.selectable,f.can_create,f.present
+	rows, err := db.Query(`SELECT m.local_folder,m.account_id,m.remote_name,f.delimiter,f.selectable,f.can_create,f.present,0
  FROM imap_folders f JOIN remote_mailboxes m ON m.id=f.mailbox_id
  WHERE m.local_folder LIKE 'imap:%' AND (f.present=1 OR EXISTS(SELECT 1 FROM messages WHERE folder=m.local_folder))
- ORDER BY m.account_id, m.remote_name COLLATE NOCASE`)
+ UNION ALL
+ SELECT p.id,p.account_id,p.path,'/',0,0,0,1 FROM pst_folders p
+ WHERE p.cloud_id='' OR EXISTS(SELECT 1 FROM messages WHERE folder=p.id)
+ ORDER BY 2,3 COLLATE NOCASE`)
 	if err != nil {
 		return nil, err
 	}
@@ -50,7 +54,7 @@ func List(db *sql.DB) ([]Folder, error) {
 	out := []Folder{}
 	for rows.Next() {
 		var f Folder
-		if err = rows.Scan(&f.ID, &f.AccountID, &f.Path, &f.Delimiter, &f.Selectable, &f.CanCreate, &f.Present); err != nil {
+		if err = rows.Scan(&f.ID, &f.AccountID, &f.Path, &f.Delimiter, &f.Selectable, &f.CanCreate, &f.Present, &f.LocalOnly); err != nil {
 			return nil, err
 		}
 		out = append(out, f)

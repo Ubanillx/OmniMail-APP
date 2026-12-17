@@ -21,6 +21,7 @@ type preparedAttachment struct {
 }
 
 type preparedMessage struct {
+	pst          *pstSource
 	sourceLabel  string
 	msgID        string
 	rfcClean     string

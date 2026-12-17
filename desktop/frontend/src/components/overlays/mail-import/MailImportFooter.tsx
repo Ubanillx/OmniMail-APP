@@ -3,6 +3,7 @@ import { useI18n } from "../../../i18n";
 
 export function MailImportFooter({
   showProgress,
+  uploadPst,
   active,
   canStart,
   onStart,
@@ -12,6 +13,7 @@ export function MailImportFooter({
   onDone,
 }: {
   showProgress: boolean;
+  uploadPst: boolean;
   active: boolean;
   canStart: boolean;
   onStart: () => void;
@@ -25,10 +27,14 @@ export function MailImportFooter({
     return (
       <>
         <span className="text-xs text-muted">
-          {t("mailImport.footerIdleHint")}
+          {t(
+            uploadPst
+              ? "mailImport.footerUploadHint"
+              : "mailImport.footerIdleHint",
+          )}
         </span>
         <Button disabled={!canStart} onClick={onStart}>
-          {t("mailImport.startBtn")}
+          {t(uploadPst ? "mailImport.uploadStart" : "mailImport.startBtn")}
         </Button>
       </>
     );

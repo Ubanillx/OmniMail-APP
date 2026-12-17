@@ -1,3 +1,6 @@
+import { NewArchiveFields } from "./NewArchiveFields";
+import type { MailImportScanSummary } from "../../../types/mailImport";
+import { PSTOptions } from "./PSTOptions";
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
 import { Label } from "../../ui/label";
@@ -12,6 +15,9 @@ import { Icon } from "../../common/Icon";
 
 export function MailImportTargetSection({
   accounts,
+  summary,
+  uploadPst,
+  onUpload,
   accountId,
   folder,
   markAsRead,
@@ -28,6 +34,9 @@ export function MailImportTargetSection({
   onCreateLocalArchive,
 }: {
   accounts: EmailAccount[];
+  summary: MailImportScanSummary | null;
+  uploadPst: boolean;
+  onUpload: (value: boolean) => void;
   accountId: string;
   folder: string;
   markAsRead: boolean;
@@ -45,9 +54,10 @@ export function MailImportTargetSection({
 }) {
   const { lang, t } = useI18n();
   const [showNewArchive, setShowNewArchive] = useState(accounts.length === 0);
-  const [archiveName, setArchiveName] = useState("");
-  const [archiveEmail, setArchiveEmail] = useState("");
 
+  const pstOnly = Boolean(
+    summary?.pstCount && summary.pstCount === summary.totalFiles,
+  );
   const accountOptions =
     accounts.length > 0
       ? accounts.map((acc) => ({
@@ -58,15 +68,6 @@ export function MailImportTargetSection({
             : acc.email,
         }))
       : [{ value: "", label: t("mailImport.targetAccountPlaceholder") }];
-
-  const handleCreate = async () => {
-    const ok = await onCreateLocalArchive(archiveName, archiveEmail);
-    if (ok) {
-      setArchiveName("");
-      setArchiveEmail("");
-      setShowNewArchive(false);
-    }
-  };
 
   return (
     <div className="settings-card mail-import-section">
@@ -91,46 +92,12 @@ export function MailImportTargetSection({
       )}
 
       {showNewArchive && (
-        <div className="mail-import-archive-box">
-          <div className="mail-import-grid">
-            <Label className="mail-import-field text-xs text-muted">
-              <span>{t("mailImport.localArchiveNameLabel")}</span>
-              <Input
-                maxLength={24}
-                value={archiveName}
-                onChange={(e) => setArchiveName(e.target.value)}
-                placeholder={t("mailImport.localArchiveNamePlaceholder")}
-              />
-            </Label>
-            <Label className="mail-import-field text-xs text-muted">
-              <span>{t("mailImport.localArchiveEmailLabel")}</span>
-              <Input
-                maxLength={160}
-                value={archiveEmail}
-                onChange={(e) => setArchiveEmail(e.target.value)}
-                placeholder={t("mailImport.localArchiveEmailPlaceholder")}
-              />
-            </Label>
-          </div>
-          <div className="row" style={{ gap: 8 }}>
-            <Button
-              size="sm"
-              disabled={creatingArchive || !archiveName.trim()}
-              onClick={() => void handleCreate()}
-            >
-              {t("mailImport.localArchiveCreateBtn")}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowNewArchive(false)}
-            >
-              {t("mailImport.localArchiveCancelBtn")}
-            </Button>
-          </div>
-        </div>
+        <NewArchiveFields
+          creatingArchive={creatingArchive}
+          onCreateLocalArchive={onCreateLocalArchive}
+          onClose={() => setShowNewArchive(false)}
+        />
       )}
-
       <div className="mail-import-grid">
         <div className="mail-import-field">
           <span className="text-xs text-muted">
@@ -145,24 +112,46 @@ export function MailImportTargetSection({
             onChange={(val) => onAccountChange(String(val))}
           />
         </div>
-        <div className="mail-import-field">
-          <span className="text-xs text-muted">
-            {t("mailImport.targetFolderLabel")}
-          </span>
-          <CustomSelect
-            fullWidth
-            value={folder}
-            ariaLabel={t("mailImport.targetFolderAria")}
-            options={[
-              { value: "archive", label: t("mailImport.folderArchive") },
-              { value: "inbox", label: t("mailImport.folderInbox") },
-              { value: "sent", label: t("mailImport.folderSent") },
-            ]}
-            onChange={(val) => onFolderChange(String(val))}
-          />
-        </div>
+        {pstOnly ? (
+          <div className="mail-import-field">
+            <span className="text-xs text-muted">
+              {t("mailImport.pstLayout")}
+            </span>
+            <span className="mail-import-layout">
+              <Icon name="folder" size={15} />
+              {t("mailImport.pstHierarchy")}
+            </span>
+          </div>
+        ) : (
+          <div className="mail-import-field">
+            <span className="text-xs text-muted">
+              {t(
+                summary?.pstCount
+                  ? "mailImport.otherFolder"
+                  : "mailImport.targetFolderLabel",
+              )}
+            </span>
+            <CustomSelect
+              fullWidth
+              value={folder}
+              ariaLabel={t("mailImport.targetFolderAria")}
+              options={[
+                { value: "archive", label: t("mailImport.folderArchive") },
+                { value: "inbox", label: t("mailImport.folderInbox") },
+                { value: "sent", label: t("mailImport.folderSent") },
+              ]}
+              onChange={(val) => onFolderChange(String(val))}
+            />
+          </div>
+        )}
       </div>
-
+      {Boolean(summary?.pstCount) && (
+        <PSTOptions
+          account={accounts.find((a) => a.id === accountId)}
+          upload={uploadPst}
+          onUpload={onUpload}
+        />
+      )}
       <Label className="mail-import-field text-xs text-muted">
         <span>{t("mailImport.extraTagLabel")}</span>
         <Input
@@ -177,12 +166,18 @@ export function MailImportTargetSection({
         <Checkbox checked={markAsRead} onChange={onMarkAsReadChange}>
           {t("mailImport.markAsReadLabel")}
         </Checkbox>
-        <Checkbox checked={skipDuplicates} onChange={onSkipDuplicatesChange}>
+        <Checkbox
+          checked={uploadPst || skipDuplicates}
+          disabled={uploadPst}
+          onChange={onSkipDuplicatesChange}
+        >
           {t("mailImport.skipDuplicatesLabel")}
         </Checkbox>
-        <Checkbox checked={mapSubdirsToLabels} onChange={onMapSubdirsChange}>
-          {t("mailImport.mapSubdirsLabel")}
-        </Checkbox>
+        {(!pstOnly || Boolean(summary?.subdirCount)) && (
+          <Checkbox checked={mapSubdirsToLabels} onChange={onMapSubdirsChange}>
+            {t("mailImport.mapSubdirsLabel")}
+          </Checkbox>
+        )}
       </div>
     </div>
   );

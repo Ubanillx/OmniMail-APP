@@ -58,7 +58,18 @@ func consumePreparedStream(
 			snap.ProcessedBytes += item.fileBytes
 		}
 		if !item.markerOnly {
-			snap.DiscoveredMails++
+			switch p := item.msg.pst; {
+			case p != nil && p.skip:
+				snap.SkippedNonMail++
+				continue
+			case p != nil && p.folder:
+				snap.PSTFolders++
+			default:
+				snap.DiscoveredMails++
+			}
+			if p := item.msg.pst; p != nil {
+				p.job = snap.JobID
+			}
 			snap.CurrentSource = item.msg.sourceLabel
 			batch = append(batch, item.msg)
 		} else {

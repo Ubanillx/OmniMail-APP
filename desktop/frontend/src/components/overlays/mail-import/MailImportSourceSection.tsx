@@ -19,6 +19,11 @@ export function MailImportSourceSection({
 }) {
   const { t } = useI18n();
   const hasFiles = Boolean(summary && summary.totalFiles > 0);
+  const singlePST =
+    summary?.pstCount === 1 &&
+    summary.totalFiles === 1 &&
+    summary.rootPaths.length === 1 &&
+    /\.pst$/i.test(summary.rootPaths[0]);
 
   return (
     <div className="settings-card mail-import-section">
@@ -63,18 +68,42 @@ export function MailImportSourceSection({
 
       {hasFiles && summary ? (
         <div className="mail-import-summary-box">
-          <div style={{ fontSize: 13, fontWeight: 600 }}>
-            {t("mailImport.sourceSummaryTitle", {
-              total: summary.totalFiles,
-              size: formatBytes(summary.totalBytes),
-            })}
-          </div>
-          <div className="text-xs text-muted">
-            {t("mailImport.sourceSummaryBreakdown", {
-              eml: summary.emlCount,
-              mbox: summary.mboxCount,
-            })}
-          </div>
+          {singlePST ? (
+            <div className="row-between">
+              <strong className="truncate" title={summary.rootPaths[0]}>
+                {summary.rootPaths[0].split(/[\\/]/).at(-1)}
+              </strong>
+              <span className="text-xs text-muted">
+                {formatBytes(summary.totalBytes)}
+              </span>
+            </div>
+          ) : (
+            <>
+              <div style={{ fontSize: 13, fontWeight: 600 }}>
+                {t("mailImport.sourceSummaryTitle", {
+                  total: summary.totalFiles,
+                  size: formatBytes(summary.totalBytes),
+                })}
+              </div>
+              <div className="text-xs text-muted">
+                {t("mailImport.sourceSummaryBreakdown", {
+                  eml: summary.emlCount,
+                  mbox: summary.mboxCount,
+                  pst: summary.pstCount,
+                })}
+              </div>
+              {summary.pstCount > 0 && (
+                <div
+                  className="text-xs truncate"
+                  title={summary.rootPaths.join("\n")}
+                >
+                  {summary.rootPaths
+                    .map((path) => path.split(/[\\/]/).at(-1))
+                    .join(" · ")}
+                </div>
+              )}
+            </>
+          )}
           {summary.subdirCount > 0 && (
             <div className="text-xs text-muted">
               {t("mailImport.sourceSubdirHint", {
