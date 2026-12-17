@@ -5,8 +5,6 @@
   --control-ink: #1d344f;
   --nav-selected: #e9f1fc;
   --nav-ink: #1b509d;
-  --action-hover: #35445b;
-  --action-pressed: #101927;
   --ai-hover: #e7dcff;
   --ai-press: #d9c8ff;
   --danger-hover: #b91c1c;
@@ -17,8 +15,6 @@
   --control-ink: #e6edfa;
   --nav-selected: #213655;
   --nav-ink: #a8ceff;
-  --action-hover: #cbd9ec;
-  --action-pressed: #b6c8e3;
   --ai-hover: #3b315f;
   --ai-press: #4d3c78;
   --danger-hover: #ae242d;
@@ -110,8 +106,8 @@
   color: var(--brand-primary-ink);
 }
 :is(.compose-cta, .icon-rail-compose):active:not(:disabled) {
-  background: #111b2a;
-  color: #fff;
+  background: var(--action-pressed);
+  color: var(--brand-primary-ink);
 }
 :is(.btn-ai, .ai-privacy-pill):hover:not(:disabled) {
   background: var(--ai-hover);

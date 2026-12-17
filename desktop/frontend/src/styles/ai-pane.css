@@ -100,8 +100,12 @@
 .ai-chat-bubble.user {
   align-self: flex-end;
   max-width: 90%;
-  background: var(--brand-primary);
-  color: var(--brand-primary-ink);
+  background: #202733;
+  color: #fff;
+}
+[data-theme="dark"] .ai-chat-bubble.user {
+  background: #f1f5f9;
+  color: #0f172a;
 }
 .ai-chat-bubble.assistant {
   background: var(--bg-card);

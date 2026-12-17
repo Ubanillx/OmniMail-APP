@@ -30,8 +30,8 @@
   background: var(--brand-primary);
 }
 .agent-companion .companion-stop:hover {
-  background: var(--text-secondary);
-  color: var(--bg-card);
+  background: var(--action-hover);
+  color: var(--brand-primary-ink);
 }
 .companion-stop svg {
   fill: currentColor;

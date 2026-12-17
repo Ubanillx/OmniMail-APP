@@ -20,18 +20,15 @@ export function ComposeDock() {
         <div className="truncate" style={{ fontSize: 13, fontWeight: 700 }}>
           {localizeText(draft.subject) || t("compose.untitledDraft")}
         </div>
-        <div className="text-xs" style={{ opacity: 0.78 }}>
+        <div className="text-xs" style={{ color: "var(--text-secondary)" }}>
           {t("compose.dockSavedSub", { time: formatTime(draft.savedAt) })}
         </div>
       </div>
-      <div className="row" style={{ gap: 4 }}>
+      <div className="row" style={{ gap: 4, flexShrink: 0 }}>
         <Button
           variant="base"
           size="sm"
-          style={{
-            background: "rgba(255,255,255,0.16)",
-            color: "var(--brand-primary-ink)",
-          }}
+          className="compose-dock-expand"
           onClick={() => composeStore.updateDraft({ minimized: false })}
         >
           {t("compose.expandBtn")}
@@ -39,7 +36,6 @@ export function ComposeDock() {
         <Tooltip label={t("compose.deleteDraftTip")} placement="top">
           <Button
             variant="iconCompact"
-            style={{ color: "var(--brand-primary-ink)" }}
             aria-label={t("compose.deleteDraftTip")}
             onClick={() =>
               workspace.setOverlay({

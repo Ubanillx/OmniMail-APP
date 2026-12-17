@@ -169,12 +169,7 @@
   border-radius: var(--corner-7);
   font-size: 11.5px;
   font-weight: 500;
-  background: #141e2e;
-  border: 1px solid #141e2e;
-  color: #ffffff;
-}
-[data-theme="dark"] .ssp-btn-primary {
-  background: #f1f5f9;
-  border-color: #f1f5f9;
-  color: #0f172a;
+  background: var(--brand-primary);
+  border: 1px solid var(--brand-primary);
+  color: var(--brand-primary-ink);
 }

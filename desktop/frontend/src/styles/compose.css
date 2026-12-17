@@ -129,6 +129,10 @@
   padding: 0 16px;
 }
 
+.compose-send:focus-visible {
+  box-shadow: 0 0 0 4px var(--compose-cta-focus-ring);
+}
+
 .compose-dock {
   position: fixed;
   right: 20px;
@@ -142,9 +146,21 @@
   gap: 10px;
   padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: var(--brand-primary);
-  color: var(--brand-primary-ink);
-  box-shadow: var(--shadow-modal);
+  background: var(--bg-card);
+  color: var(--text-ink);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.compose-dock-expand {
+  color: var(--brand-accent);
+  background: var(--bg-selected);
+  font-weight: 600;
+}
+
+.compose-dock-expand:hover {
+  background: var(--compose-cta-hover);
+  color: var(--compose-cta-ink);
 }
 
 .compose-editor-loading {

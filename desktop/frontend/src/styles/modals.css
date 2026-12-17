@@ -147,25 +147,31 @@
 
 .toast-item {
   pointer-events: auto;
-  min-width: 356px;
+  min-width: min(356px, calc(100vw - 32px));
   max-width: min(520px, calc(100vw - 32px));
   display: flex;
   flex-direction: column;
   gap: 7px;
   padding: 11px 14px;
   border-radius: var(--corner-11);
-  background: #141e2e;
-  border: 1px solid #334155;
-  color: #f1f5f9;
-  box-shadow: var(--shadow-toast);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  color: var(--text-ink);
+  box-shadow: var(--shadow-card);
   font-size: 12.5px;
+}
+
+@media (max-width: 1224px) {
+  .compose-dock ~ .toast-stack {
+    bottom: 104px;
+  }
 }
 
 .toast-progress-track {
   width: 100%;
   height: 3px;
   border-radius: 999px;
-  background: #334155;
+  background: var(--bg-subtle);
   overflow: hidden;
 }
 
@@ -173,6 +179,6 @@
   width: 100%;
   height: 100%;
   border-radius: 999px;
-  background: #60a5fa;
+  background: var(--brand-accent);
   transform-origin: left center;
 }

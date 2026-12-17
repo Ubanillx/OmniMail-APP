@@ -177,11 +177,16 @@ test("ReaderAiResult、AiSensitiveGuardCard、TranslationBanner 与设计稿主�
   );
 
   const expectedHex =
-    "#fffbeb #fde68a #0f172a #fef2f2 #fecaca #ecfdf5 #a7f3d0 #059669 #241b0e #854d0e #d97706 #261217 #7f1d1d #fca5a5 #0a261e #115e49 #34d399".split(
+    "#fffbeb #fde68a #fef2f2 #fecaca #ecfdf5 #a7f3d0 #059669 #241b0e #854d0e #261217 #7f1d1d #fca5a5 #0a261e #115e49 #34d399".split(
       " ",
     );
   for (const hex of expectedHex) {
     assert.ok(tokensCss.toLowerCase().includes(hex), `缺少色值 ${hex}`);
+  }
+  for (const css of [tokensCss, trGuardCss]) {
+    assert.ok(css.includes("-soft-cta-bg: var(--brand-primary)"));
+    assert.ok(css.includes("-soft-cta-hover: var(--action-hover)"));
+    assert.ok(css.includes("-soft-cta-ink: var(--brand-primary-ink)"));
   }
   assert.ok(trGuardCss.toLowerCase().includes("#261d0f"));
   assert.ok(trGuardCss.toLowerCase().includes("#854d0e"));
