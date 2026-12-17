@@ -6,6 +6,7 @@ import { common, sidebar, topbar } from "./en/commonAndShell.ts";
 import { compose } from "./en/compose.ts";
 import { composeInlineAi } from "./en/composeInlineAi.ts";
 import { contacts } from "./en/contacts.ts";
+import { enterprise } from "./en/enterprise.ts";
 import { externalLink } from "./en/externalLink.ts";
 import { fullSync } from "./en/fullSync.ts";
 import { imageLightbox } from "./en/imageLightbox.ts";
@@ -76,6 +77,7 @@ export const enUS = {
     ...composeInlineAi,
   },
   contacts,
+  enterprise,
   settings: {
     ...settingsGeneral,
     ...settingsAdvanced,

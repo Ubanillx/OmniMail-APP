@@ -16,6 +16,7 @@ require (
 	github.com/klauspost/compress v1.20.5
 	github.com/microcosm-cc/bluemonday v1.0.27
 	github.com/mooijtech/go-pst/v6 v6.0.2
+	github.com/mozillazg/go-pinyin v0.21.0
 	github.com/refraction-networking/utls v1.8.2
 	github.com/teambition/rrule-go v1.8.2
 	github.com/wailsapp/go-webview2 v1.0.22

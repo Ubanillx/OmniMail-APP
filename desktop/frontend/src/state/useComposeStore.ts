@@ -66,6 +66,7 @@ export function useComposeStore(
         try {
           const created = await composeApi.createDraft({
             mode: "new",
+            accountId: input?.accountId,
             prefillTo: input?.to,
             prefillCc: input?.cc,
             prefillBcc: input?.bcc,

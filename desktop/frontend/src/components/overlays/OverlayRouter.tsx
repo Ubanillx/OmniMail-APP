@@ -7,6 +7,7 @@ import type { OverlayModal } from "../../types/ui";
 import { AiConsentModal } from "../ai/AiConsentModal";
 import { ScheduleSendModal } from "../compose/ScheduleSendModal";
 import { ContactGroupsModal } from "../contacts/groups/ContactGroupsModal";
+import { EnterpriseDirectoryModal } from "../contacts/enterprise/EnterpriseDirectoryModal";
 import { ContactEditModal } from "../contacts/ContactEditModal";
 import { DuplicateModal } from "../contacts/duplicates/DuplicateModal";
 import {
@@ -139,6 +140,8 @@ function renderModal(
       return <ContactEditModal contactId={ov.contactId} group={ov.group} />;
     case "contact-groups":
       return <ContactGroupsModal group={ov.group} />;
+    case "enterprise-directory":
+      return <EnterpriseDirectoryModal draftId={ov.draftId} field={ov.field} />;
     case "contact-duplicates":
       return <DuplicateModal key={ov.mode} mode={ov.mode} />;
     case "danger-confirm":

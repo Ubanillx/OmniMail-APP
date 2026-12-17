@@ -2,7 +2,9 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
+import { isWailsDesktop } from "../../state/storageHelpers";
 import { Icon } from "../common/Icon";
+import { supportsDirectory } from "./enterprise/mailbox";
 import { useContactGroups } from "./contactViews";
 import { ContactsToolbarActions } from "./ContactsToolbarActions";
 import { useDuplicateCenter } from "./duplicates/DuplicateCenter";
@@ -33,6 +35,20 @@ export function ContactsDirectoryHeader({
     <div className="contacts-dir-header">
       <div className="row-between contact-heading">
         <h1 className="modal-title truncate">{title}</h1>
+        {!blacklist &&
+          isWailsDesktop() &&
+          workspace.accounts.some(supportsDirectory) && (
+            <Button
+              size="sm"
+              variant="secondary"
+              className="enterprise-open"
+              onClick={() =>
+                workspace.setOverlay({ type: "enterprise-directory" })
+              }
+            >
+              <Icon name="workspace" size={14} /> {t("enterprise.title")}
+            </Button>
+          )}
         {!blacklist && (
           <Button
             size="sm"

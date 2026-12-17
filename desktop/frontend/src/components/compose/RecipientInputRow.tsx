@@ -1,27 +1,30 @@
-import { Badge } from "../ui/badge";
+import { RecipientSuggestions } from "./RecipientSuggestions";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { useEffect, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { useI18n } from "../../i18n";
-import { contactApi } from "../../services/backendClient";
+import { useApp } from "../../state/AppContext";
+import {
+  recipientValue,
+  isValidEmailToken,
+  type RecipientField,
+} from "../contacts/enterprise/recipients";
+import { useRecipientSuggestions } from "../contacts/enterprise/useRecipientSuggestions";
+import { supportsDirectory } from "../contacts/enterprise/mailbox";
 import { isWailsDesktop } from "../../state/storageHelpers";
 import type { ContactItem } from "../../types/workspace";
 import { Icon } from "../common/Icon";
 import { Tooltip } from "../common/Tooltip";
 
-function isValidEmailToken(raw: string): boolean {
-  const match = raw.match(/<([^>]+)>/);
-  const email = (match ? match[1] : raw).trim();
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
 export function RecipientInputRow({
+  field,
   label,
   values,
   contacts,
   onChange,
   trailing,
 }: {
+  field: RecipientField;
   label: string;
   values: string[];
   contacts: ContactItem[];
@@ -30,50 +33,67 @@ export function RecipientInputRow({
 }) {
   const { t } = useI18n();
   const [text, setText] = useState("");
-  const [remoteSuggestions, setRemoteSuggestions] = useState<ContactItem[]>([]);
+  const { workspace, composeStore } = useApp();
+  const draft = composeStore.draft;
+  const canPick =
+    draft &&
+    isWailsDesktop() &&
+    workspace.accounts?.some(
+      (a) => a.id === draft.accountId && supportsDirectory(a),
+    );
+  const openDirectory = () => {
+    if (draft && canPick)
+      workspace.setOverlay({
+        type: "enterprise-directory",
+        draftId: draft.id,
+        field,
+      });
+  };
   const query = text.trim().toLowerCase();
+  const recipients = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!query || !isWailsDesktop()) return;
-    let active = true;
-    const timer = window.setTimeout(() => {
-      void contactApi
-        .suggestRecipients(query)
-        .then((rows) => {
-          if (active) setRemoteSuggestions(rows.slice(0, 6));
-        })
-        .catch(() => undefined);
-    }, 120);
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
-  }, [query]);
+  useLayoutEffect(() => {
+    const list = recipients.current;
+    if (list && document.activeElement === list.querySelector("input")) {
+      list.scrollTop = list.scrollHeight;
+    }
+  }, [values.length]);
 
-  const suggestions = !query
-    ? []
-    : isWailsDesktop() && remoteSuggestions.length > 0
-      ? remoteSuggestions
-      : contacts
-          .filter(
-            (c) =>
-              c.name.toLowerCase().includes(query) ||
-              c.email.toLowerCase().includes(query),
-          )
-          .slice(0, 6);
+  const suggestions = useRecipientSuggestions(
+    workspace.activeProfileId,
+    canPick ? draft.accountId : "",
+    query,
+    contacts,
+    draft ? [...draft.to, ...draft.cc, ...draft.bcc] : values,
+  );
+  const menuId = useId();
+  const [highlight, setHighlight] = useState(-1);
+  const active = highlight < suggestions.length ? highlight : -1;
+  const picker = t("enterprise.picker", { field: label });
 
   const commitValue = (val: string) => {
     const clean = val.trim();
     if (!clean) return;
     if (!values.includes(clean)) onChange([...values, clean]);
+    setHighlight(-1);
     setText("");
-    setRemoteSuggestions([]);
   };
 
   return (
     <div className="compose-row" style={{ position: "relative" }}>
-      <span className="compose-row-label">{label}</span>
-      <div className="recipient-chips">
+      {canPick ? (
+        <Button
+          variant="plain"
+          className="compose-row-label ed-open"
+          title={picker}
+          onClick={openDirectory}
+        >
+          {label}
+        </Button>
+      ) : (
+        <span className="compose-row-label">{label}</span>
+      )}
+      <div className="recipient-chips" ref={recipients}>
         {values.map((token) => {
           const invalid = !isValidEmailToken(token);
           return (
@@ -99,9 +119,37 @@ export function RecipientInputRow({
           variant="plain"
           type="text"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          role="combobox"
+          aria-label={label}
+          aria-expanded={suggestions.length > 0}
+          aria-autocomplete="list"
+          aria-controls={suggestions.length ? menuId : undefined}
+          aria-activedescendant={
+            active >= 0 ? menuId + "-" + active : undefined
+          }
+          onChange={(e) => {
+            setText(e.target.value);
+            setHighlight(-1);
+          }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === ",") {
+            if (e.nativeEvent.isComposing) return;
+            if (
+              suggestions.length &&
+              (e.key === "ArrowDown" || e.key === "ArrowUp")
+            ) {
+              e.preventDefault();
+              const last = suggestions.length - 1;
+              if (e.key === "ArrowDown")
+                setHighlight(active === last ? 0 : active + 1);
+              else setHighlight(active <= 0 ? last : active - 1);
+            } else if (
+              suggestions.length &&
+              e.key === "Enter" &&
+              (active >= 0 || !isValidEmailToken(text))
+            ) {
+              e.preventDefault();
+              commitValue(recipientValue(suggestions[Math.max(0, active)]));
+            } else if (e.key === "Enter" || e.key === ",") {
               e.preventDefault();
               commitValue(text);
             } else if (e.key === "Backspace" && !text && values.length > 0) {
@@ -123,35 +171,26 @@ export function RecipientInputRow({
           }}
         />
       </div>
+      {canPick && (
+        <Button
+          variant="icon"
+          aria-label={picker}
+          title={picker}
+          onClick={openDirectory}
+        >
+          <Icon name="users" size={15} />
+        </Button>
+      )}
       {trailing}
 
       {suggestions.length > 0 && (
-        <div
-          className="context-menu"
-          style={{
-            position: "absolute",
-            top: "100%",
-            left: 74,
-            width: 300,
-            zIndex: 70,
-          }}
-        >
-          {suggestions.map((c) => (
-            <Button
-              variant="plain"
-              key={c.id}
-              className="context-menu-item"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => commitValue(`${c.name} <${c.email}>`)}
-            >
-              <div>
-                <div style={{ fontWeight: 600 }}>{c.name}</div>
-                <div className="text-xs text-muted">{c.email}</div>
-              </div>
-              {c.vip && <Badge variant="warning">VIP</Badge>}
-            </Button>
-          ))}
-        </div>
+        <RecipientSuggestions
+          anchor={recipients}
+          id={menuId}
+          items={suggestions}
+          index={active}
+          select={commitValue}
+        />
       )}
     </div>
   );

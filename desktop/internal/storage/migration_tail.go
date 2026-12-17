@@ -16,8 +16,10 @@ func runTailMigrations(db *sql.DB) error {
 		{calendarTodoVersion, migrateCalendarTodo},
 		{contactGroupsVersion, migrateContactGroups},
 		{imapFoldersVersion, migrateIMAPFolders},
+		{enterpriseDirectoryVersion, migrateEnterpriseDirectory},
 		{inviteScheduleVersion, migrateInviteSchedule},
 		{pstImportVersion, migratePSTImport},
+		{enterpriseMembersAliasesVersion, migrateEnterpriseMembersAliases},
 	}
 	for _, m := range tailMigrations {
 		if !hasMigrationVersion(db, m.ver) {

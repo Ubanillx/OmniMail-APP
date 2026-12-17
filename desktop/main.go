@@ -97,6 +97,7 @@ func main() {
 	services.AttachOtpRuntime(pipeline, bus, app.Clipboard.SetText)
 	composeSvc := services.NewComposeService(profMgr, outboxSched, bus)
 	contactSvc := services.NewContactService(profMgr)
+	services.AttachDirectorySync(contactSvc, accountSvc)
 	ruleSvc := services.NewRuleService(profMgr, bus, syncMgr)
 	aiSvc := services.NewAiService(profMgr, aiGateway)
 	diagSvc := services.NewDiagnosticService(profMgr, tokenMgr)

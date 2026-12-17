@@ -13,6 +13,7 @@ import { draftContentFingerprint } from "./draftContentFingerprint";
 import { isWailsDesktop } from "./storageHelpers";
 
 export interface ComposePrefillInput {
+  accountId?: string;
   to?: string[];
   cc?: string[];
   bcc?: string[];
@@ -95,6 +96,7 @@ export function buildBrowserNewDraft(
   input?: ComposePrefillInput,
 ): ComposeDraftState {
   const accId =
+    accounts.find((a) => a.id === input?.accountId)?.id ??
     accounts.find((a) => a.id === defaultAccountId)?.id ??
     accounts[0]?.id ??
     "acc-gmail";

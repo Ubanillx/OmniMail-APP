@@ -124,6 +124,11 @@ export type OverlayModal =
   | { type: "data-dir-migrate" }
   | { type: "contact-edit"; contactId?: string; group?: string }
   | { type: "contact-groups"; group?: string }
+  | {
+      type: "enterprise-directory";
+      draftId?: string;
+      field?: "to" | "cc" | "bcc";
+    }
   | { type: "contact-duplicates"; mode: "review" | "confirm-all" }
   | {
       type: "danger-confirm";

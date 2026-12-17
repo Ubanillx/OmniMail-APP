@@ -37,6 +37,9 @@
 
 .recipient-chips {
   flex: 1;
+  max-height: clamp(56px, 10vh, 84px);
+  overflow-y: auto;
+  padding-block: 2px;
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
@@ -57,6 +60,17 @@
   font-size: var(--ui-text-sm);
   font-weight: 500;
   max-width: 100%;
+}
+
+.recipient-chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recipient-options .context-menu-item[aria-selected="true"] {
+  background: var(--bg-selected);
+  color: var(--brand-accent);
 }
 
 .recipient-chip.invalid {

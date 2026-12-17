@@ -6,6 +6,13 @@ import { Tooltip } from "../src/components/common/Tooltip";
 import { RecipientInputRow } from "../src/components/compose/RecipientInputRow";
 import { INITIAL_CONTACTS } from "../src/data/contacts";
 
+vi.mock("../src/state/AppContext", () => ({
+  useApp: () => ({
+    workspace: { activeProfileId: "personal" },
+    composeStore: { draft: null },
+  }),
+}));
+
 let root: Root;
 
 beforeEach(() => {
@@ -83,6 +90,7 @@ it("在建议项上按下时保留输入焦点，完成点按后只添加一次�
   await act(async () =>
     root.render(
       <RecipientInputRow
+        field="to"
         label="收件人"
         values={[]}
         contacts={[person]}

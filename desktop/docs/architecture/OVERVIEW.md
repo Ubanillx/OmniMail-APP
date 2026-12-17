@@ -1,5 +1,11 @@
 # 架构概览
 
+### 企业通讯录
+
+`ContactService` 校验工作空间和邮箱，后台任务跟随空间打开和关闭。已配置的 263 邮箱通过账户代理和凭据库，沿用 263EA 员工账号协议获取可见名单。同一邮箱的并发请求共用一次同步。
+
+`internal/contacts/enterprise` 校验完整名单、邮箱身份和目录版本，再用一个事务更新 SQLite 中的 `enterprise_directory` 和 `enterprise_members`。写信联想查询本地目录，选人结果按最新草稿去重。详见[企业通讯录](../development/ENTERPRISE_DIRECTORY.md)。
+
 ### 账户网络与代理
 
 - SQLite v18 `account_proxies` 保存账户级 `custom`（专用代理）与 `off`（强制直连）覆盖项，代理密码独立加密存储于当前空间 `secrets.vault`（`account:<id>:proxy_pass`），无记录即继承工作空间，随账户删除级联清理。路由注册表采用无锁库外 I/O 与代际计数，修改账户策略时仅撤销并重连该账户（含全量历史同步与待发队列唤醒）；修改空间全局代理时仅重连继承策略的账户。

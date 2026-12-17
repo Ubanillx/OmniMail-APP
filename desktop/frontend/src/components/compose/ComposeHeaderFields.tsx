@@ -98,6 +98,7 @@ export function ComposeHeaderFields() {
       </div>
 
       <RecipientInputRow
+        field="to"
         label={t("compose.toLabel")}
         values={draft.to}
         contacts={workspace.contacts}
@@ -108,6 +109,7 @@ export function ComposeHeaderFields() {
         (["cc", "bcc"] as const).map((field) => (
           <RecipientInputRow
             key={field}
+            field={field}
             label={t(field === "cc" ? "compose.ccLabel" : "compose.bccLabel")}
             values={draft[field]}
             contacts={workspace.contacts}

@@ -9,17 +9,21 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"omnimail/internal/contacts"
+	"omnimail/internal/contacts/enterprise"
 	"omnimail/internal/profilemgr"
 )
 
 type ContactService struct {
-	mgr *profilemgr.Manager
-	app *application.App
-	win *application.WebviewWindow
+	directory directorySync
+	mgr       *profilemgr.Manager
+	app       *application.App
+	win       *application.WebviewWindow
 }
 
 func NewContactService(mgr *profilemgr.Manager) *ContactService {
-	return &ContactService{mgr: mgr}
+	return &ContactService{mgr: mgr, directory: directorySync{
+		jobs: make(map[directoryKey]*directoryJob), fetch: enterprise.FetchEADirectory,
+	}}
 }
 
 func AttachContactRuntime(s *ContactService, app *application.App, win *application.WebviewWindow) {

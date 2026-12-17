@@ -6,6 +6,7 @@ import { common, sidebar, topbar } from "./zh/commonAndShell.ts";
 import { compose } from "./zh/compose.ts";
 import { composeInlineAi } from "./zh/composeInlineAi.ts";
 import { contacts } from "./zh/contacts.ts";
+import { enterprise } from "./zh/enterprise.ts";
 import { externalLink } from "./zh/externalLink.ts";
 import { fullSync } from "./zh/fullSync.ts";
 import { imageLightbox } from "./zh/imageLightbox.ts";
@@ -75,6 +76,7 @@ export const zhCN = {
     ...composeInlineAi,
   },
   contacts,
+  enterprise,
   settings: {
     ...settingsGeneral,
     ...settingsAdvanced,
