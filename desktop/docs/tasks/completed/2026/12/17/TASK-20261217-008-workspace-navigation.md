@@ -16,4 +16,6 @@
 
 浏览器验证 841、960、1024、1376、1710 五档窗口，覆盖切换导航、联系人视图、键盘打开与关闭菜单、焦点返回、点击设置及 Ctrl+,。模拟 macOS 普通窗口测得开关距左边界 86 像素，全屏收回留白。macOS 原生窗口未实机验收。
 
-根目录 `task verify` 通过，Node 185 项、Vitest 144 项、Go 全包测试、静态检查与开发构建成功。Oil UI Pro 截图由实现者复查。详见[桌面协作说明](../../../../../development/LOCAL_INTEGRATIONS.md#选择资料与查看进度)。未创建 Git 提交。
+根目录 `task verify` 通过，Node 185 项、Vitest 144 项、Go 全包测试、静态检查与开发构建成功。Oil UI Pro 截图由实现者复查。详见[桌面协作说明](../../../../../development/LOCAL_INTEGRATIONS.md#选择资料与查看进度)。
+
+实现提交 `adf176584366fcf8a7919308981f6970bfed6e9e`。

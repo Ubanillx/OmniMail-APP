@@ -33,4 +33,6 @@ Completed
 3. Oil UI Pro 视觉审查后调整了主按钮优先级、窄窗排版、容量图例和提醒中的发件人及时间。使用 Edge 无头渲染开发前端，模拟桌面桥接与邮件样本，覆盖 1440×920 中文浅色、1080×750 中文深色、835×720 英文窄窗。操作归类预览、切换开关、设置及取消提醒、统一图片宽度均通过。
 4. `task verify` 通过，包括格式、静态检查、TypeScript、前端 185 项 Node 测试与 162 项 Vitest 用例、Go 全部测试和开发构建。`git diff --check` 通过。真实个人邮箱投递、服务商移动及原生通知点击仍待设备联调。
 
-本地变更，未提交。关联文档见[产品范围](../../../../../product/PRD.md)、[收件箱与跟进操作](../../../../../product/INBOX_FOLDERS.md)、[架构概览](../../../../../architecture/OVERVIEW.md)和[基准测试](../../../../../development/TESTING.md#历史邮件与日常操作)。
+关联文档见[产品范围](../../../../../product/PRD.md)、[收件箱与跟进操作](../../../../../product/INBOX_FOLDERS.md)、[架构概览](../../../../../architecture/OVERVIEW.md)和[基准测试](../../../../../development/TESTING.md#历史邮件与日常操作)。
+
+实现提交 `adf176584366fcf8a7919308981f6970bfed6e9e`。

@@ -22,4 +22,6 @@
 
 隔离空间合成 MIME 邮件覆盖 Word、多表 Excel、两个同名文件、资料预览事件和切换选中项。另验证文字 PDF、中文和表情续读、知识库版本变化、505 条联系人、跨账号日程翻页、外部连接授权和会话撤销。未以真实线上邮箱和付费模型执行任务。扫描 PDF 的 OCR 与加密文件解密不在本次验收范围。
 
-根目录 `task verify` 退出码 0，Node 185 项、Vitest 142 项、Go 全包测试与 vet 通过。关联说明见[选择资料与查看进度](../../../../../development/LOCAL_INTEGRATIONS.md#选择资料与查看进度)。未创建 Git 提交。
+根目录 `task verify` 退出码 0，Node 185 项、Vitest 142 项、Go 全包测试与 vet 通过。关联说明见[选择资料与查看进度](../../../../../development/LOCAL_INTEGRATIONS.md#选择资料与查看进度)。
+
+实现提交 `adf176584366fcf8a7919308981f6970bfed6e9e`。

@@ -1,6 +1,6 @@
 # 桌面端会话选择与管理
 
-状态：Completed · 2026-12-16 · 未提交
+状态：Completed · 2026-12-16
 
 ## 需求
 
@@ -18,3 +18,5 @@
 - 根目录 `task verify` 通过，Node 185 项、Vitest 124 项、Go 检查与开发构建均通过。前后局部截图见 `.oil-ui/agent-history/compare-popover/stitch.png`，Oil 截图位于 `.oil-ui/agent-history/oil/`。
 
 预览使用模拟会话和回复，原生 Wails 窗口未启动。
+
+实现提交 `adf176584366fcf8a7919308981f6970bfed6e9e`。

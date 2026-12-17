@@ -10,4 +10,6 @@
 
 隔离数据库和前端回归覆盖搜索、输入法、邮箱地址、会话切换、跨空间拒绝、补充和排队。浏览器合成邮件验证跨邮件添加、重复选择、失败重试、提交目标、独立预览及定位原信。未连接真实 WorkBuddy 和 Muse 邮箱验收。
 
-根目录 `task verify` 退出码 0，Node 185 项、Vitest 142 项、Go 全包测试与 vet 通过。关联说明见[选择资料与查看进度](../../../../../development/LOCAL_INTEGRATIONS.md#选择资料与查看进度)。未创建 Git 提交。
+根目录 `task verify` 退出码 0，Node 185 项、Vitest 142 项、Go 全包测试与 vet 通过。关联说明见[选择资料与查看进度](../../../../../development/LOCAL_INTEGRATIONS.md#选择资料与查看进度)。
+
+实现提交 `adf176584366fcf8a7919308981f6970bfed6e9e`。
