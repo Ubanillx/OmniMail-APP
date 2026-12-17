@@ -1,0 +1,124 @@
+package mailfolders
+
+import (
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/hex"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/emersion/go-imap/v2"
+	"omnimail/internal/mailproto"
+)
+
+type Folder struct {
+	ID         string `json:"id"`
+	AccountID  string `json:"accountId"`
+	Path       string `json:"path"`
+	Delimiter  string `json:"delimiter"`
+	Selectable bool   `json:"selectable"`
+	CanCreate  bool   `json:"canCreate"`
+	Present    bool   `json:"present"`
+}
+
+const prefix = "imap:"
+
+func ID(account, name string) string {
+	sum := sha256.Sum256([]byte(account + "\x00" + name))
+	return prefix + hex.EncodeToString(sum[:16])
+}
+
+func IsCustom(id string) bool {
+	if len(id) != len(prefix)+32 || !strings.HasPrefix(id, prefix) {
+		return false
+	}
+	_, err := hex.DecodeString(id[len(prefix):])
+	return err == nil && id == strings.ToLower(id)
+}
+
+func List(db *sql.DB) ([]Folder, error) {
+	rows, err := db.Query(`SELECT m.local_folder,m.account_id,m.remote_name,f.delimiter,f.selectable,f.can_create,f.present
+ FROM imap_folders f JOIN remote_mailboxes m ON m.id=f.mailbox_id
+ WHERE m.local_folder LIKE 'imap:%' AND (f.present=1 OR EXISTS(SELECT 1 FROM messages WHERE folder=m.local_folder))
+ ORDER BY m.account_id, m.remote_name COLLATE NOCASE`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []Folder{}
+	for rows.Next() {
+		var f Folder
+		if err = rows.Scan(&f.ID, &f.AccountID, &f.Path, &f.Delimiter, &f.Selectable, &f.CanCreate, &f.Present); err != nil {
+			return nil, err
+		}
+		out = append(out, f)
+	}
+	return out, rows.Err()
+}
+
+// Reconcile 只接受完整 LIST 结果。旧请求迟到时保留刚创建的目录与已有邮件。
+func Reconcile(ctx context.Context, db *sql.DB, account string, boxes []mailproto.DiscoveredMailbox, started time.Time) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	byName, used, err := catalogIDs(tx, account)
+	if err != nil {
+		return err
+	}
+	stamp := started.UnixNano()
+	if _, err = tx.ExecContext(ctx, `UPDATE imap_folders SET present=0, selectable=0, can_create=0,listed_at=?
+ WHERE listed_at<? AND mailbox_id IN (SELECT id FROM remote_mailboxes WHERE account_id=?)`, stamp, stamp, account); err != nil {
+		return err
+	}
+	for i, box := range boxes {
+		if box.LocalFolder != "custom" {
+			continue
+		}
+		folder := byName[box.RemoteName]
+		if folder == "" {
+			folder = ID(account, box.RemoteName)
+			// 重命名后旧路径可以再次创建，不能复用仍被其他目录引用的标识。
+			if used[folder] {
+				folder = ID(account, box.RemoteName+started.String())
+			}
+			used[folder] = true
+			byName[box.RemoteName] = folder
+		}
+		boxes[i].LocalFolder = folder
+		key := account + ":" + box.RemoteName
+		if _, err = tx.ExecContext(ctx, `INSERT INTO remote_mailboxes(id, account_id,remote_name,local_folder,updated_at)
+ VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET local_folder=excluded.local_folder
+ WHERE remote_mailboxes.account_id=excluded.account_id AND remote_mailboxes.remote_name=excluded.remote_name`, key, account, box.RemoteName, folder, started.UnixMilli()); err != nil {
+			return err
+		}
+		children := box.Delimiter != "" && !slices.Contains(box.Attrs, imap.MailboxAttrNoInferiors)
+		if _, err = tx.ExecContext(ctx, `INSERT INTO imap_folders(mailbox_id,delimiter,selectable,can_create,present,listed_at)
+ VALUES (?,?,?,?,1,?) ON CONFLICT(mailbox_id) DO UPDATE SET delimiter=excluded.delimiter,selectable=excluded.selectable,
+ can_create=excluded.can_create,present=1,listed_at=excluded.listed_at WHERE listed_at<=excluded.listed_at`, key, box.Delimiter, !box.NoSelect, children, stamp); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
+func catalogIDs(tx *sql.Tx, account string) (map[string]string, map[string]bool, error) {
+	rows, err := tx.Query(`SELECT remote_name,local_folder FROM remote_mailboxes WHERE account_id=? AND local_folder LIKE 'imap:%'`, account)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer rows.Close()
+	paths, used := map[string]string{}, map[string]bool{}
+	for rows.Next() {
+		var path, id string
+		if err = rows.Scan(&path, &id); err != nil {
+			return nil, nil, err
+		}
+		paths[path] = id
+		used[id] = true
+	}
+	return paths, used, rows.Err()
+}

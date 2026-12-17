@@ -3,6 +3,8 @@ package search
 import (
 	"database/sql"
 	"strings"
+
+	"omnimail/internal/mailfolders"
 )
 
 // RemoteBackfillState 描述当前文件夹在远端 IMAP 服务器的剩余历史邮件统计。
@@ -18,7 +20,7 @@ func IsRemoteFolder(folder string) bool {
 	case "inbox", "sent", "drafts", "archive", "spam", "trash":
 		return true
 	default:
-		return false
+		return mailfolders.IsCustom(folder)
 	}
 }
 

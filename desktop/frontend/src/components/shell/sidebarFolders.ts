@@ -41,8 +41,8 @@ export function countForFolder(
   if (isWailsDesktop() && folderCounts) {
     return folderCounts[folder] ?? 0;
   }
-  if (folder === "inbox") {
-    return mails.filter((m) => m.folder === "inbox" && m.unread).length;
+  if (folder === "inbox" || folder.startsWith("imap:")) {
+    return mails.filter((m) => m.folder === folder && m.unread).length;
   }
   if (folder === "starred") {
     return mails.filter((m) => m.starred && m.folder !== "trash").length;

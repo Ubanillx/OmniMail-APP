@@ -1,8 +1,11 @@
+import { useEffect, useRef } from "react";
+import { RuleSummary } from "../folders/RuleSummary";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import { useState } from "react";
+import { useRuleRunner } from "../folders/useRuleRunner";
+import { RulePreviewCard } from "../overlays/RuleEditorFooter";
 import { useI18n } from "../../i18n";
-import { parseBackendError, ruleApi } from "../../services/backendClient";
+import { parseBackendError } from "../../services/backendClient";
 import { useApp } from "../../state/AppContext";
 import { resolveSidebarAccountTitle } from "../../utils/accountDisplay";
 import { Icon } from "../common/Icon";
@@ -10,34 +13,13 @@ import { ToggleSwitch } from "../common/ModalShell";
 import { ProviderIcon } from "../common/ProviderIcon";
 
 export function RulesTab() {
-  const { workspace, mailStore, toastStore } = useApp();
+  const { workspace, toastStore } = useApp();
   const { lang, t } = useI18n();
-  const [runningRuleId, setRunningRuleId] = useState<string | null>(null);
-
-  const handleRunNow = (ruleId: string, ruleName: string) => {
-    setRunningRuleId(ruleId);
-    void ruleApi
-      .runRuleNow(ruleId)
-      .then(async (hitCount) => {
-        const freshRules = await ruleApi.listRules();
-        workspace.setRules(freshRules);
-        void mailStore.reloadMessages();
-        toastStore.pushToast({
-          tone: "success",
-          title: t("toasts.ruleExecutedTitle", { name: ruleName }),
-          detail: t("toasts.ruleExecutedDetail", { count: hitCount }),
-        });
-      })
-      .catch((err) =>
-        toastStore.pushToast({
-          tone: "danger",
-          title: t("toasts.runRuleFailed"),
-          detail: parseBackendError(err).message,
-        }),
-      )
-      .finally(() => setRunningRuleId(null));
-  };
-
+  const runner = useRuleRunner();
+  const review = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (runner.preview) review.current?.scrollIntoView?.({ block: "nearest" });
+  }, [runner.preview]);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <div className="row-between">
@@ -110,8 +92,10 @@ export function RulesTab() {
                   <Button
                     variant="secondary"
                     size="sm"
-                    disabled={runningRuleId === rule.id}
-                    onClick={() => handleRunNow(rule.id, rule.name)}
+                    disabled={
+                      Boolean(runner.busy) || runner.preview?.rule === rule
+                    }
+                    onClick={() => void runner.run(rule)}
                   >
                     {t("settings.runNowBtn")}
                   </Button>
@@ -130,20 +114,45 @@ export function RulesTab() {
                   <ToggleSwitch
                     ariaLabel={rule.name}
                     checked={rule.enabled}
-                    onChange={() => workspace.toggleRule(rule.id)}
+                    onChange={() =>
+                      void workspace.toggleRule(rule.id).catch((err) =>
+                        toastStore.pushToast({
+                          tone: "danger",
+                          title: t("folders.notSaved"),
+                          detail: parseBackendError(err).message,
+                        }),
+                      )
+                    }
                   />
                 </div>
               </div>
-              <div
-                className="text-xs"
-                style={{ color: "var(--text-body)", lineHeight: 1.6 }}
-              >
-                <strong>{t("settings.conditionLabel")}</strong>
-                {rule.conditionSummary}
-                <br />
-                <strong>{t("settings.actionLabel")}</strong>
-                {rule.actionSummary}
-              </div>
+              <RuleSummary rule={rule} />
+              {runner.preview?.rule === rule && (
+                <div ref={review} className="filing-review" aria-live="polite">
+                  <RulePreviewCard preview={runner.preview.data} />
+                  <div className="folder-actions">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={runner.cancel}
+                      disabled={Boolean(runner.busy)}
+                    >
+                      {t("common.cancel")}
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => void runner.run(rule, true)}
+                      disabled={
+                        Boolean(runner.busy) || !runner.preview.data.hitCount
+                      }
+                    >
+                      {t("folders.runAction", {
+                        count: runner.preview.data.hitCount,
+                      })}
+                    </Button>
+                  </div>
+                </div>
+              )}
               <div className="text-xs text-muted">
                 {t("settings.ruleHitsRow", {
                   hits: rule.hitsLast7Days,

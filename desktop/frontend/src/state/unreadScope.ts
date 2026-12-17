@@ -1,6 +1,10 @@
 import type { FolderId, MailItem, MarkAllReadScope } from "../types/mail";
-export const folderTitleKey = (folder: FolderId) =>
-  folder === "inbox" ? "sidebar.unifiedInbox" : (`sidebar.${folder}` as const);
+import { isCloudId } from "./cloudFolders.ts";
+export const folderTitleKey = (folder: FolderId) => {
+  if (folder === "inbox") return "sidebar.unifiedInbox";
+  if (isCloudId(folder)) return "folders.title";
+  return `sidebar.${folder}` as const;
+};
 
 export const MARK_ALL_READ_CONFIRM_THRESHOLD = 50;
 export function matchesUnreadScope(m: MailItem, s: MarkAllReadScope) {

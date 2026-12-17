@@ -100,23 +100,12 @@ func MoveFolderLocalAndQueue(db *sql.DB, mailIDs []string, targetFolder string) 
 	if err != nil {
 		return nil, err
 	}
-	accSet := make(map[string]bool)
-	for _, id := range mailIDs {
-		_, _ = tx.Exec(`UPDATE messages SET folder=?, snooze_until=0 WHERE id=?`, targetFolder, id)
-		var aid string
-		if tx.QueryRow(`SELECT account_id FROM messages WHERE id=?`, id).Scan(&aid) == nil && aid != "" {
-			accSet[aid] = true
-		}
-	}
-	if err := enqueueMessageOps(tx, mailIDs, "move", targetFolder); err != nil {
-		tx.Rollback()
+	defer tx.Rollback()
+	accs, err := MoveMessagesTx(tx, mailIDs, targetFolder)
+	if err != nil {
 		return nil, err
 	}
-	refreshThreadsByMailIDs(tx, mailIDs)
-	if err := tx.Commit(); err != nil {
-		return nil, err
-	}
-	return mapKeys(accSet), nil
+	return accs, tx.Commit()
 }
 
 func SnoozeLocal(db *sql.DB, mailIDs []string, wakeUpUnixMs int64) error {

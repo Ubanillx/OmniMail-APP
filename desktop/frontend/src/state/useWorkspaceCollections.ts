@@ -1,5 +1,7 @@
 import { useCallback, useState } from "react";
 import { useGroupDirectory } from "./useGroupDirectory";
+import { useProfileGuard } from "./useProfileGuard";
+import { useCloudFolders } from "./useCloudFolders";
 import { INITIAL_ACCOUNTS } from "../data/accounts";
 import { INITIAL_BLACKLIST, INITIAL_CONTACTS } from "../data/contacts";
 import { INITIAL_RULES } from "../data/rulesAndDiagnostics";
@@ -20,6 +22,7 @@ export function useWorkspaceCollections() {
   const desktop = isWailsDesktop();
   const [profiles, setProfiles] = useState<ProfileSummary[]>([]);
   const [activeProfileId, setActiveProfileId] = useState("personal");
+  const isCurrentProfile = useProfileGuard(activeProfileId);
   const [launchBehavior, setLaunchBehavior] = useState<
     "last-profile" | "ask-on-launch"
   >("last-profile");
@@ -103,42 +106,34 @@ export function useWorkspaceCollections() {
       .catch(() => undefined);
   }, []);
 
-  const upsertRule = useCallback((rule: InboxRule) => {
-    setRules((prev) =>
-      prev.some((r) => r.id === rule.id)
-        ? prev.map((r) => (r.id === rule.id ? rule : r))
-        : [rule, ...prev],
-    );
-    void ruleApi
-      .saveRule(rule)
-      .then((saved) =>
-        setRules((prev) =>
-          prev.some((r) => r.id === rule.id || r.id === saved.id)
-            ? prev.map((r) =>
-                r.id === rule.id || r.id === saved.id ? saved : r,
-              )
-            : [saved, ...prev],
-        ),
-      )
-      .catch(() => undefined);
-  }, []);
-
-  const toggleRule = useCallback((id: string) => {
-    setRules((prev) => {
-      const target = prev.find((r) => r.id === id);
-      if (target) {
-        void ruleApi
-          .saveRule({ ...target, enabled: !target.enabled })
-          .catch(() => undefined);
-      }
-      return prev.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r));
-    });
-  }, []);
-
-  const deleteRule = useCallback((id: string) => {
-    setRules((prev) => prev.filter((r) => r.id !== id));
-    void ruleApi.deleteRule(id).catch(() => undefined);
-  }, []);
+  const upsertRule = useCallback(
+    async (rule: InboxRule) => {
+      const saved = await ruleApi.saveRule(rule);
+      if (!isCurrentProfile()) return;
+      setRules((prev) =>
+        prev.some((r) => r.id === saved.id)
+          ? prev.map((r) => (r.id === saved.id ? saved : r))
+          : [...prev, saved],
+      );
+      return saved;
+    },
+    [isCurrentProfile],
+  );
+  const toggleRule = useCallback(
+    async (id: string) => {
+      const target = rules.find((r) => r.id === id);
+      if (target) await upsertRule({ ...target, enabled: !target.enabled });
+    },
+    [rules, upsertRule],
+  );
+  const deleteRule = useCallback(
+    async (id: string) => {
+      await ruleApi.deleteRule(id);
+      if (!isCurrentProfile()) return;
+      setRules((prev) => prev.filter((r) => r.id !== id));
+    },
+    [isCurrentProfile],
+  );
 
   const clearCollections = useCallback(() => {
     setAccounts([]);
@@ -155,6 +150,7 @@ export function useWorkspaceCollections() {
     Boolean(activeProfile?.locked),
   );
   return {
+    ...useCloudFolders(activeProfileId, accounts),
     ...directory,
     isDesktop: desktop,
     profiles,

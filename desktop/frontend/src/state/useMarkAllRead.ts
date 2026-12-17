@@ -153,6 +153,7 @@ export function useMarkAllRead(w: Workspace, m: MailStore, toasts: ToastStore) {
   const label = m.searchQuery.trim()
     ? t("mailList.searchTitle", { query: m.searchQuery.trim() })
     : (m.labels.find((l) => l.id === m.activeLabelId)?.name ??
+      w.folders?.find((f) => f.id === m.activeFolder)?.path ??
       t(folderTitleKey(m.activeFolder)));
   const requestCurrentMarkAllRead = () => {
     if (!supported || w.leftNavOpen) return;

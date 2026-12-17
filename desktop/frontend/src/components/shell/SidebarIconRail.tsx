@@ -132,6 +132,16 @@ export function SidebarIconRail({
             </Fragment>
           );
         })}
+        <Tooltip placement="right" label={t("folders.title")}>
+          <Button
+            variant="plain"
+            aria-label={t("folders.title")}
+            className={`icon-rail-btn ${activeFolder.startsWith("imap:") ? "active" : ""}`}
+            onClick={() => workspace.setOverlay({ type: "folders" })}
+          >
+            <Icon name="folder" size={15} />
+          </Button>
+        </Tooltip>
         <SpamTrashFolders placement="archive" layout="rail" />
         <CalendarRailEntry />
         <ContactsNavEntry layout="rail" onContactView={onContactView} />

@@ -1,3 +1,6 @@
+import { ManageFolderModal } from "../folders/ManageFolderModal";
+import { CreateFolderModal } from "../folders/CreateFolderModal";
+import { FoldersModal } from "../folders/FolderSection";
 import { useApp } from "../../state/AppContext";
 import { useValuePresence } from "../../state/usePresence";
 import type { OverlayModal } from "../../types/ui";
@@ -79,6 +82,14 @@ function renderModal(
       return <SnoozeModal mailIds={ov.mailIds} />;
     case "label-manage":
       return <LabelManageModal mailIds={ov.mailIds} />;
+    case "manage-folder":
+      return <ManageFolderModal folderId={ov.folderId} remove={ov.remove} />;
+    case "folders":
+      return <FoldersModal />;
+    case "create-folder":
+      return (
+        <CreateFolderModal accountId={ov.accountId} parentId={ov.parentId} />
+      );
     case "move-folder":
       return <MoveFolderModal mailIds={ov.mailIds} />;
     case "schedule-send":
@@ -113,7 +124,7 @@ function renderModal(
         />
       );
     case "rule-editor":
-      return <RuleEditorModal ruleId={ov.ruleId} />;
+      return <RuleEditorModal ruleId={ov.ruleId} seed={ov.seed} />;
     case "account-server":
       return <AccountServerModal accountId={ov.accountId} />;
     case "diagnostics":

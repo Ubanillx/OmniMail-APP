@@ -1,3 +1,4 @@
+import { folders } from "./en/folders.ts";
 import { addAccountPicker } from "./en/addAccountPicker.ts";
 import { agentCopilot } from "./en/agentCopilot.ts";
 import { chat } from "./en/chat.ts";
@@ -40,6 +41,7 @@ import type { zhCN } from "./zhCN.ts";
 import { calendarEN } from "./calendar.ts";
 
 export const enUS = {
+  folders,
   calendar: calendarEN,
   common,
   topbar: {

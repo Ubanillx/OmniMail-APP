@@ -9,6 +9,7 @@ import (
 )
 
 type DiscoveredMailbox struct {
+	Delimiter   string             `json:"delimiter"`
 	RemoteName  string             `json:"remoteName"`
 	LocalFolder string             `json:"localFolder"`
 	NoSelect    bool               `json:"noSelect"`
@@ -42,7 +43,12 @@ func DiscoverMailboxes(client *imapclient.Client) ([]DiscoveredMailbox, error) {
 		} else if local != "inbox" {
 			local = "custom"
 		}
+		var delimiter string
+		if item.Delim != 0 {
+			delimiter = string(item.Delim)
+		}
 		out = append(out, DiscoveredMailbox{
+			Delimiter:   delimiter,
 			RemoteName:  item.Mailbox,
 			LocalFolder: local,
 			NoSelect:    noSelect,

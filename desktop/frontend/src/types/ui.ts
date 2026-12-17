@@ -89,6 +89,9 @@ export type OverlayModal =
       labelId?: string;
     }
   | { type: "move-folder"; mailIds: string[] }
+  | { type: "folders" }
+  | { type: "manage-folder"; folderId: string; remove: boolean }
+  | { type: "create-folder"; accountId?: string; parentId?: string }
   | { type: "schedule-send"; draftId: string }
   | {
       type: "attachment-preview";
@@ -109,7 +112,11 @@ export type OverlayModal =
       displayText?: string;
       mailDanger?: boolean;
     }
-  | { type: "rule-editor"; ruleId?: string }
+  | {
+      type: "rule-editor";
+      ruleId?: string;
+      seed?: { accountId: string; sender?: string; folderId?: string };
+    }
   | { type: "account-server"; accountId: string }
   | { type: "diagnostics"; accountId: string }
   | { type: "backup-migration" }

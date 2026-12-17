@@ -144,8 +144,8 @@ export const overlaysPrimary = {
   ruleStopMatchingAria: "Stop processing lower-priority rules on match",
   ruleStopMatchingLabel: "Stop evaluating lower-priority rules when matched",
   ruleDryRunTitle:
-    "Dry-run preview: matches {count, plural, one {# message} other {# messages}} in last 30 days",
-  ruleTestPreviewBtn: "Dry-run preview",
+    "{count, plural, one {# matching message} other {# matching messages}} in the synced inbox",
+  ruleTestPreviewBtn: "Preview matches",
   ruleSaveBtn: "Save rule",
   ruleCondSender: "Sender contains",
   ruleCondSubject: "Subject contains",

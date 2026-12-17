@@ -8,7 +8,7 @@ export function createMailScopeActions({
   setSearchQuery,
   setCheckedIds,
 }: {
-  setActiveFolder: (f: FolderId) => void;
+  setActiveFolder: Dispatch<SetStateAction<FolderId>>;
   setActiveAccountId: Dispatch<SetStateAction<string | null>>;
   setActiveLabelId: Dispatch<SetStateAction<string | null>>;
   setSearchQuery: (query: string) => void;
@@ -22,10 +22,12 @@ export function createMailScopeActions({
       setCheckedIds([]);
     },
     selectAccount(id: string | null) {
+      setActiveFolder((prev) => (prev.startsWith("imap:") ? "inbox" : prev));
       setActiveAccountId((prev) => (prev === id ? null : id));
       setCheckedIds([]);
     },
     setAccountFilter(id: string | null) {
+      setActiveFolder((prev) => (prev.startsWith("imap:") ? "inbox" : prev));
       setActiveAccountId(id);
       setCheckedIds([]);
     },

@@ -37,6 +37,16 @@ export function ReaderMoreMenu({
         workspace.setOverlay({ type: "move-folder", mailIds: [mail.id] }),
     },
     {
+      label: t("folders.quick"),
+      icon: "rule",
+      disabled: !mail.senderEmail,
+      onSelect: () =>
+        workspace.setOverlay({
+          type: "rule-editor",
+          seed: { accountId: mail.accountId, sender: mail.senderEmail },
+        }),
+    },
+    {
       label: t("reader.moreViewSource"),
       icon: "code",
       onSelect: () =>

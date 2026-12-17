@@ -20,7 +20,7 @@ export function RuleFieldRow({
 }
 
 export function RulePreviewCard({ preview }: { preview: RulePreviewResult }) {
-  const { isEn, t, localizeText } = useI18n();
+  const { isEn, t } = useI18n();
 
   return (
     <div className="settings-card" style={{ padding: "10px 12px" }}>
@@ -28,12 +28,13 @@ export function RulePreviewCard({ preview }: { preview: RulePreviewResult }) {
         {t("overlays.ruleDryRunTitle", { count: preview.hitCount })}
       </strong>
       {(preview.samples ?? []).map((s) => {
-        const subj =
-          s.subject === "示例命中邮件预览"
-            ? t("overlays.ruleSamplePreviewSubject")
-            : localizeText(s.subject);
+        const subj = s.subject;
         return (
-          <div key={s.id} className="text-xs text-muted truncate">
+          <div
+            key={s.id}
+            className="text-xs text-muted truncate"
+            title={subj + " · " + s.senderEmail}
+          >
             · {subj}
             {isEn ? ` (${s.senderEmail})` : `（${s.senderEmail}）`}
           </div>
@@ -45,6 +46,7 @@ export function RulePreviewCard({ preview }: { preview: RulePreviewResult }) {
 
 interface RuleEditorFooterProps {
   hasExisting: boolean;
+  busy: boolean;
   canPreview: boolean;
   canSave: boolean;
   onDelete: () => void;
@@ -55,6 +57,7 @@ interface RuleEditorFooterProps {
 
 export function RuleEditorFooter({
   hasExisting,
+  busy,
   canPreview,
   canSave,
   onDelete,
@@ -68,7 +71,12 @@ export function RuleEditorFooter({
     <>
       <div className="row" style={{ gap: 6 }}>
         {hasExisting && (
-          <Button variant="destructive" size="sm" onClick={onDelete}>
+          <Button
+            variant="destructive"
+            size="sm"
+            disabled={busy}
+            onClick={onDelete}
+          >
             {t("common.delete")}
           </Button>
         )}
@@ -82,7 +90,7 @@ export function RuleEditorFooter({
         </Button>
       </div>
       <div className="row">
-        <Button variant="secondary" onClick={onCancel}>
+        <Button variant="secondary" disabled={busy} onClick={onCancel}>
           {t("common.cancel")}
         </Button>
         <Button disabled={!canSave} onClick={onSave}>

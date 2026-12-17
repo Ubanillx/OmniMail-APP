@@ -7,6 +7,7 @@ import (
 
 	"github.com/emersion/go-imap/v2/imapclient"
 
+	"omnimail/internal/mailfolders"
 	"omnimail/internal/mailproto"
 )
 
@@ -102,10 +103,12 @@ func (w *SyncWorker) resolveCycleMailboxes(
 		return []mailproto.DiscoveredMailbox{{RemoteName: "INBOX", LocalFolder: "inbox"}}, nil
 	}
 	w.emitSyncProgress("syncing", "正在读取邮件文件夹…")
-	boxes, err := runIMAPWithTimeout(ctx, workConn, imapControlCmdTimeout, "LIST", func() ([]mailproto.DiscoveredMailbox, error) {
-		return mailproto.DiscoverMailboxes(workConn)
-	})
+	started := time.Now()
+	boxes, err := listIMAPFolders(ctx, workConn)
 	if err != nil {
+		return nil, err
+	}
+	if err := mailfolders.Reconcile(ctx, w.sess.DB, w.accountID, boxes, started); err != nil {
 		return nil, err
 	}
 	w.pruneIMAPBodyFailures(boxes)

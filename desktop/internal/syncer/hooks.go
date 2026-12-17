@@ -21,6 +21,7 @@ const (
 
 type PreIngestDecision struct {
 	OverrideFolder string
+	HitRuleIDs     []string
 	MarkRead       bool
 	MarkStarred    bool
 	AddLabelIDs    []string
@@ -31,7 +32,7 @@ type PreIngestDecision struct {
 
 // PipelineHooks 解耦同步入库管线与通讯录提取、黑名单、规则引擎、钓鱼评分、ICS 解析和休假回复。
 type PipelineHooks interface {
-	BeforeMessageInsert(tx *sql.Tx, accountID, accountEmail string, parsed *mailproto.ParsedEmail, defaultFolder string) PreIngestDecision
+	BeforeMessageInsert(tx *sql.Tx, accountID, accountEmail string, parsed *mailproto.ParsedEmail, defaultFolder string, source IngestSource) PreIngestDecision
 	AfterMessageCommit(db *sql.DB, accountID, accountEmail, msgID, finalFolder string, parsed *mailproto.ParsedEmail, isNew, finalUnread bool, source IngestSource, suppressNotify bool)
 }
 

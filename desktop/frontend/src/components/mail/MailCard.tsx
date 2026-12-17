@@ -1,3 +1,4 @@
+import { mailDragProps } from "../folders/messageDrag";
 import { Badge } from "../ui/badge";
 import { MailInvitationBadges } from "./MailInvitationBadges";
 import { Button } from "../ui/button";
@@ -72,6 +73,7 @@ export function MailCard({
   return (
     <div
       ref={cardRef}
+      {...mailDragProps(mail.id)}
       role="button"
       tabIndex={0}
       className={`mail-card ${selected ? "selected" : ""} ${agentHighlighted ? "agent-highlighted" : ""} ${mail.unread ? "" : "read"}`}

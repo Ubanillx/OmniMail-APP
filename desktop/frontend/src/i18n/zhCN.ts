@@ -1,3 +1,4 @@
+import { folders } from "./zh/folders.ts";
 import { addAccountPicker } from "./zh/addAccountPicker.ts";
 import { agentCopilot } from "./zh/agentCopilot.ts";
 import { chat } from "./zh/chat.ts";
@@ -39,6 +40,7 @@ import { workbuddy, workbuddyErrors } from "./zh/workBuddy.ts";
 import { calendarZH } from "./calendar.ts";
 
 export const zhCN = {
+  folders,
   calendar: calendarZH,
   common,
   topbar: {

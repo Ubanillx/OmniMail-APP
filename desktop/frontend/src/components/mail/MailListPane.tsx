@@ -1,3 +1,4 @@
+import { findFolder, folderPath } from "../../state/cloudFolders";
 import { Button } from "../ui/button";
 import { useState, type CSSProperties, type MouseEvent } from "react";
 import { isSyncLabelActive, useI18n } from "../../i18n";
@@ -41,11 +42,14 @@ export function MailListPane({
     (a) => a.id === activeAccountId,
   );
   const activeLabel = labels.find((l) => l.id === activeLabelId);
+  const cloud = findFolder(workspace.folders, activeFolder);
   const title = searchQuery.trim()
     ? t("mailList.searchTitle", { query: searchQuery.trim() })
     : activeLabel
       ? t("mailList.labelTitle", { name: activeLabel.name })
-      : t(folderTitleKey(activeFolder));
+      : cloud
+        ? folderPath(cloud)
+        : t(folderTitleKey(activeFolder));
   const syncing =
     isSyncLabelActive(workspace.syncLabel) ||
     workspace.accounts.some((a) => a.status === "syncing");
@@ -116,7 +120,9 @@ export function MailListPane({
         <div className="list-title-row">
           <div style={{ minWidth: 0, flex: 1 }}>
             <div className="row" style={{ gap: 6, minWidth: 0 }}>
-              <h1 className="list-title truncate">{title}</h1>
+              <h1 className="list-title truncate" title={title}>
+                {title}
+              </h1>
               {isCompact && badgeCount > 0 && (
                 <span className="list-unread-badge">{badgeCount}</span>
               )}

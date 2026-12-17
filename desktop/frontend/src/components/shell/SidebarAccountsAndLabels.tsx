@@ -1,3 +1,4 @@
+import { FolderSection } from "../folders/FolderSection";
 import { SidebarAccountSection } from "./SidebarAccountSection";
 import { SidebarLabelSection } from "./SidebarLabelSection";
 import { SidebarMuseSection } from "./SidebarMuseSection";
@@ -11,6 +12,7 @@ export function SidebarAccountsAndLabels({
 }) {
   return (
     <>
+      <FolderSection onNavigate={onNavigate} />
       <SidebarPendingSection
         compact={Boolean(onNavigate)}
         onNavigate={onNavigate}

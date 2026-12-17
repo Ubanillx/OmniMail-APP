@@ -11,6 +11,8 @@
 @import "../full-sync.css";
 @import "../mail-import.css";
 @import "../sidebar.css";
+@import "../../components/folders/folders.css";
+@import "../../components/folders/filing.css";
 @import "../sidebar-resize.css";
 @import "../sidebar-accounts.css";
 @import "../sidebar-accounts-collapse.css";

@@ -176,25 +176,5 @@ func RunMigrations(db *sql.DB) error {
 			return err
 		}
 	}
-	tailMigrations := []struct {
-		ver int
-		fn  func(*sql.DB) error
-	}{
-		{accountProxyMigrationVersion, migrateAccountProxy},
-		{calendarHubMigrationVersion, migrateCalendarHubAfterProxy},
-		{agentHarnessMigrationVersion, migrateAgentHarness},
-		{accountSizeCoverMigrationVersion, migrateAccountSizeCoverIndexes},
-		{mailImportMigrationVersion, migrateMailImportIndexes},
-		{signatureHTMLMigrationVersion, migrateAccountSignatureHTML},
-		{calendarTodoVersion, migrateCalendarTodo},
-		{contactGroupsVersion, migrateContactGroups},
-	}
-	for _, m := range tailMigrations {
-		if !hasMigrationVersion(db, m.ver) {
-			if err := m.fn(db); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
+	return runTailMigrations(db)
 }

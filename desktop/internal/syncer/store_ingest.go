@@ -46,8 +46,8 @@ func IngestMessage(db *sql.DB, blobs *storage.BlobStore, hooks PipelineHooks, in
 	}
 
 	rfcClean := strings.Trim(strings.TrimSpace(in.Parsed.RFCMessageID), "<>")
-	if existingID, matched := findExistingIngestedMessage(db, in, rfcClean); matched {
-		return existingID, false, nil
+	if existingID, lookupErr := findExistingIngestedMessage(db, in, rfcClean); lookupErr != nil || existingID != "" {
+		return existingID, false, lookupErr
 	}
 
 	var rawSHA string
@@ -93,9 +93,12 @@ func IngestMessage(db *sql.DB, blobs *storage.BlobStore, hooks PipelineHooks, in
 	finalFolder := in.Folder
 	unreadInt := boolToInt(in.IsUnread)
 	starInt := boolToInt(in.IsStarred)
+	if in.Source == "" {
+		in.Source = IngestSourceIncremental
+	}
 	var decision PreIngestDecision
 	if hooks != nil {
-		decision = hooks.BeforeMessageInsert(tx, in.AccountID, in.AccountEmail, in.Parsed, finalFolder)
+		decision = hooks.BeforeMessageInsert(tx, in.AccountID, in.AccountEmail, in.Parsed, finalFolder, in.Source)
 		if decision.OverrideFolder != "" {
 			finalFolder = decision.OverrideFolder
 		}
@@ -131,6 +134,9 @@ func IngestMessage(db *sql.DB, blobs *storage.BlobStore, hooks PipelineHooks, in
 		return "", false, err
 	}
 
+	if err := applyIngestRules(tx, in, msgID, decision, nowMs); err != nil {
+		return "", false, err
+	}
 	insertIngestedAuxRows(tx, msgID, in.Parsed, attRows, attNames, decision.AddLabelIDs, nowMs)
 	if err := storage.SaveChatDigest(tx, msgID, digest.IsAutomated, digest.ChatPreview, digest.RichLayout, mailsignal.DigestVersion); err != nil {
 		return "", false, err
@@ -148,9 +154,6 @@ func IngestMessage(db *sql.DB, blobs *storage.BlobStore, hooks PipelineHooks, in
 		in.onCreated(finalFolder)
 	}
 	if hooks != nil {
-		if in.Source == "" {
-			in.Source = IngestSourceIncremental
-		}
 		hooks.AfterMessageCommit(db, in.AccountID, in.AccountEmail, msgID, finalFolder, in.Parsed, true, unreadInt != 0, in.Source, decision.SuppressNotify)
 	}
 	return msgID, true, nil

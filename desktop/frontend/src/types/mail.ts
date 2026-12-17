@@ -2,6 +2,7 @@ import type { ProviderId } from "./account";
 import type { MailSearchQuery } from "../../bindings/omnimail/internal/search/models";
 
 export type FolderId =
+  | `imap:${string}`
   | "inbox"
   | "starred"
   | "snoozed"
