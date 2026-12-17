@@ -98,12 +98,14 @@ export function SidebarAccountSectionHeader({
         </Button>
       </div>
 
-      {effectiveCollapsed && activeAccount && (
+      {activeAccount && (
         <div className="sidebar-account-filter-pill">
-          <span className="sidebar-account-filter-main">
+          <span className="sidebar-account-filter-main" role="status">
             <span className="sidebar-account-filter-dot" aria-hidden="true" />
-            <span className="truncate">
-              {resolveSidebarAccountTitle(activeAccount, lang)}
+            <span className="truncate" title={activeAccount.email}>
+              {t("sidebar.filteredAccount", {
+                name: resolveSidebarAccountTitle(activeAccount, lang),
+              })}
             </span>
           </span>
           <Button

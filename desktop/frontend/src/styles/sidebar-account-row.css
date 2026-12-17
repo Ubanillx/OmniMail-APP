@@ -22,12 +22,20 @@
 }
 
 .account-row:hover {
-  background: var(--bg-surface);
+  background: var(--control-hover);
+}
+
+.account-row:active {
+  background: var(--control-pressed);
 }
 
 .account-row.active {
-  background: var(--bg-selected);
+  background: var(--nav-selected);
   border-color: var(--border-selected);
+}
+
+.account-row.active .account-row-name {
+  color: var(--nav-ink);
 }
 
 .account-row[data-status="error"] {

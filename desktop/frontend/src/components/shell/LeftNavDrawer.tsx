@@ -99,7 +99,6 @@ export function LeftNavDrawer({
                   <Button
                     variant="plain"
                     onContextMenu={(e) => menu.open(e, item.id, item.label)}
-
                     className={`nav-item nav-item-drawer ${isActive ? "active" : ""}`}
                     onClick={() => openDrawerFolder(item.id)}
                   >
@@ -115,19 +114,7 @@ export function LeftNavDrawer({
                       variant="plain"
                       className={`nav-item nav-item-drawer ${inMail && isChatMode ? "active" : ""}`}
                       onClick={() => {
-                        workspace.setScreen("mail");
-                        if (
-                          [
-                            "drafts",
-                            "outbox",
-                            "scheduled",
-                            "spam",
-                            "trash",
-                          ].includes(activeFolder)
-                        ) {
-                          mailStore.selectFolder("inbox");
-                        }
-                        chatView.setViewMode("chat");
+                        chatView.openChatInbox();
                         close();
                       }}
                     >

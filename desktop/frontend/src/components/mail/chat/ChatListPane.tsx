@@ -3,6 +3,7 @@ import { useState } from "react";
 import { isSyncLabelActive, useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
 import { useChatView } from "../../../state/ChatViewContext";
+import { resolveSidebarAccountTitle } from "../../../utils/accountDisplay";
 import { Icon } from "../../common/Icon";
 import { Tooltip } from "../../common/Tooltip";
 import { MarkAllReadButton } from "../MarkAllReadButton";
@@ -15,8 +16,8 @@ export function ChatListPane({
 }: {
   readOnlyExit?: boolean;
 }) {
-  const { t } = useI18n();
-  const { viewport, workspace, triggerSyncAll } = useApp();
+  const { t, lang } = useI18n();
+  const { viewport, workspace, mailStore, triggerSyncAll } = useApp();
   const chat = useChatView();
   const [unreadOnly, setUnreadOnly] = useState(false);
   const {
@@ -28,6 +29,9 @@ export function ChatListPane({
   } = chat;
 
   const isCompact = viewport === "compact";
+  const account = workspace.accounts.find(
+    (item) => item.id === mailStore.activeAccountId,
+  );
   const isBusy =
     chat.loadingList ||
     isSyncLabelActive(workspace.syncLabel) ||
@@ -50,12 +54,17 @@ export function ChatListPane({
         <div className="list-title-row">
           <div style={{ minWidth: 0, flex: 1 }}>
             <h1 className="list-title truncate">{t("chat.title")}</h1>
-            {!isCompact && (
-              <p className="list-subtitle truncate">
-                {t("chat.subtitle", {
-                  accounts: Math.max(1, workspace.accounts.length),
-                  unread: unreadTotal,
-                })}
+            {(!isCompact || account) && (
+              <p className="list-subtitle truncate" title={account?.email}>
+                {account
+                  ? t("chat.accountSubtitle", {
+                      name: resolveSidebarAccountTitle(account, lang),
+                      unread: unreadTotal,
+                    })
+                  : t("chat.subtitle", {
+                      accounts: Math.max(1, workspace.accounts.length),
+                      unread: unreadTotal,
+                    })}
               </p>
             )}
           </div>

@@ -114,6 +114,11 @@
   color: var(--text-secondary);
   min-width: 0;
 }
+.sidebar-mini-btn .nav-item-main {
+  flex: none;
+  max-width: 100%;
+  gap: 5px;
+}
 .sidebar-mini-btn:hover,
 .sidebar-mini-btn.active {
   background: var(--bg-selected);

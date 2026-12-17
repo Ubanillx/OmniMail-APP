@@ -18,6 +18,7 @@ export const chat = {
   contextAria: "Contact profile and shared library",
   title: "Chat Inbox",
   subtitle: "{accounts} accounts · {unread} unread",
+  accountSubtitle: "{name} · {unread} unread",
   vipLabel: "VIP Contacts",
   vipSubHint: "Cross-inbox merged",
   sectionRecent: "Pinned & Recent",

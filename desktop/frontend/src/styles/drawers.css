@@ -70,8 +70,8 @@
 }
 .icon-rail-divider {
   width: 32px;
-  height: 1px;
-  background: var(--border-default);
+  height: 0;
+  border-top: 1px solid var(--border-default);
 }
 .icon-rail-accounts-badge {
   width: 38px;

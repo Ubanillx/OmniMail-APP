@@ -1,16 +1,20 @@
 /* 左侧导航栏（固定顶部核心文件夹 + 中间独立纵滚 + 通用导航项） */
+:is(.sidebar-pane, .left-nav-drawer) {
+  --sidebar-group-gap: 8px;
+  gap: var(--sidebar-group-gap);
+}
 .sidebar-core-fixed {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sidebar-group-gap);
   flex-shrink: 0;
   min-width: 0;
 }
 
 .sidebar-divider {
   width: 100%;
-  height: 1px;
-  background: var(--border-default);
+  height: 0;
+  border-top: 1px solid var(--border-default);
   flex-shrink: 0;
 }
 
@@ -58,7 +62,7 @@
 .sidebar-scroll {
   margin-inline: -12px;
   --scroll-padding: 0 12px;
-  --scroll-gap: 8px;
+  --scroll-gap: var(--sidebar-group-gap);
 }
 
 .left-nav-drawer .sidebar-scroll {
@@ -174,17 +178,12 @@
   flex-shrink: 0;
 }
 
-.spam-trash-divider {
-  margin-block: 4px;
-}
-.sidebar-mini-btn .nav-item-main {
-  flex: none;
-  max-width: 100%;
-  gap: 5px;
+.nav-section > .sidebar-divider {
+  margin-block: calc(var(--sidebar-group-gap) - 2px);
 }
 @media (max-height: 720px) {
-  .sidebar-core-fixed {
-    gap: 5px;
+  :is(.sidebar-pane, .left-nav-drawer) {
+    --sidebar-group-gap: 5px;
   }
   .sidebar-core-fixed .nav-item {
     height: 26px;

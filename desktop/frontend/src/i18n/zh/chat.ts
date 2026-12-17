@@ -15,6 +15,7 @@ export const chat = {
   contextAria: "往来档案与共享文件栏",
   title: "对话收件箱",
   subtitle: "{accounts} 个邮箱聚合 · {unread} 条未读",
+  accountSubtitle: "{name} · {unread} 条未读",
   vipLabel: "VIP 常驻联系人",
   vipSubHint: "跨邮箱自动合并",
   sectionRecent: "置顶与最近活跃",

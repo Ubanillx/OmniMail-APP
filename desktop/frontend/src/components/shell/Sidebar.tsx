@@ -48,15 +48,6 @@ export function Sidebar({
     workspace.setScreen("mail");
     mailStore.selectFolder(id);
   };
-  const openChatInbox = () => {
-    workspace.setScreen("mail");
-    if (
-      ["drafts", "outbox", "scheduled", "spam", "trash"].includes(activeFolder)
-    ) {
-      mailStore.selectFolder("inbox");
-    }
-    chatView?.setViewMode("chat");
-  };
 
   return (
     <aside
@@ -91,7 +82,6 @@ export function Sidebar({
                 <Button
                   variant="plain"
                   onContextMenu={(e) => menu.open(e, item.id, item.label)}
-
                   className={`nav-item ${isActive ? "active" : ""}`}
                   onClick={() => openFolder(item.id)}
                 >
@@ -106,7 +96,7 @@ export function Sidebar({
                   <Button
                     variant="plain"
                     className={`nav-item ${inMail && isChatMode ? "active" : ""}`}
-                    onClick={openChatInbox}
+                    onClick={chatView.openChatInbox}
                   >
                     <span className="nav-item-main">
                       <Icon name="chatBubble" size={14} />

@@ -131,6 +131,19 @@ it("30 个账户支持收起展开、保留独立添加按钮并跨重挂载持�
   expect(mockState.selectAccount).toHaveBeenCalledWith(null);
 });
 
+it("展开时持续提示当前邮箱，清除后恢复全部账户", () => {
+  mockState.activeAccountId = "acc-2";
+  act(() => root.render(<SidebarAccountSection />));
+  const pill = document.querySelector(".sidebar-account-filter-pill");
+  expect(pill?.textContent).toContain("仅看 邮箱 2");
+  expect(document.querySelectorAll(".account-row.active")).toHaveLength(1);
+  act(() => pill?.querySelector("button")?.click());
+  expect(mockState.selectAccount).toHaveBeenCalledWith(null);
+  mockState.activeAccountId = null;
+  act(() => root.render(<SidebarAccountSection />));
+  expect(document.querySelector(".sidebar-account-filter-pill")).toBeNull();
+});
+
 it("零账户时不折叠隐藏，始终展示空态添加引导卡", () => {
   window.localStorage.setItem(getAccountsCollapseStorageKey("profile-1"), "1");
   mockState.accounts = [];

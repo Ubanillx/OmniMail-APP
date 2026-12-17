@@ -74,11 +74,7 @@ export function SpamTrashFolders({ placement, layout = "wide" }: FolderProps) {
     <>
       {menu.popup}
       {(!bottom || rail) && (
-        <Separator
-          className={
-            rail ? "icon-rail-divider" : "sidebar-divider spam-trash-divider"
-          }
-        />
+        <Separator className={rail ? "icon-rail-divider" : "sidebar-divider"} />
       )}
       {bottom && !rail ? (
         <div className="sidebar-footer-pair">{items}</div>

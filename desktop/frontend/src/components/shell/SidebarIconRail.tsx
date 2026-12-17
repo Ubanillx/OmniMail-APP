@@ -12,8 +12,6 @@ import { Tooltip } from "../common/Tooltip";
 import { countForFolder, getMainFolders } from "./sidebarFolders";
 export * from "./sidebarFolders";
 
-const NON_CHAT_FOLDERS = ["drafts", "outbox", "scheduled", "spam", "trash"];
-
 export function SidebarIconRail({ onContactView }: ContactsEntryProps) {
   const { workspace, mailStore, composeStore } = useApp();
   const chatView = useOptionalChatView();
@@ -88,13 +86,7 @@ export function SidebarIconRail({ onContactView }: ContactsEntryProps) {
                   <Button
                     variant="plain"
                     className={`icon-rail-btn ${inMail && isChatMode ? "active" : ""}`}
-                    onClick={() => {
-                      workspace.setScreen("mail");
-                      if (NON_CHAT_FOLDERS.includes(activeFolder)) {
-                        mailStore.selectFolder("inbox");
-                      }
-                      chatView.setViewMode("chat");
-                    }}
+                    onClick={chatView.openChatInbox}
                     aria-label={t("chat.navLabel")}
                   >
                     <Icon name="chatBubble" size={15} />

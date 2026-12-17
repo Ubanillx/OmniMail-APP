@@ -24,10 +24,11 @@ img[data-zoomable="true"] {
 img[data-zoomable="true"]:hover {
   box-shadow: 0 0 0 1px rgba(100, 116, 139, .26), 0 2px 8px rgba(15, 23, 42, .08);
 }
-.omnimail-content-image {
-  display: block;
-  max-width: 100%;
-  padding-block: 16px;
+.mail-html-inner .omnimail-content-image {
+  display: block !important;
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+  padding: 16px 10px !important;
   line-height: 0;
 }
 p[data-omnimail-image-block] {
