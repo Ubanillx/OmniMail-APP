@@ -27,7 +27,6 @@ export function MailReaderPane() {
   const { workspace, mailStore } = useApp();
   const t = useTranslation();
   const { filteredMails, selectedMail, labels } = mailStore;
-  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const [layer, setLayer] = useState<HTMLDivElement | null>(null);
   const [summaryProfile, setSummaryProfile] = useState<string>();
   const [htmlModeOverride, setHtmlModeOverride] = useState<{
@@ -54,9 +53,23 @@ export function MailReaderPane() {
       ? htmlModeOverride.mode
       : defaultHtmlMode;
   const content = t.result?.content;
+  const hasThread = (selectedMail?.messages.length ?? 0) > 1;
+  const lastPosition = useRef("");
   useLayoutEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
-  }, [scrollScope]);
+    // 列表摘要先到，会话详情到达后再定位。收起写信返回时保留阅读进度。
+    const position = scrollScope + ":" + hasThread;
+    if (lastPosition.current === position) return;
+    lastPosition.current = position;
+    const viewport = scrollRef.current;
+    if (!viewport) return;
+    viewport.scrollTop = 0;
+    if (!hasThread) return;
+    const card = viewport.querySelector('.thread-card[aria-current="true"]');
+    if (!card) return;
+    const top =
+      card.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+    if (top > viewport.clientHeight / 2) viewport.scrollTop = top - 16;
+  }, [scrollScope, hasThread]);
 
   if (!selectedMail) {
     return (
@@ -147,10 +160,6 @@ export function MailReaderPane() {
             />
             <ReaderCalendarCard key={selectedMail.id} mail={selectedMail} />
             <ReaderThread
-              expandedIds={expandedIds}
-              onExpand={(id) =>
-                setExpandedIds((prev) => ({ ...prev, [id]: true }))
-              }
               selectedMail={selectedMail}
               htmlThemeMode={htmlThemeMode}
             />

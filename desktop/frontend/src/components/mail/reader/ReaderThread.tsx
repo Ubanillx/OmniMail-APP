@@ -1,18 +1,15 @@
 import { useMemo } from "react";
 import { useApp } from "../../../state/AppContext";
+import { selectedThreadMessage } from "../../../state/mailReadingPolicy";
 import type { MailItem } from "../../../types/mail";
 import type { DarkHtmlMode } from "../../../types/settings";
 import { useTranslation } from "../translation/TranslationContext";
 import { ReaderThreadCard } from "./ReaderThreadCard";
 
 export function ReaderThread({
-  expandedIds,
-  onExpand,
   selectedMail,
   htmlThemeMode,
 }: {
-  expandedIds: Record<string, boolean>;
-  onExpand: (id: string) => void;
   selectedMail: MailItem;
   htmlThemeMode: DarkHtmlMode;
 }) {
@@ -39,31 +36,20 @@ export function ReaderThread({
     [content, t.mode, t.animateNew, t.pending],
   );
 
-  const latest = messages.at(-1);
+  const selected = selectedThreadMessage(selectedMail);
   return (
     <>
-      {thread?.map((msg) => {
-        const isLatest = msg === latest;
-        const isExpanded =
-          isLatest ||
-          !msg.collapsed ||
-          Boolean(expandedIds[msg.id]) ||
-          Boolean(t.result && msg.id === selectedMail.id);
-
-        return (
-          <ReaderThreadCard
-            key={msg.id}
-            mail={selectedMail}
-            msg={msg}
-            theme={workspace.settings.theme}
-            htmlThemeMode={htmlThemeMode}
-            translation={msg.id === selectedMail.id ? translation : undefined}
-            isLatest={isLatest}
-            isExpanded={isExpanded}
-            onExpand={() => onExpand(msg.id)}
-          />
-        );
-      })}
+      {thread?.map((msg) => (
+        <ReaderThreadCard
+          key={msg.id}
+          mail={selectedMail}
+          msg={msg}
+          theme={workspace.settings.theme}
+          htmlThemeMode={htmlThemeMode}
+          translation={msg.id === selectedMail.id ? translation : undefined}
+          isSelected={msg === selected}
+        />
+      ))}
     </>
   );
 }

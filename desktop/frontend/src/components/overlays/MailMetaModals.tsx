@@ -8,6 +8,7 @@ import {
   type RawSourceView,
 } from "../../services/backendClient";
 import { useApp } from "../../state/AppContext";
+import { selectedThreadMessage } from "../../state/mailReadingPolicy";
 import { isWailsDesktop } from "../../state/storageHelpers";
 import { Icon } from "../common/Icon";
 import { ModalShell } from "../common/ModalShell";
@@ -36,10 +37,9 @@ export function MailSourceModal({ mailId }: { mailId: string }) {
     };
   }, [mailId]);
 
-  const bodyTxt =
-    mail?.messages[mail.messages.length - 1]?.bodyParagraphs.join("\n\n") ??
-    mail?.snippet ??
-    "";
+  const bodyTxt = mail
+    ? (selectedThreadMessage(mail)?.bodyParagraphs.join("\n\n") ?? mail.snippet)
+    : "";
   const fallbackRaw = mail?.rawHeaders
     ? `${mail.rawHeaders}\n\n${bodyTxt}`
     : `Subject: ${mail?.subject ?? ""}\nFrom: ${mail?.senderEmail ?? ""}\n\n${bodyTxt}`;

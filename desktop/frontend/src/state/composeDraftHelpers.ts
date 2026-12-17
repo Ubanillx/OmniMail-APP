@@ -10,6 +10,7 @@ import type { EmailAccount } from "../types/account";
 import type { MailItem } from "../types/mail";
 import type { ComposeDraftState } from "../types/settings";
 import { draftContentFingerprint } from "./draftContentFingerprint";
+import { selectedThreadMessage } from "./mailReadingPolicy";
 import { isWailsDesktop } from "./storageHelpers";
 
 export interface ComposePrefillInput {
@@ -128,8 +129,7 @@ export function buildBrowserReplyDraft(
   const prefix = mode === "forward" ? "Fwd: " : "Re: ";
   const cleanSub = mail.subject.replace(/^(Re|Fwd):\s*/i, "");
   const bodyLines =
-    mail.messages[mail.messages.length - 1]?.bodyParagraphs.join("\n") ??
-    mail.snippet;
+    selectedThreadMessage(mail)?.bodyParagraphs.join("\n") ?? mail.snippet;
   const quoted = [
     "",
     "",

@@ -40,9 +40,7 @@ interface ReaderThreadCardProps {
   msg: ThreadMessage;
   theme: ThemeMode;
   htmlThemeMode: DarkHtmlMode;
-  isLatest: boolean;
-  isExpanded: boolean;
-  onExpand: () => void;
+  isSelected: boolean;
   translation?: BodyTranslation;
 }
 
@@ -51,13 +49,13 @@ export function ReaderThreadCard({
   msg,
   theme,
   htmlThemeMode,
-  isLatest,
-  isExpanded,
-  onExpand,
+  isSelected,
   translation,
 }: ReaderThreadCardProps) {
   const { t, formatTime, localizeText } = useI18n();
   const { mailStore } = useApp();
+  const [opened, setOpened] = useState(false);
+  const isExpanded = isSelected || opened;
   const [showDetailHeaders, setShowDetailHeaders] = useState(false);
   const { onMailto, onExternalLink } = useReaderLinkHandlers(
     mail.securityWarning?.level === "danger",
@@ -74,7 +72,8 @@ export function ReaderThreadCard({
   return (
     <article
       className={`thread-card ${isExpanded ? "" : "collapsed"}`}
-      onClick={() => !isExpanded && onExpand()}
+      aria-current={isSelected || undefined}
+      onClick={() => !isExpanded && setOpened(true)}
     >
       <div className="thread-card-head">
         <div style={headLeftStyle}>
@@ -99,7 +98,7 @@ export function ReaderThreadCard({
               <span className="truncate" style={toMetaStyle}>
                 {toLine}
               </span>
-              {isLatest && (
+              {isSelected && (
                 <Button
                   variant="plain"
                   onClick={(e) => {
@@ -123,7 +122,7 @@ export function ReaderThreadCard({
           <span style={{ ...mutedMetaStyle, whiteSpace: "nowrap" }}>
             {formatTime(msg.timeText)}
           </span>
-          {isLatest && (
+          {isSelected && (
             <Button
               variant="icon"
               className="thread-star-btn"
@@ -142,7 +141,7 @@ export function ReaderThreadCard({
         </div>
       </div>
 
-      {isLatest && showDetailHeaders && (
+      {isSelected && showDetailHeaders && (
         <div className="thread-detail-headers">
           <div className="truncate">
             {t("reader.senderPrefix", {
