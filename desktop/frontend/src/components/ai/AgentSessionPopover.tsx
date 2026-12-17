@@ -75,6 +75,7 @@ export function AgentSessionPopover({
               left: geo.left,
               top: geo.top,
               bottom: geo.bottom,
+              maxHeight: geo.maxHeight,
             }}
           >
             <div className="row-between agent-session-pop-head">

@@ -72,6 +72,8 @@
 
 .context-menu {
   position: fixed;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
   z-index: 130;
   min-width: 214px;
   padding: 6px;
@@ -85,6 +87,7 @@
 }
 
 .context-menu-item {
+  flex-shrink: 0;
   width: 100%;
   min-height: 32px;
   display: flex;

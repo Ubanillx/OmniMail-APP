@@ -63,7 +63,12 @@ export function SyncStatusPopover({
       role="dialog"
       aria-label={t("topbar.popTitle")}
       className="sync-status-popover"
-      style={{ top: coords.top, left: coords.left, width: coords.width }}
+      style={{
+        top: coords.top,
+        left: coords.left,
+        width: coords.width,
+        maxHeight: `calc(100vh - ${coords.top + 12}px)`,
+      }}
     >
       <div className="ssp-head">
         <div className="ssp-head-left">

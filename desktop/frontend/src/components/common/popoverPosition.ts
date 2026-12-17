@@ -13,6 +13,7 @@ export function computePopoverGeometry(
   triggerEl: HTMLElement,
   estHeight: number,
   minWidth = 176,
+  heightLimit = 260,
 ): PopoverGeometry {
   const r = triggerEl.getBoundingClientRect();
   const footerTop =
@@ -29,7 +30,7 @@ export function computePopoverGeometry(
   const left = Math.max(10, Math.min(r.left, window.innerWidth - width - 10));
   const maxHeight = Math.max(
     120,
-    Math.min(260, Math.floor(flipUp ? spaceAbove : spaceBelow)),
+    Math.min(heightLimit, Math.floor(flipUp ? spaceAbove : spaceBelow)),
   );
 
   return flipUp
@@ -41,6 +42,24 @@ export function computePopoverGeometry(
         bottom: window.innerHeight - r.top + 6,
       }
     : { side: "bottom", left, width, maxHeight, top: r.bottom + 6 };
+}
+
+export function positionActionMenu(
+  x: number,
+  y: number,
+  minWidth: number,
+  count: number,
+) {
+  const estHeight = count * 32 + 16;
+  const flipUp = y + estHeight > window.innerHeight - 12 && y > estHeight + 16;
+  const left = Math.max(10, Math.min(x, window.innerWidth - minWidth - 12));
+  const top = flipUp
+    ? Math.max(10, y - estHeight - 6)
+    : Math.max(10, Math.min(y, window.innerHeight - estHeight - 12));
+  return {
+    flipUp,
+    style: { left, top, minWidth, maxHeight: window.innerHeight - top - 12 },
+  };
 }
 
 export function buildCalendarCells(year: number, month: number) {

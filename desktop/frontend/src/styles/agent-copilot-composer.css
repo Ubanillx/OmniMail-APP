@@ -161,6 +161,8 @@
   color: var(--agent-engine-active-fg);
 }
 .agent-slash-menu {
+  max-height: min(320px, 43vh);
+  overflow-y: auto;
   position: absolute;
   inset: auto 0 calc(100% + 6px) 0;
   z-index: 20;

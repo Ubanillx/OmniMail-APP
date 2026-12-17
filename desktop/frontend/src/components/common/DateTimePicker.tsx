@@ -54,7 +54,7 @@ export function DateTimePicker({
     const el = btnRef.current;
     if (!el) return;
     setViewYm({ year: parsed.year, month: parsed.month });
-    setGeo(computePopoverGeometry(el, mode === "date" ? 268 : 352, 276));
+    setGeo(computePopoverGeometry(el, mode === "date" ? 268 : 352, 276, 420));
   };
 
   const days = useMemo(
@@ -110,6 +110,7 @@ export function DateTimePicker({
               left: activeGeo.left,
               top: activeGeo.top,
               bottom: activeGeo.bottom,
+              maxHeight: activeGeo.maxHeight,
             }}
           >
             <div className="row-between">

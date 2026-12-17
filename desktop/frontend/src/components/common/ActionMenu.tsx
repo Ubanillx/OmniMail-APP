@@ -2,6 +2,7 @@ import { Button } from "../ui/button";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Separator } from "../ui/separator";
 import { createPortal } from "react-dom";
+import { positionActionMenu } from "./popoverPosition";
 import { Icon, type IconName } from "./Icon";
 
 export type ActionMenuEntry =
@@ -77,17 +78,8 @@ export function ActionMenu({
     };
   }, [closing, onClose]);
 
-  const estHeight = items.length * 32 + 16;
-  const flipUp = y + estHeight > window.innerHeight - 12 && y > estHeight + 16;
-  const left = Math.max(10, Math.min(x, window.innerWidth - minWidth - 12));
-  const top = flipUp
-    ? Math.max(10, y - estHeight - 6)
-    : Math.max(10, Math.min(y, window.innerHeight - estHeight - 12));
-
-  const activeSubEntry =
-    openSub !== null && items[openSub.idx]?.type !== "divider"
-      ? (items[openSub.idx] as Extract<ActionMenuEntry, { label: string }>)
-      : null;
+  const { flipUp, style } = positionActionMenu(x, y, minWidth, items.length);
+  const activeSubEntry = openSub && items[openSub.idx];
 
   return createPortal(
     <>
@@ -97,7 +89,7 @@ export function ActionMenu({
         data-side={flipUp ? "top" : "bottom"}
         data-closing={closing ? "true" : "false"}
         className="context-menu"
-        style={{ left, top, minWidth }}
+        style={style}
         onContextMenu={(e) => e.preventDefault()}
         onKeyDown={(e) => {
           const btns = Array.from(
@@ -190,6 +182,7 @@ export function ActionMenu({
       </div>
       {!closing &&
         openSub &&
+        activeSubEntry?.type !== "divider" &&
         activeSubEntry?.renderSubmenu?.({
           anchorRect: openSub.rect,
           closeSubmenu: () => setOpenSub(null),
