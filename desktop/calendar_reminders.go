@@ -30,6 +30,7 @@ func (h *calendarReminderHook) OnSessionOpened(sess *profilemgr.Session) {
 		ticker := time.NewTicker(30 * time.Second)
 		defer ticker.Stop()
 		for {
+			processReplyReminders(sess, h.bus)
 			processCalendarReminders(sess)
 			select {
 			case <-sess.Ctx.Done():

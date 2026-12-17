@@ -38,10 +38,6 @@ vi.mock("../src/services/backendClient", () => ({
   parseBackendError: (err: unknown) => ({ message: String(err) }),
 }));
 
-vi.mock("../src/components/ai/OmniAiSingleMailSection", () => ({
-  OmniAiSingleMailSection: () => <div data-testid="omni-pane" />,
-}));
-
 vi.mock("../src/state/AppContext", () => ({
   useApp: () => useContext(TestCtx),
 }));
@@ -77,8 +73,6 @@ function EnterpriseHarness() {
       }}
     >
       <AgentCopilotPane
-        isDrawer={false}
-        open={true}
         onClose={vi.fn()}
         resize={{
           min: 280,

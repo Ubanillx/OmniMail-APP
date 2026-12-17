@@ -1,4 +1,9 @@
 import { folders } from "./zh/folders.ts";
+import { automation } from "./zh/automation.ts";
+import { mailWorkflow } from "./zh/mailWorkflow.ts";
+import { collab } from "./zh/collab.ts";
+import { agentTools } from "./zh/agentTools.ts";
+import { codexUi } from "./zh/codexUi.ts";
 import { addAccountPicker } from "./zh/addAccountPicker.ts";
 import { agentCopilot } from "./zh/agentCopilot.ts";
 import { chat } from "./zh/chat.ts";
@@ -41,6 +46,8 @@ import { workbuddy, workbuddyErrors } from "./zh/workBuddy.ts";
 import { calendarZH } from "./calendar.ts";
 
 export const zhCN = {
+  automation,
+  mailWorkflow,
   folders,
   calendar: calendarZH,
   common,
@@ -71,6 +78,9 @@ export const zhCN = {
     ...aiSensitiveGuard,
   },
   agentCopilot,
+  agentTools,
+  collab,
+  codexUi,
   compose: {
     ...compose,
     ...composeInlineAi,

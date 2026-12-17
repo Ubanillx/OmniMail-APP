@@ -7,7 +7,6 @@ import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import { useOptionalChatView } from "../../state/ChatViewContext";
 import { Icon } from "../common/Icon";
-import { Tooltip } from "../common/Tooltip";
 import { FadeScroll } from "../common/scroll-fade/FadeScroll";
 import { ProfileSwitcherCard } from "./ProfileSwitcherCard";
 import { SidebarAccountsAndLabels } from "./SidebarAccountsAndLabels";
@@ -22,17 +21,13 @@ import type { SidebarResizeProps } from "./useSidebarLayout";
 
 interface SidebarProps extends ContactsEntryProps {
   collapsed?: boolean;
-  onToggleCollapse?: () => void;
   resize?: SidebarResizeProps;
-  isMac?: boolean;
 }
 
 export function Sidebar({
   onContactView,
   collapsed = false,
-  onToggleCollapse,
   resize,
-  isMac = false,
 }: SidebarProps) {
   const menu = useFolderReadMenu();
   const { viewport, workspace, mailStore, composeStore } = useApp();
@@ -43,13 +38,7 @@ export function Sidebar({
   const isChatMode = chatView?.viewMode === "chat";
 
   if (viewport === "compact" || collapsed) {
-    return (
-      <SidebarIconRail
-        onContactView={onContactView}
-        onExpand={viewport === "compact" ? undefined : onToggleCollapse}
-        isMac={isMac}
-      />
-    );
+    return <SidebarIconRail onContactView={onContactView} />;
   }
 
   const folders = getMainFolders(t);
@@ -69,8 +58,6 @@ export function Sidebar({
     chatView?.setViewMode("chat");
   };
 
-  const toggleShortcut = isMac ? "⌘B" : "Ctrl+B";
-
   return (
     <aside
       id="main-sidebar-pane"
@@ -88,22 +75,6 @@ export function Sidebar({
             <Icon name="pen" size={15} />
             <span className="truncate">{t("sidebar.compose")}</span>
           </Button>
-          {onToggleCollapse && (
-            <Tooltip
-              label={t("sidebar.collapseTip")}
-              shortcut={toggleShortcut}
-              placement="right"
-            >
-              <Button
-                variant="iconOutline"
-                className="sidebar-collapse-btn"
-                onClick={onToggleCollapse}
-                aria-label={t("sidebar.collapseTip")}
-              >
-                <Icon name="chevronLeft" size={15} />
-              </Button>
-            </Tooltip>
-          )}
         </div>
 
         <nav className="nav-section" aria-label={t("sidebar.ariaFolders")}>

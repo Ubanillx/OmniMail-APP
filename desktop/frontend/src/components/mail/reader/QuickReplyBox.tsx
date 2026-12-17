@@ -3,14 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
 import type { MailItem } from "../../../types/mail";
-import { originalReplyAction } from "../../ai/aiAnalysisPrompt";
 import { Icon } from "../../common/Icon";
 import { FadeTextarea } from "../../common/scroll-fade/FadeTextarea";
 import { Tooltip } from "../../common/Tooltip";
 import { QuickReplyHeader } from "./QuickReplyHeader";
 
 const iconBtnStyle = { width: 26, height: 26, flexShrink: 0 };
-const aiBtnStyle = { width: 26, height: 26, color: "var(--brand-ai)" };
 
 export function QuickReplyBox({ mail }: { mail: MailItem }) {
   const { t } = useI18n();
@@ -46,7 +44,6 @@ export function QuickReplyBox({ mail }: { mail: MailItem }) {
   };
 
   const fullComposeTip = t("reader.quickReplyFullComposeTip");
-  const aiDraftTip = t("reader.quickReplyAiDraftTip");
 
   return (
     <div className="quick-reply-wrap">
@@ -105,22 +102,6 @@ export function QuickReplyBox({ mail }: { mail: MailItem }) {
                     }
                   >
                     <Icon name="paperclip" size={14} />
-                  </Button>
-                </Tooltip>
-                <Tooltip label={aiDraftTip} placement="top">
-                  <Button
-                    variant="icon"
-                    style={aiBtnStyle}
-                    aria-label={aiDraftTip}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() =>
-                      app.requestAiAction(
-                        t("ai.generateReplyDraft"),
-                        originalReplyAction(),
-                      )
-                    }
-                  >
-                    <Icon name="sparkle" size={14} />
                   </Button>
                 </Tooltip>
                 {receiveOnly && (

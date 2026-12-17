@@ -1,0 +1,175 @@
+.automation-tab,
+.automation-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-size: var(--ui-text-md);
+  line-height: 1.5;
+  color: var(--text-ink);
+  container-type: inline-size;
+}
+.automation-line,
+.automation-tools,
+.automation-actions,
+.automation-segments,
+.automation-segments button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.automation-tools,
+.automation-actions {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.automation-segments {
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  gap: 2px;
+  font-weight: 500;
+}
+.automation-segments button {
+  color: var(--text-secondary);
+  padding: 6px 14px;
+  justify-content: center;
+  border-radius: var(--corner-6);
+  line-height: 1.4;
+  flex: 1;
+  white-space: nowrap;
+}
+.automation-segments button[aria-pressed="true"] {
+  background: var(--bg-card);
+  color: var(--text-ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+}
+.automation-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: start;
+  padding: 16px 4px;
+  color: var(--text-secondary);
+}
+.automation-row + .automation-row {
+  border-top: 1px solid var(--border-default);
+}
+.automation-copy,
+.automation-review {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  text-align: start;
+  gap: 4px;
+  line-height: 1.5;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.automation-copy strong,
+.automation-templates > strong,
+.automation-editor strong {
+  font-weight: 600;
+  color: var(--text-ink);
+  font-size: var(--ui-text-md);
+}
+.automation-note,
+.automation-copy span,
+.automation-review span {
+  font-size: var(--ui-text-sm);
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+.automation-connect,
+.automation-review {
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+.automation-templates > strong {
+  display: block;
+  margin-bottom: 6px;
+}
+.automation-segments button:hover,
+.automation-row:is(button):hover strong,
+button.automation-copy:hover strong {
+  color: var(--brand-accent);
+}
+.automation-editor {
+  gap: 16px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.automation-editor .automation-line strong {
+  font-size: var(--ui-text-lg);
+}
+.automation-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 166px), 1fr));
+  gap: 14px;
+}
+.automation-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  font-weight: 600;
+  gap: 7px;
+}
+.automation-field .input {
+  font-weight: 400;
+  font-size: var(--ui-text-md);
+}
+.automation-field textarea.input {
+  height: auto;
+  resize: vertical;
+  padding: 10px 12px;
+  min-height: 100px;
+  line-height: 1.65;
+}
+.automation-field + .automation-note,
+.automation-fields + .automation-note {
+  margin-top: -9px;
+}
+.automation-actions {
+  padding: 12px 0 2px;
+  justify-content: flex-end;
+}
+.automation-actions span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.automation-row .automation-copy:disabled {
+  opacity: 1;
+}
+.automation-feedback {
+  color: var(--text-secondary);
+  font-size: var(--ui-text-sm);
+}
+.automation-remove,
+.automation-tab [role="alert"],
+.automation-editor [role="alert"] {
+  color: var(--status-danger);
+  margin-inline-end: auto;
+}
+@container (max-width: 490px) {
+  .automation-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .automation-row .automation-copy {
+    min-width: calc(100% - 34px);
+  }
+  .automation-row > :last-child:not(.automation-copy, svg) {
+    margin-inline-start: 28px;
+  }
+  .automation-templates .automation-copy {
+    min-width: 0;
+  }
+  .automation-actions span {
+    flex-basis: 100%;
+  }
+}

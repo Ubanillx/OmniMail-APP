@@ -79,12 +79,7 @@ export function useGlobalShortcuts(handlers: ShortcutHandlers) {
         handlers.onToggleAi();
         return;
       }
-      if (e.altKey && lower === "a") {
-        e.preventDefault();
-        handlers.onToggleAi();
-        return;
-      }
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !e.defaultPrevented) {
         handlers.onEscape();
         return;
       }

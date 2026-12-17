@@ -3,6 +3,8 @@ export const sidebarAccounts = {
   expandAccountsAria: "Expand email accounts list",
   accountsHasIssueAria: "Some accounts have connection or auth issues",
   clearAccountFilterAria: "Clear account filter and view all accounts",
+  settings: "Settings",
+  workspaceAccounts: "{count} accounts",
   collapseTip: "Collapse sidebar",
   expandTip: "Expand sidebar",
   resizeAria: "Resize left sidebar",

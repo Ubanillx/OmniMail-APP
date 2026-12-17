@@ -21,21 +21,34 @@
     color var(--dur-instant);
 }
 .space-trigger {
-  font-weight: 600;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  font-weight: 550;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: transparent;
   color: var(--text-ink);
+}
+.space-symbol {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  font-size: var(--ui-text-sm);
+  font-weight: 600;
+  color: var(--text-ink);
+}
+.space-popup .space-symbol {
+  width: 29px;
+  height: 29px;
 }
 .space-trigger .truncate,
 .space-option .truncate {
   flex: 1;
   min-width: 0;
 }
-.space-trigger .space-symbol,
 .space-lock {
   color: var(--text-secondary);
-}
-.space-lock {
   display: inline-flex;
 }
 .space-chevron {
@@ -57,18 +70,20 @@
   color: var(--control-ink);
   background-color: var(--control-hover);
 }
-.space-trigger[aria-expanded="true"]:enabled,
-.space-option:is([aria-checked="true"], [aria-current="true"]) {
+.space-trigger[aria-expanded="true"]:enabled {
+  background: var(--control-hover);
+}
+
+.space-option[aria-current="true"] {
   font-weight: 600;
   color: var(--nav-ink);
   background-color: var(--nav-selected);
 }
-.space-trigger[aria-expanded="true"] svg,
 .space-check {
   color: var(--brand-accent);
   stroke-width: 2;
 }
-.space-option:is([aria-checked="true"], [aria-current="true"]):hover {
+.space-option[aria-current="true"]:hover {
   background-color: color-mix(
     in srgb,
     var(--nav-selected),

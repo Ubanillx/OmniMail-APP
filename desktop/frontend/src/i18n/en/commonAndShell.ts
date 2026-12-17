@@ -172,8 +172,6 @@ export const sidebar = {
   iconRailAria: "Compact navigation rail",
   openDrawerTip: "Open navigation & accounts drawer",
   railAddAccount: "Add",
-  railAccountsCount: "{count} acct",
-  railSwitchAccountsTip: "View and switch accounts",
   railSwitchProfileTip: "Switch workspace, current workspace: {name}",
   switchProfileAria: "Switch local workspace",
   drawerAria: "Navigation drawer",

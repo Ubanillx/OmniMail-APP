@@ -101,16 +101,16 @@ export const toasts = {
   savedSignatureConfig: "Signature saved",
   ruleExecutedTitle: "Rule “{name}” completed",
   ruleExecutedDetail:
-    "Matched and processed {count, plural, one {# inbox message} other {# inbox messages}}",
+    "Processed {count, plural, one {# matching email} other {# matching emails}} in your inbox",
   runRuleFailed: "Failed to run rule",
   autoReplySavedTitle: "Auto-reply settings saved",
   autoReplyActiveDetail:
     "Replies will follow the selected schedule and recipient rules.",
   autoReplyInactiveDetail: "Auto-reply is currently turned off",
   saveFailedGeneric: "Save failed",
-  clearedAttCacheTitle: "Cleared local attachment cache ({size} freed)",
+  clearedAttCacheTitle: "Freed {size} from the attachment cache",
   clearedAttCacheDetail:
-    "Message bodies are kept. Download attachments again when needed.",
+    "Original emails are safe. You can retrieve attachments again.",
   clearAttCacheFailed: "Failed to clear attachment cache",
   connectSaveAccountFailed: "Failed to connect or save account",
   copiedAuthUrl: "Copied authorization URL",

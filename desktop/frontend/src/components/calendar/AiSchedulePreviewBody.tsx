@@ -15,7 +15,7 @@ export function AiScheduleLoadingCard() {
     >
       <div className="cal-ai-loading-row">
         <span className="cal-ai-spin" aria-hidden="true">
-          <Icon name="sparkle" size={15} />
+          <Icon name="omniAi" size={17} />
         </span>
         <div className="cal-ai-loading-copy">
           <strong>{t("calendar.extracting")}</strong>

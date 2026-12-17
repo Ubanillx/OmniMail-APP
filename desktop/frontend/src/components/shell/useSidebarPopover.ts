@@ -24,7 +24,7 @@ function sidebarGeometry(
   placement: Placement,
 ): SidebarGeometry {
   const anchor = button.getBoundingClientRect();
-  const width = 220;
+  const width = placement === "right-start" ? 220 : 248;
   const fitsRight = anchor.right + width + 16 <= window.innerWidth;
   if (placement === "right-start" && fitsRight) {
     const left = anchor.right + 6;
@@ -54,15 +54,11 @@ function sidebarGeometry(
       left: anchor.right + 6,
       bottom: window.innerHeight - anchor.bottom,
       width,
-      maxHeight: Math.min(320, anchor.bottom - 12),
+      maxHeight: Math.min(400, anchor.bottom - 12),
       side: "right",
     };
   }
-  return computePopoverGeometry(
-    button,
-    260,
-    placement === "vertical" ? 0 : width,
-  );
+  return computePopoverGeometry(button, 300, width, 400);
 }
 
 export function useSidebarPopover(enabled: boolean, placement: Placement) {

@@ -11,6 +11,7 @@ import {
   type BodyTranslation,
 } from "../translation/translatedText";
 import { normalizeMailHtmlColorScheme } from "./safeMailHtmlColorScheme";
+import { attachMailImageSpacing } from "./safeMailHtmlImageLayout";
 import { attachShadowImageEnhancements } from "./safeMailHtmlImages";
 import { getMailHtmlThemeCss, SHADOW_BASE_CSS } from "./safeMailHtmlStyles";
 
@@ -112,6 +113,7 @@ export function SafeMailHtmlView({
       onOpenImage,
       onRetryInlineCid,
     });
+    const detachSpacing = attachMailImageSpacing(root);
     let dismiss: (() => void) | undefined;
     const hover = (event: Event) => {
       if (
@@ -136,6 +138,7 @@ export function SafeMailHtmlView({
     return () => {
       dismiss?.();
       root.removeEventListener("pointerover", hover);
+      detachSpacing();
       detach();
     };
   }, [normalizedHtml, onOpenImage, onRetryInlineCid, t]);

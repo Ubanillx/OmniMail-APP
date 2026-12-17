@@ -144,21 +144,20 @@ export const settingsGeneral = {
   autoAppendSignatureAria: "Automatically append signature",
   defaultSignatureAria: "Default signature",
   saveSignatureBtn: "Save signature",
-  rulesHeading: "Inbox Rules & Triage ({count})",
+  rulesHeading: "Custom rules ({count})",
   rulesDesc:
-    "Automatically label, star, archive, or sort incoming mail by sender, subject, or file type",
+    "Sort, label, star, or archive mail by sender, domain, subject, or file type.",
   newRuleBtn: "New Rule",
   allAccountsBadge: "All accounts",
   runNowBtn: "Run now",
   conditionLabel: "When: ",
   actionLabel: "Then: ",
   ruleHitsRow:
-    "{hits, plural, one {# match} other {# matches}} in last 7d · {status}",
+    "{hits, plural, one {# match} other {# matches}} in the last 7 days · {status}",
   ruleStatusActive: "Active",
   ruleStatusPaused: "Paused",
-  rulesEmptyTitle: "No inbox triage rules yet",
-  rulesEmptyDesc:
-    "Create a rule to automatically label, archive, star, or mute incoming mail by sender, domain, or subject.",
+  rulesEmptyTitle: "No custom rules yet",
+  rulesEmptyDesc: "Choose which messages to match and how to handle them.",
   autoReplyEnableTitle: "Automatic replies",
   autoReplyEnableDesc:
     "Reply to eligible senders during the selected time period.",

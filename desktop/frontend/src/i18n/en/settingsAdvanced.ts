@@ -11,15 +11,35 @@ export const settingsAdvanced = {
   aiEnableDesc: "Summarize messages, ask questions or draft replies.",
   aiAutoSummarizeTitle: "Summarize messages when opened",
   aiAutoSummarizeDesc:
-    "Only when the AI panel is open. Sensitive and previously summarized messages are skipped.",
+    "Expand Summary in the reader to summarize subsequent emails. Collapse it to pause. Sensitive and summarized emails are skipped.",
   aiAutoSummarizeFootnote:
     "Automatic summaries send message content to the selected model without asking each time.",
   aiConfirmEachTimeTitle: "Confirm what to share before each manual request",
   aiConfirmEachTimeDesc:
     "Review the message content and chat history before sending.",
-  aiIncludeSubjectTitle: "Include the subject",
-  aiIncludeSubjectDesc:
-    "Only the body is included by default. Attachments and file names are excluded.",
+  aiSharingTitle: "What Omni AI can use",
+  aiSharingHint:
+    "Omni AI uses the current email body. Your choices are saved automatically for this workspace.",
+  aiSharingNames: "Contact names",
+  aiSharingHeaders: "Message headers",
+  aiSharingNameHint:
+    "Uses contact names when available, then the display names in the email.",
+  aiSharingHistoryHint:
+    "For follow-ups only. Include up to 3 recent exchanges for this email with the same sharing choices.",
+  aiSharingScopeNote:
+    "Applies to summaries, drafts, analysis, Q&A and event extraction. Selected headers exclude addresses, Bcc and attachments.",
+  aiSharingBase: "Email body",
+  aiShareQuestion: "Your question",
+  aiShareCalendar: "Received time and time zone",
+  aiShareSameHistory: "Up to 3 previous exchanges with the same scope",
+  aiShareAnalysis: "Analysis request",
+  aiShareSenderAndAttachments: "Subject",
+  aiShareSenderName: "Sender name",
+  aiShareRecipientNames: "Recipient names",
+  aiShareCcNames: "Cc names",
+  aiShareSentAt: "Sent date and time",
+  aiSharePriority: "Priority",
+  aiShareChatHistory: "Recent Q&A",
   aiSavePrivacyFailed: "Unable to save AI privacy settings — please retry",
   aiByokSection: "Model and API key",
   aiBadgeModelsLoaded: "{count} models available",
@@ -122,19 +142,16 @@ export const settingsAdvanced = {
   privacyWipeDesc:
     "Irreversibly clears local cache, rules, contacts, and account configs (server mail untouched)",
   privacyWipeBtn: "Wipe local data",
-  storageDirTitle: "Local Data Directory",
+  storageDirTitle: "Local data folder",
   storageBootstrapSub: "{free} available",
   storageOpenDirBtn: "Open folder",
   storageMigrateDirBtn: "Migrate directory",
-  storageCasTitle: "Storage usage",
-  storageBreakdownSub:
-    "Mail index {db} · Messages {raw} · Attachments {attachments}",
-  storageFallbackSub: "Includes messages, attachments and the search index.",
+  storageCasTitle: "Space used",
   storageClearCacheBtn: "Clear attachment cache",
   storageQuotaTitle: "Attachment cache limit",
   storageQuotaDesc:
-    "When the limit is reached, the least recently used attachments are cleared first.",
-  storageQuotaAria: "Attachment offline cache limit",
+    "If the cache exceeds the limit, the least recently used copies go first.",
+  storageQuotaAria: "Attachment cache limit",
   storageBackupTitle: "Backup and export",
   storageBackupDesc:
     "Back up this workspace or export the inbox as an .mbox file.",

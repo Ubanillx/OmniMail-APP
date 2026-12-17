@@ -37,6 +37,7 @@ import { AccountServerModal, DiagnosticsModal } from "./OpsModals";
 import { ProfileManageModal } from "./ProfileManageModal";
 import { RuleEditorModal } from "./RuleEditorModal";
 import { SnoozeModal } from "./SnoozeModal";
+import { ReplyReminderModal } from "../mail/followup/ReplyReminderModal";
 import { UpdateFlowModal } from "./UpdateFlowModal";
 
 function renderModal(
@@ -53,6 +54,8 @@ function renderModal(
           key={`${ov.tab}:${ov.accountId ?? ""}:${ov.focusProxy ? "1" : "0"}`}
           initialTab={ov.tab}
           initialAccountId={ov.accountId}
+          automationSender={ov.automationSender}
+          automationHistory={ov.automationHistory}
           focusProxy={ov.focusProxy}
         />
       );
@@ -81,6 +84,8 @@ function renderModal(
       );
     case "snooze":
       return <SnoozeModal mailIds={ov.mailIds} />;
+    case "reply-reminder":
+      return <ReplyReminderModal key={ov.mail.id} mail={ov.mail} />;
     case "label-manage":
       return <LabelManageModal mailIds={ov.mailIds} />;
     case "manage-folder":

@@ -42,6 +42,7 @@ func DefaultAppSettings() AppSettings {
 		AiBaseURL:                     "https://api.openai.com/v1",
 		AiApiKeyMasked:                "",
 		AiIncludeSenderAndAttachments: false,
+		AiIncludeChatHistory:          true,
 		BlockRemoteImages:             true,
 		PhishingCheckEnabled:          true,
 		LocalEncryptionEnabled:        true,
@@ -154,9 +155,7 @@ func ApplySettingsPatch(cur AppSettings, p AppSettingsPatch) AppSettings {
 	if p.AiBaseURL != nil {
 		out.AiBaseURL = *p.AiBaseURL
 	}
-	if p.AiIncludeSenderAndAttachments != nil {
-		out.AiIncludeSenderAndAttachments = *p.AiIncludeSenderAndAttachments
-	}
+	applyAiSharingPatch(&out, p)
 	if p.BlockRemoteImages != nil {
 		out.BlockRemoteImages = *p.BlockRemoteImages
 	}
@@ -174,7 +173,7 @@ func ApplySettingsPatch(cur AppSettings, p AppSettingsPatch) AppSettings {
 		}
 		out.AutoReply = nextAR
 	}
-	if p.AttachmentCacheLimitGb != nil && *p.AttachmentCacheLimitGb >= 0.2 && *p.AttachmentCacheLimitGb <= 100 {
+	if p.AttachmentCacheLimitGb != nil && (*p.AttachmentCacheLimitGb == 0 || *p.AttachmentCacheLimitGb >= 0.2 && *p.AttachmentCacheLimitGb <= 100) {
 		out.AttachmentCacheLimitGb = *p.AttachmentCacheLimitGb
 	}
 	if p.McpEnabled != nil {

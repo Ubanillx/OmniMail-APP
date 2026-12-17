@@ -73,7 +73,7 @@ export function ChatComposerInlineAi() {
     <div className="chat-inline-ai-card" aria-live="polite">
       <div className="chat-inline-ai-head">
         <div className="row" style={{ gap: 6 }}>
-          <Icon name="sparkle" size={13} />
+          <Icon name="omniAi" size={16} />
           <strong style={{ fontSize: 12 }}>{t("chat.inlineAiTitle")}</strong>
         </div>
 

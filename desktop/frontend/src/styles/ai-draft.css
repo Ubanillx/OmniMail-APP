@@ -1,13 +1,9 @@
-.ai-draft-actions,
-.ai-draft-head {
+.ai-draft-actions {
   flex-wrap: wrap;
 }
 
-.ai-draft-actions > :first-child {
-  flex: 1;
-}
-
 .ai-draft-language {
+  align-self: flex-start;
   display: flex;
   gap: 2px;
   padding: 2px;

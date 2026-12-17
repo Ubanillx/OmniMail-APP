@@ -5,6 +5,7 @@ import { useI18n } from "../../i18n";
 import { profileApi } from "../../services/backendClient";
 import { useApp } from "../../state/AppContext";
 import type { AppSettings } from "../../types/settings";
+import { AiSharingSettings } from "./ai/AiSharingSettings";
 import { AiProviderCard } from "./ai/AiProviderCard";
 import { LocalAgentEnginesCard } from "./ai/LocalAgentEnginesCard";
 import { OtpExtractCard } from "./ai/OtpExtractCard";
@@ -84,18 +85,10 @@ export function AiSettingsTab({
                 void savePrivacy({ aiRequireConfirmEachTime: v })
               }
             />
-            <SwitchRow
-              heading={t("settings.aiIncludeSubjectTitle")}
-              desc={t("settings.aiIncludeSubjectDesc")}
-              checked={s.aiIncludeSenderAndAttachments}
-              disabled={saving}
-              onChange={(v) =>
-                void savePrivacy({ aiIncludeSenderAndAttachments: v })
-              }
-            />
           </>
         )}
       </div>
+      <AiSharingSettings settings={s} saving={saving} onSave={savePrivacy} />
       <SettingsGroup
         title={t("settings.aiByokSection")}
         icon="sliders"

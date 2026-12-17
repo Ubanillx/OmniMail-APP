@@ -1,3 +1,4 @@
+import { AddEventToConversation } from "../ai/references/AddToConversation";
 import { TodoCheck } from "../todo/TodoCheck";
 import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
@@ -134,6 +135,7 @@ export function CalendarDetails({
           {(event.meetingLink ||
             (event.messageId && event.source !== "ai_extracted")) && (
             <div className="cal-action-group cal-hero-actions">
+              <AddEventToConversation event={event} />
               {event.method !== "CANCEL" && (
                 <CalendarJoinActions
                   link={event.meetingLink}

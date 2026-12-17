@@ -167,7 +167,7 @@ export function ComposeToolbar(props: ComposeToolbarProps) {
           composeStore.updateDraft({ inlineAiOpen: !draft.inlineAiOpen })
         }
       >
-        <Icon name="sparkle" size={13} />
+        <Icon name="omniAi" size={15} />
         {t(draft.inlineAiOpen ? "compose.hideInlineAi" : "compose.inlineAiCta")}
       </Button>
     </div>

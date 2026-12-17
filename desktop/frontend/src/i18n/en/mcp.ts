@@ -1,6 +1,9 @@
 import type { mcp as zhMcp, mcpErrors as zhMcpErrors } from "../zh/mcp.ts";
 
 export const mcp = {
+  permAttachments: "Attachment content and inline images",
+  permKnowledge: "Knowledge files",
+  permBusiness: "Rules, labels, and business status",
   navRunningPill: "On",
   navPausedPill: "Paused",
   badgeRunning: "Running",
@@ -21,7 +24,7 @@ export const mcp = {
   pauseReceiveBtn: "Pause",
   resumeReceiveBtn: "Resume",
   clientsSectionTitle: "Authorized Client Keys",
-  clientsCountBadge: "{count} active · SHA-256 only",
+  clientsCountBadge: "{count} active keys",
   newKeyPrimaryBtn: "+ New Key",
   emptyClientsHint:
     "No client keys yet. Click “+ New Key” to connect Claude Code, DeepSeek Harness, Codex, or Cursor.",
@@ -113,7 +116,7 @@ export const mcp = {
     "Changes apply immediately without rotating your existing token",
   modalCreatedHeading: "Client Key Generated · Quick Setup Snippet",
   modalCreatedSub:
-    "Plaintext token is shown once; only its SHA-256 hash is stored locally",
+    "Shown once. Quick setup protects the key with the operating system.",
   boundWorkspacePill: "Workspace Bound",
   presetLabel: "Client Preset",
   presetClaudeCode: "Claude Code",

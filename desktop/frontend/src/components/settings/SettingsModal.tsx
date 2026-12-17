@@ -14,6 +14,7 @@ import { FadeScroll } from "../common/scroll-fade/FadeScroll";
 import { AccountsTab } from "./AccountsTab";
 import { AiSettingsModeBadge, AiSettingsTab } from "./AiSettingsTab";
 import { AutoReplyTab } from "./AutoReplyTab";
+import { AutomationTab } from "./automation/AutomationTab";
 import { ComposeTab } from "./ComposeTab";
 import { GeneralTab } from "./GeneralTab";
 import { PrivacyTab } from "./PrivacyTab";
@@ -29,10 +30,14 @@ import { getSettingsNav } from "./settingsNav";
 export function SettingsModal({
   initialTab,
   initialAccountId,
+  automationSender,
+  automationHistory,
   focusProxy,
 }: {
   initialTab: SettingsTabId;
   initialAccountId?: string;
+  automationSender?: string;
+  automationHistory?: boolean;
   focusProxy?: boolean;
 }) {
   const { workspace } = useApp();
@@ -44,6 +49,7 @@ export function SettingsModal({
     initialAccountId,
   );
   const [aiTarget, setAiTarget] = useState<"otp" | "model">();
+  const [sender, setSender] = useState(automationSender);
   const [query, setQuery] = useState("");
   const navItems = getSettingsNav(t);
   const visibleTabs = navItems.filter((item) =>
@@ -72,6 +78,19 @@ export function SettingsModal({
         return <ComposeTab />;
       case "rules":
         return <RulesTab />;
+      case "automation":
+        return (
+          <AutomationTab
+            key={workspace.activeProfileId}
+            sender={sender}
+            initialHistory={automationHistory}
+            accountId={initialAccountId}
+            onConnect={() => {
+              setSender(undefined);
+              setTab("mcp");
+            }}
+          />
+        );
       case "auto-reply":
         return <AutoReplyTab />;
       case "ai":
@@ -122,6 +141,7 @@ export function SettingsModal({
           visibleTabs={visibleTabs}
           onQueryChange={setQuery}
           onSelectTab={(nextTab) => {
+            setSender(undefined);
             setAiTarget(undefined);
             setTab(nextTab);
             if (nextTab !== "accounts") setAccountId(undefined);

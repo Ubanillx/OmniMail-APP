@@ -47,6 +47,18 @@ export function ReaderMoreMenu({
         }),
     },
     {
+      label: t("automation.fromSender"),
+      icon: "zap",
+      disabled: !mail.senderEmail,
+      onSelect: () =>
+        workspace.setOverlay({
+          type: "settings",
+          tab: "automation",
+          accountId: mail.accountId,
+          automationSender: mail.senderEmail,
+        }),
+    },
+    {
       label: t("reader.moreViewSource"),
       icon: "code",
       onSelect: () =>

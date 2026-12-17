@@ -1,4 +1,9 @@
 import { folders } from "./en/folders.ts";
+import { automation } from "./en/automation.ts";
+import { mailWorkflow } from "./en/mailWorkflow.ts";
+import { collab } from "./en/collab.ts";
+import { agentTools } from "./en/agentTools.ts";
+import { codexUi } from "./en/codexUi.ts";
 import { addAccountPicker } from "./en/addAccountPicker.ts";
 import { agentCopilot } from "./en/agentCopilot.ts";
 import { chat } from "./en/chat.ts";
@@ -42,6 +47,8 @@ import type { zhCN } from "./zhCN.ts";
 import { calendarEN } from "./calendar.ts";
 
 export const enUS = {
+  automation,
+  mailWorkflow,
   folders,
   calendar: calendarEN,
   common,
@@ -72,6 +79,9 @@ export const enUS = {
     ...aiSensitiveGuard,
   },
   agentCopilot,
+  agentTools,
+  collab,
+  codexUi,
   compose: {
     ...compose,
     ...composeInlineAi,

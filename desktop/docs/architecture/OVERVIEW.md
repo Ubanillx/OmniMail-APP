@@ -21,6 +21,15 @@
 - `MailService` 复用账户连接和代理进行目录操作。移动时事务内复核账户和目标，更新位置并写入 `imap_op_queue`。优先使用 `UID MOVE`，仅在支持 UIDPLUS 时使用复制及定向清除。移动成功后按 UID 映射重绑后续操作，缺失映射时等待目标同步按邮件标识认领。
 - `internal/rules` 对增量来信使用显式移动规则。邮件、命中记录和队列同事务提交。手动运行与预览共用当前工作空间已同步收件箱的匹配逻辑，按账号作用域过滤。重试耗尽后回退位置并通过 `MailDelta` 更新列表和未读数。详见[操作与视觉规范](../product/INBOX_FOLDERS.md)。
 
+- SQLite v29 的 `smart_filing` 按账户保存收发开关和发信启用时间。`internal/mailfolders.Match` 在本机对目录名、主题和去引用后的正文片段做 NFKC 归一化匹配。智能归类复用检索预览、IMAP 操作队列与冲突回退。本机发送镜像绑定服务器 UID 时与入队一起提交。
+
+### 历史邮件、图片与未回复提醒
+
+- SQLite v29 为列表增加按接收时间和邮件 ID 排序的复合索引。v31 的 `mail_folder_counts` 按账户、文件夹、未读和星标聚合，首次从存量邮件回填，以触发器同步增删和状态变化。导入按条数和正文大小分批写入，附件与原件保存在本地内容寻址存储中。旧邮件样式候选记入 `pending_html_repairs`，打开原信时读取对应原件。读取失败时保留标记。
+- 附件缓存按文件哈希去重。配额清理和手动清理共用同一条路径，保护内嵌图、草稿引用和无法再次获取的附件。缓存配额为零表示不限。可在「设置 → 存储与数据」查看工作空间的实际占用。
+- 阅读器限制图片可视宽度。写信编辑器通过单次事务批量调整本地正文图，保留引用、签名和图片源文件。构建 MIME 时只为宽于 640 像素且无指定宽度的正文内嵌图补充兼容宽度。
+- SQLite v29 的 `reply_reminders` 以原信为键，按本机日历日存储到期时间。发送成功的回复和同账户已发副本的精确回复关系写入 `answered_messages` 并清除提醒。系统通知和应用内提示分别通过 `notified_at` 和 `shown_at` 去重。工作台先订阅事件再加载列表，即使后台在启动时已处理到期项，首次加载仍能领取应用内提示。
+
 ### 未读状态与通知
 
 - SQLite v6 为未读作用域和 IMAP 待写回队列建立索引。全部已读在同一事务内选取实际未读 ID、更新邮件、重算会话并入队；撤销只针对返回的 ID。未确认的小批操作在事务内复核 50 封阈值，避免并发收信绕过确认。
@@ -47,7 +56,8 @@ React 19 工作台 (src/services/backendClient.ts)
 - **AI 邮件上下文与本地问答**：阅读区只提取当前邮件正文，可选附带主题；不读取邮件头、附件文件、文件名或预览。提问可附带本封邮件在同一隐私范围下的近期问答；旧版可能包含附件上下文的问答可在本地查看，但不自动重发。问答在流式生成成功后以整轮形式写入当前工作空间的 `ai_insights`，每封邮件保留最近 10 轮，写入后才发出完成事件。
 - **保真邮件翻译**：阅读器独立授权，由 Go 直连默认免密翻译或用户选定的 BYOK 模型。两种引擎均执行敏感邮件分级守卫（高危钓鱼、PEM 私钥、垃圾箱/回收站及手动禁读永久硬拦截；验证码/密码重置软拦截允许用户单封脱敏放行并在发送前强制将验证码替换为 `[REDACTED_CODE]`，保留原文片段键用于 DOM 映射；含 `List-Unsubscribe` 等标准邮件头的订阅周报与纯概念提及长文不误判），仅按批发送当前邮件的可见文字和可选主题，不传 HTML、图片和附件。免费引擎强制脱敏，单批默认超时 8 秒；超时、短期限流和临时服务错误最多退避重试一次，`Retry-After` 超过 3 秒则提示稍后重试。设计稿的默认端点值 `https://api.bilibili.com/x/intl/translate/v2` 是预设标识，实际使用[官方 Index-Translate 公开接口](https://github.com/bilibili/Index-Translate/blob/main/README_zh.md#推理)；自定义端点不跨服务回退且不跟随重定向。
 - **翻译检查点**：空间 SQLite v5 的 `mail_translations` 按邮件、目标语言、引擎及是否包含主题隔离，邮件删除时级联清理。旧库中同号的邮件修复记录迁入独立的 `mail_repair_history`。回填前检查内容摘要及敏感守卫，不恢复上次的临时放行。启动先报告去重后的总条数与已完成数，只把缺失段落交给引擎；每批校验、提交后经 Wails 推送增量。阅读器按工作空间、邮件和请求匹配，只更新文本，不注入模型生成的 HTML；取消保留已提交批次，完整命中不访问引擎。
-- **Omni AI 邮件摘要与拟稿**：独立 Wails 入口均读取原文；摘要用界面语言，拟稿默认用原文语言，可在外文邮件选择中文。SQLite 分别合并两类字段，不覆盖对话，且仅摘要事务设置已摘要标记。阅读自动摘要默认关闭；开启后仅在显式打开邮件且面板展开时查缓存并防抖触发，不监听同步事件。仅自动纯摘要跳过逐次确认，仍强制执行总开关、敏感邮件守卫（自动摘要永不绕过软/硬拦截；手动摘要、拟稿与追问支持会话级单封脱敏放行并随时撤销，放行时无视本机 Ollama 豁免强制打码验证码）、正文裁剪和云端脱敏；拟稿与追问从不自动调用。
+- **Omni AI 邮件摘要与拟稿**：独立 Wails 入口均读取原文；摘要用界面语言，拟稿默认用原文语言，可在外文邮件选择中文。SQLite 分别合并两类字段，不覆盖对话，且仅摘要事务设置已摘要标记。`ReaderAi` 在主题下承载单封操作，`MailQuestion` 挂载到阅读区浮层。阅读自动摘要默认关闭，启用并展开摘要后对随后显式打开的邮件先查缓存、再防抖 300 ms。快捷分析使用 `AskMailStream` 的 `analysisOnly` 模式，跳过历史加载和问答写入。常规问答继续按邮件保存。仅自动纯摘要跳过逐次确认，仍强制执行总开关、敏感邮件守卫（自动摘要永不绕过软/硬拦截；手动摘要、拟稿与追问支持会话级单封脱敏放行并随时撤销，放行时无视本机 Ollama 豁免强制打码验证码）、正文裁剪和云端脱敏；拟稿与追问从不自动调用。
+- **Omni AI 共享范围**。工作空间 `settings.json` 持久化字段开关，`aiIncludeSenderAndAttachments` 继续仅表示主题。Go 在单封隐私检查通过后按需匹配联系人主地址、别名及邮件显示名，收件、抄送各最多读取前 50 项，姓名限 80 字符。优先级限高、普通、低。`AskMailStream` 按共享范围筛选历史，旧版仅有主题标记的问答按旧范围匹配。手动写信、翻译、验证码和智能体使用各自的数据路径。
 - **通讯录重复审阅**：同名、`+alias` 分组仅作为候选，组标识绑定当前成员；忽略结果和 `contact_aliases` 均保存在当前工作空间。批量合并在单个事务内重验候选、迁移备用邮箱并更新主联系人，不修改邮件。往来历史按主邮箱与备用邮箱精确匹配邮件参与者，新邮件同步优先更新备用邮箱的归属联系人。
 - **邮件阅读与首次同步状态**：阅读器使用后端合并空间级配置、单封放行和钓鱼风险后的实际图片策略。授权码、手动 IMAP、浏览器 OAuth（收到回调即自动收起）及 WorkBuddy / Muse 智能体邮箱接入均统一汇入右下角 `ConnectSyncDock` 悬浮进度区，后台异步完成握手核验与首次拉取；OAuth 回调入库前强制复核发起时的活跃空间 ID 防跨空间写串，协议探测失败按 `failurePhase` 与 `actionKind` 精确区分配置缺失、浏览器取消与协议握手被拒（保持已授权步骤绿态并提供开启 IMAP / 管理微软主别名直达外链）；连接失败常驻支持点击回填原表单、证书指纹或完整 4 步探测报告，首次同步完成 3.5 秒自然淡出，敏感草稿凭据仅驻留内存并在入库、关闭或切空间/锁屏时立即清零。
 - **Outlook 授权码兑换与 IMAP 诊断**：兑换授权码时显式重申浏览器已请求的权限，继续用 PKCE 且不提交客户端密钥。IMAP 失败步骤将排查建议与脱敏、限长的协议详情分开显示；开启 IMAP 是排查选项，不代表读到了邮箱端的开关状态。微软返回 `User is authenticated but not connected` 时，用户可确认主邮箱地址；兼容路径携带 `login_hint`、仅请求邮件与离线权限，并用该邮箱完成 IMAP/SMTP 核验，不依赖 ID Token 推断邮箱地址。
@@ -65,6 +75,22 @@ React 19 工作台 (src/services/backendClient.ts)
 - **滚动视口**：固定高度容器为长内容保留独立纵向滚动区。`FadeScroll` 在内容溢出时显示悬浮滑块，支持滚轮、键盘、点击轨道和拖动。`ResizeObserver` 跟踪内容与视口变化。独立列表和 `FadeTextarea` 文本域使用原生滚动条，底部渐隐只在下方还有内容时出现。
 - **Muse Mail 独立网页登录与只读边界**：`MuseMailService` 与 `internal/musemail` 独立于常规 IMAP/OAuth 体系运行。Windows 侧创建独占临时用户数据目录的原生沉浸暗色 WebView2 登录宿主（DWM 暗色标题栏/圆角、顶部 `30px` 原生 GDI 安全信任条、DPI 感知 `480×680` 智能偏左定位），禁用主机桥接、WebMessage 与 DevTools，按固定 HTTPS 官方认证域白名单限制导航，并通过轻量本地 Cookie 探测识别 `hatch_sess` 就绪后自动触发单次验证与自动关窗；Go 侧通过显式限定 `http/1.1` ALPN 且遵循环境变量与 Windows WinINet 注册表代理（HTTP `CONNECT` / `SOCKS5`）的 `uTLS` 拨号层，在同一 Noise XX + Protobuf WSS 连接上核验 `@muse.ai` 身份并串行执行只读白名单路由（单帧、分片聚合与累计响应边读边限），数据仅驻留当前活跃空间内存，切空间、PIN 锁屏、断开或退出时立即销毁连接、会话与临时目录，不写入 SQLite/CAS，也不进入统一收件箱、AI、规则或发件队列。
 - **WorkBuddy Agent 邮箱原生 REST 边界**：`WorkBuddyMailService` 与 `internal/workbuddymail` 通过标准库 `net/http` 完成浏览器状态轮询授权、并发单飞 `401` 刷新重试、每日配额响应头提取、`bluemonday` HTML 净化、两步 `confirmation_token` 删除与 25MB 上限 Base64 流式附件解码另存；Token 套件仅加密保存在当前空间的 `secrets.vault`，不写入 `accounts` 表或 SMTP 发件通道。
-- **本地 HTTP MCP 服务与发信审批边界**：`McpService` 与 `internal/mcpserver` 基于标准库 `net/http` 仅监听 `127.0.0.1:<port>` 提供 MCP Streamable HTTP（`2025-03-26` / `2024-11-05`）接口，严格校验 `Host`/`Origin` 防 DNS Rebinding、限制单请求体 `1 MiB`，并以常量时间比对绑定活跃空间的 `SHA-256` 密钥哈希（SQLite v8 `mcp_clients`）；空间非活跃、PIN 锁屏或紧急暂停时立即熔断拒绝。14 个 V1 工具严格排除 `MuseMail` 内存会话与任意本地路径挂附件，仅返回净化纯文本并对主题摘要与正文统一执行 `ClassifySensitiveMail`（硬拦截屏蔽、软拦截默认 `RedactOTPValues` 打码）；`send_draft` 按策略进入 `mcp_send_approvals`（10 分钟桌面审批卡 `McpSendApprovalDock`）或受每小时配额限制的受控直发，入队统一复用 `outbox_jobs` 且强制保留不少于 10 秒撤销窗口与无正文系统通知，`mcp_audit_logs` 仅保留最近 500 条脱敏摘要。
+- **本地 HTTP MCP 服务与发信审批边界**：`McpService` 与 `internal/mcpserver` 基于标准库 `net/http` 仅监听 `127.0.0.1:<port>` 提供 MCP Streamable HTTP（`2025-03-26` / `2024-11-05`）接口，严格校验 `Host`/`Origin` 防 DNS Rebinding、限制单请求体 `1 MiB`，并以常量时间比对绑定活跃空间的 `SHA-256` 密钥哈希（SQLite v8 `mcp_clients`）；空间非活跃、PIN 锁屏或紧急暂停时立即熔断拒绝。外部 V1 工具严格排除 `MuseMail` 内存会话与任意本地路径挂附件，仅返回净化纯文本并对主题摘要与正文统一执行 `ClassifySensitiveMail`（硬拦截屏蔽、软拦截默认 `RedactOTPValues` 打码）；`send_draft` 按策略进入 `mcp_send_approvals`（10 分钟桌面审批卡 `McpSendApprovalDock`）或受每小时配额限制的受控直发，入队统一复用 `outbox_jobs` 且强制保留不少于 10 秒撤销窗口与无正文系统通知，`mcp_audit_logs` 仅保留最近 500 条脱敏摘要。
 - **本机集成密钥与 API 边界**：SQLite v17 为 `mcp_clients` 新增接入方式及显式全邮箱标志。`/api/v1` 与 `/mcp` 同端口、共用鉴权和读取逻辑，但校验密钥入口；MCP 按授权筛选工具。元数据检索不会读正文命中或返回摘要，会话在查询和去重前按账号边界收窄。通讯录作为空间级资源单独授权；HTTP API 无任何写入接口。
 - **多智能体统一驱动与会话临时 MCP 遥控边界**：SQLite v20 新增 `agent_sessions` 与 `agent_turns` 按空间保存多轮对话与工具轨迹，`AppSettings` 扩展 `agentActiveEngine`、`agentCredentialMode` 与严格拒绝根盘/UNC/敏感系统目录的 `agentKnowledgeDir`。`internal/agentharness` 通过 `CodexDriver`（`codex app-server` JSON-RPC）、`AntigravityDriver`（`agy acp` 协议自动拒绝非 `omnimail` 权限请求）与 `ClaudeDriver`（`claude -p stream-json` + `--strict-mcp-config` 0600 临时配置与原生写盘/Shell 工具黑名单）统一纳管子进程，Windows 绑定 `JobObject`（`KILL_ON_JOB_CLOSE` + `CREATE_NO_WINDOW`）、Unix 启用独立进程组并将 `cwd` 锁定于只读知识库或空沙箱目录。每轮对话由 `mcpserver.IssueInternalAgentTurnLease` 签发纯内存临时 Bearer 令牌（外置 `McpEnabled=false` 时自动在 `127.0.0.1:0` 拉起仅接受临时令牌的内部回环监听，不放行外部持久密钥；切空间/锁屏/回合结束瞬时吊销），固定强制 `AllowOTPPlaintext=false` 与 `SendPolicyApproval`，并通过新增 `get_workspace_context`、`ui_navigate`、`ui_open_compose_prefill`、`ui_highlight_messages`、`list_calendar_events`、`upsert_calendar_event` 六项工具配合 `useAgentUiBridge` 完成跨屏可视化协同与全量审计。
+
+### 桌面智能体资料与协作窗
+
+- 当前工作空间的临时会话按需读取全部业务类别。工具目录与实际查询复用权限判断。`read_business_data` 使用固定字段和参数化条件，支持按资源、邮箱、ID 和游标读取。外部连接另行签发权限。
+- `SearchReferences` 提供本地候选，发给驱动的引用只携带类型、ID 和必要的邮箱标识。普通发起和排队提交均使用本轮快照，手动选择优先于当前视图。`SteerWithReferences` 可向运行中的 Codex 补充新目标。
+- 邮件附件按记录 ID 解析归属，复用附件缓存、原始邮件及 IMAP/JMAP 下载通道。`internal/documentread` 在本地提取文字，支持按字符续读和文件摘要校验。图片可按原始坐标裁剪，其他文件可按字节续读。知识库使用 `os.Root` 约束相对路径。
+- `omnimail:agent:activity` 按空间、会话、回合和调用 ID 在内存中传递开始、结束与有限预览。独立的 `AgentToolTrace` 记录审计状态。结束回合、锁定或切换工作空间时取消关联读取。
+- Wails 业务事件总线向主窗口定向分发事件。`/?window=agent-companion` 单独挂载轻量视图，主窗口按递增序号下发状态，展开后传递当前选中项预览和步骤列表。Go 端按调用窗口、空间生命周期和回合校验操作。窗口先隐藏，收到首帧尺寸后按显示器工作区定位并置顶。锁定或切换空间时销毁窗口，仅将拖动坐标写入 `agent-companion.json`。
+
+### Codex 会话与外部插件
+
+SQLite v27 按工作空间保存 `agent_automations` 和 `agent_automation_runs`。定时计划的推进与任务入队同事务完成。匹配的增量来信随原信入库，按任务及账户内的邮件标识去重。`AgentService` 在工作空间上下文中依次领取任务，为每次运行创建独立 Codex 会话，来信上下文固定到原信。单次超时为 15 分钟。插件工具 `propose_automation` 使用独立权限，提交的任务等待用户在桌面端确认。[自动化接入](../development/LOCAL_INTEGRATIONS.md#定时和来信自动化)
+
+`AgentService` 按当前空间的本地会话 ID 取回 Codex 线程 ID。`internal/agentharness` 按线程、回合和输出项合并流式事件。SQLite v26 新增 `agent_sessions.archived` 和 `agent_turns.progress_json`，用于保存归档状态、计划与用量。问题、补充指令等待状态和临时授权随回合结束释放。前端队列驻留在当前工作空间内存中，排队时的选中项仅绑定到本轮 MCP 授权，实际取信时重新检查邮件和邮箱权限。
+
+外部客户端由 `internal/mcpbridge` 提供本机 stdio 入口。主程序在初始化 Wails 前识别 `--omnimail-mcp-stdio`，按连接 ID 加载系统保护的授权，访问回环 MCP 服务。详细取舍见 [ADR-007](../decisions/ADR-007-local-agent-plugins.md)。

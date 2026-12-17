@@ -36,6 +36,12 @@ type PipelineHooks interface {
 	AfterMessageCommit(db *sql.DB, accountID, accountEmail, msgID, finalFolder string, parsed *mailproto.ParsedEmail, isNew, finalUnread bool, source IngestSource, suppressNotify bool)
 }
 
+// 只在增量收件入库时排队，提交成功后才唤醒智能体。
+type incomingTaskHooks interface {
+	QueueIncomingTasks(tx *sql.Tx, account, id, rfcID, sender, subject string, now int64) (bool, error)
+	WakeIncomingTasks(db *sql.DB)
+}
+
 func AppendSyncLog(
 	db *sql.DB,
 	profileDir, accountID, protocol, level, stage string,

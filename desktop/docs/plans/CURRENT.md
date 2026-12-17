@@ -2,9 +2,22 @@
 
 - **Outlook 归档迁移**。桌面端可导入 PST 目录和邮件，按需同步到 IMAP。已用三个样例和本机 IMAP 服务验证解析、补传和回读。[使用说明](../product/OUTLOOK_PST.md)
 
+- **整理与跟进**。IMAP 收发归类支持预览和分方向开关。写信支持正文多图统一缩放，待回复邮件可按天提醒。历史邮件通过 51 GiB 合成附件落盘与独立的 20 万封查询测试。[使用说明](../product/INBOX_FOLDERS.md#按文件夹名称智能归类) · [基准测试](../development/TESTING.md#历史邮件与日常操作)
+
+- **智能体自动化**。可按时间或指定发件人运行本机 Codex，兼容本机 MCP 任务提案。用户可在设置中确认任务、暂停计划及查看运行结果。[本地集成](../development/LOCAL_INTEGRATIONS.md#定时和来信自动化)
+
 - **收件箱文件夹**。侧栏和收件箱右键菜单可管理 IMAP 云端文件夹，邮件支持跨目录拖放和按发件人建规则。已有邮件可从「设置 → 收件规则」预览并确认归类。见[收件箱文件夹和自动归类](../product/INBOX_FOLDERS.md)。
 
 - **263 企业通讯录**。已接入的邮箱自动同步名单，可在同一窗口分配收件人、抄送和密送。服务暂时不可用时，仍可搜索上次同步的名单。详见[操作说明](../development/ENTERPRISE_DIRECTORY.md)。
+
+- **智能体资料协作**。输入 `@` 或使用「添加到会话」选择多个窗口和资料，自动模式在提交时固定当前对象。智能体可直接读取附件和绑定知识库，桌面协作窗独立置顶，支持展开预览、查看结果和定位原信。对话内的操作记录默认收起，待审批时自动展开。详见[本地集成](../development/LOCAL_INTEGRATIONS.md#选择资料与查看进度)。
+
+- **工作空间与导航**。点击左下角工作空间进入设置，或按 `Ctrl+,` / `Cmd+,`。左上角开关控制侧栏，窄窗口使用导航抽屉，macOS 普通窗口为系统按钮留出空间。
+
+- **Codex 与 MCP 快速接入**。顶栏显示当前智能体的图标和名称。侧栏展示连接与恢复进度，输入框上方的「MCP」可检索邮件工具和 Codex 返回的其他服务。侧栏支持原生技能、计划与用量、回合补充、追问和任务队列。会话工具支持分支、压缩、归档、恢复和分页查看 Codex 原始对话。在 AI 助手设置可按需查询 Codex 额度。外部接入支持 Codex 本地插件、Claude Code 用户级导入和通用 stdio 配置，详见[接入步骤](../development/LOCAL_INTEGRATIONS.md)。
+
+- **读信 AI 与智能体**。正文工具条原位展示摘要、拟稿和分析，集中翻译与日程入口。`Alt+A` 切换单封问答浮窗，`Ctrl+J` / `Cmd+J` 切换智能体侧栏。 AI 助手设置按工作空间保存联系人姓名、邮件头字段和近期问答共享偏好。
+
 - **桌面通用设置与日历待办**：界面语言、主题、圆角统一在设置中调整。侧栏默认在归档下方显示垃圾邮件与回收站，可改回底部。日历与待办成组显示，复用日程和完成状态。对话支持成员头像和图片缩略图，悬停显示原图，点击使用单一背景的应用内灯箱。
 
 
@@ -18,7 +31,7 @@
 
 - **macOS `mailto:` 原生协议唤起与跨端原子写信预填优化（#77）**：在 `platform_darwin.go` 补齐 `ApplicationLaunchedWithUrl`（`kAEGetURL`）与 `ApplicationOpenedWithFile` 监听并完善 `Info.plist.tmpl` 的 `mailto` / `omnimail` Scheme 声明，放宽 `mailto:` 可信长度上限至 `8192` 字节并收敛至单一 `omnimail:desktop:intent` 广播防重复建草稿；`outbox.CreateDraft` 与前端 `openPrefilledCompose` 升级为一次性原子预填 `To`/`Cc`/`Bcc`/`Subject`/`Body`（兼容 RFC 6068 编码边界、切换前自动落库未保存草稿、PIN 锁屏解锁续接与 0 邮箱引导）。
 
-- **多智能体统一接入、MCP 可视化 UI 遥控与邮件技能闭环（#66）**：已完成 SQLite v20 `agent_sessions` / `agent_turns` 迁移、按空间持久化的 `agentActiveEngine` / `agentCredentialMode` / `agentKnowledgeDir`（严格拒绝驱动器根与敏感目录）、`mcpserver` 会话级内存临时令牌 `IssueInternalAgentLease`（外置未开启时按需 `127.0.0.1:0` 内部监听、OTP 物理硬隔离、100% 人工发信审批门禁）与 6 个界面遥控及日历工具（`get_workspace_context`、`ui_navigate`、`ui_open_compose_prefill`、`ui_highlight_messages`、`list_calendar_events`、`upsert_calendar_event`）、`internal/agentharness` 三引擎沙箱驱动（`CodexDriver`、`AntigravityDriver`、`ClaudeDriver` + JobObject / 进程组与只读工作目录锁定）、以及跨全工作区常驻的「智能体协同中枢」侧栏（`Ctrl+J` / `Cmd+J`、四引擎切换、思考折叠、实时工具轨迹卡、4 个内置 `/` 邮件技能与中断按钮）、收件箱聚焦高亮横幅和「设置 → AI 助手」三引擎配置卡片，详见 [ADR-004](../decisions/ADR-004-multi-agent-copilot-mcp.md)。
+- **多智能体统一接入、MCP 可视化 UI 遥控与邮件技能闭环（#66）**：已完成 SQLite v20 `agent_sessions` / `agent_turns` 迁移、按空间持久化的 `agentActiveEngine` / `agentCredentialMode` / `agentKnowledgeDir`（严格拒绝驱动器根与敏感目录）、`mcpserver` 会话级内存临时令牌 `IssueInternalAgentLease`（外置未开启时按需 `127.0.0.1:0` 内部监听、OTP 物理硬隔离、100% 人工发信审批门禁）与 6 个界面遥控及日历工具（`get_workspace_context`、`ui_navigate`、`ui_open_compose_prefill`、`ui_highlight_messages`、`list_calendar_events`、`upsert_calendar_event`）、`internal/agentharness` 四引擎沙箱驱动（`CodeBuddyDriver`、`CodexDriver`、`AntigravityDriver`、`ClaudeDriver` + JobObject / 进程组与只读工作目录锁定）、以及跨全工作区常驻的「智能体协同中枢」侧栏（`Ctrl+J` / `Cmd+J`、打开首选智能体、思考折叠、实时工具轨迹卡、4 个内置 `/` 邮件技能与中断按钮）、收件箱聚焦高亮横幅和「设置 → AI 助手」四引擎配置卡片，详见 [ADR-004](../decisions/ADR-004-multi-agent-copilot-mcp.md)。
 
 - **Linux 多格式双架构分发与更新适配（#69）**：Linux 打包链路扩展为单次编译同步产出 `amd64` / `arm64` 双架构 `.deb`、Arch Linux `.pkg.tar.zst`（nFPM `archlinux` + `vercmp` 预发布版本映射）与轻量宿主机 WebKit Type 2 `.AppImage`（锁定 SHA-256 的 `type2-runtime` + `mksquashfs -comp zstd` + `AppRun` 依赖预检提示），见 [ADR-003](../decisions/ADR-003-linux-package-formats.md)；应用内更新器与前端升级引导同步识别 `$APPIMAGE`、Arch `pacman` 与 Debian `dpkg` 运行形态，按实际格式执行 `SHA256SUMS.txt` 强校验、自动赋权与差异化升级指引。
 

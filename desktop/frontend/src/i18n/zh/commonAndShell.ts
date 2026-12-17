@@ -161,8 +161,6 @@ export const sidebar = {
   iconRailAria: "紧凑模式图标导航栏",
   openDrawerTip: "展开导航与邮箱抽屉",
   railAddAccount: "邮箱",
-  railAccountsCount: "{count} 邮",
-  railSwitchAccountsTip: "查看并切换已连接邮箱",
   railSwitchProfileTip: "切换空间，当前为{name}",
   switchProfileAria: "切换本地空间",
   drawerAria: "导航抽屉",

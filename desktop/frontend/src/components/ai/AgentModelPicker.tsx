@@ -1,6 +1,7 @@
 import { Button } from "../ui/button";
 import {
   useCallback,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -39,13 +40,17 @@ export function AgentModelPicker({
   onChange: (model: string) => void;
 }) {
   const { t } = useI18n();
+  const listId = useId();
   const [geo, setGeo] = useState<PopoverGeometry | null>(null);
   const [search, setSearch] = useState("");
   const [focusIdx, setFocusIdx] = useState(0);
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const isOpen = geo !== null;
-  const closeMenu = useCallback(() => setGeo(null), []);
+  const closeMenu = useCallback(() => {
+    setGeo(null);
+    setSearch("");
+  }, []);
   usePopoverDismiss(isOpen, btnRef, menuRef, closeMenu);
 
   const trimmedVal = value.trim();
@@ -62,9 +67,24 @@ export function AgentModelPicker({
 
   const openMenu = () => {
     if (!btnRef.current || disabled) return;
-    setSearch("");
-    setFocusIdx(0);
-    setGeo(computePopoverGeometry(btnRef.current, 272, 248));
+
+    setFocusIdx(
+      Math.max(
+        0,
+        choices.findIndex((item) => item.value === trimmedVal),
+      ),
+    );
+    const composer = btnRef.current
+      .closest<HTMLElement>(".agent-input-footer")
+      ?.querySelector<HTMLElement>(".agent-context-bar");
+    const anchor = composer ?? btnRef.current;
+    const geometry = computePopoverGeometry(
+      anchor,
+      360,
+      composer ? 0 : 290,
+      360,
+    );
+    setGeo({ ...geometry, width: Math.min(geometry.width, 312) });
   };
 
   const commit = (choice?: AgentModelChoice) => {
@@ -81,6 +101,11 @@ export function AgentModelPicker({
         e.preventDefault();
         openMenu();
       }
+      return;
+    }
+    if (e.key === "Tab") {
+      closeMenu();
+      btnRef.current?.focus({ preventScroll: true });
       return;
     }
     const n = Math.max(1, choices.length);
@@ -103,6 +128,7 @@ export function AgentModelPicker({
         ref={btnRef}
         role="combobox"
         aria-expanded={isOpen}
+        aria-controls={isOpen ? listId : undefined}
         aria-haspopup="listbox"
         aria-label={ariaLabel ?? t("agentCopilot.modelPickerAria")}
         title={triggerMeta.title}
@@ -112,17 +138,20 @@ export function AgentModelPicker({
         onClick={() => (isOpen ? closeMenu() : openMenu())}
         onKeyDown={handleKeyDown}
       >
-        <Icon name="sparkle" size={11} className="agent-model-trigger-icon" />
+        {!compact && (
+          <Icon name="sparkle" size={13} className="agent-model-trigger-icon" />
+        )}
         <span className="agent-model-trigger-text truncate">
           {triggerMeta.label}
         </span>
-        <Icon name="chevronDown" size={11} className="select-chevron" />
+        <Icon name="chevronDown" size={13} className="select-chevron" />
       </Button>
 
       {geo && (
         <AgentModelPopover
           ref={menuRef}
           geo={geo}
+          listId={listId}
           search={search}
           choices={choices}
           selectedValue={trimmedVal}

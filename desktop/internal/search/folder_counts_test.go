@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestFolderCountsCoveringIndex(t *testing.T) {
+func TestFolderCountsReadSummaryOnly(t *testing.T) {
 	db := newLabelCountsDB(t)
 	for _, account := range []string{"", "acc-a"} {
 		filter, args := "", []any(nil)
@@ -30,8 +30,8 @@ func TestFolderCountsCoveringIndex(t *testing.T) {
 		if err := rows.Err(); err != nil {
 			t.Fatal(err)
 		}
-		if details := plan.String(); !strings.Contains(details, "USING COVERING INDEX idx_msg_counts_cover") || strings.Contains(details, "TEMP B-TREE") {
-			t.Fatalf("账户 %q 的计数查询未使用顺序覆盖扫描：%s", account, details)
+		if details := plan.String(); !strings.Contains(details, "mail_folder_counts") || strings.Contains(details, "TEMP B-TREE") {
+			t.Fatalf("账户 %q 的计数查询未直接读取汇总：%s", account, details)
 		}
 	}
 }

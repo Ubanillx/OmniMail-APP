@@ -1,3 +1,4 @@
+import { AddToConversation } from "../../ai/references/AddToConversation";
 import { Button } from "../../ui/button";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
@@ -25,6 +26,15 @@ export function ChatStreamHeaderActions({
 
   return (
     <div className="chat-header-actions">
+      <AddToConversation
+        compact
+        activeWindow="chat"
+        item={{
+          kind: "conversation",
+          id: conversation.peerKey,
+          label: conversation.displayName,
+        }}
+      />
       {!isGroup && (
         <Tooltip label={moveLabel}>
           <Button

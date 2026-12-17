@@ -4,7 +4,8 @@ import { useApp } from "../../state/AppContext";
 import { Icon } from "../common/Icon";
 import { Button } from "../ui/button";
 import { Separator } from "../ui/separator";
-import { SpaceChoice } from "./SpaceChoice";
+import { SpaceChoice, SpaceMark } from "./SpaceChoice";
+import { WorkspaceMenuActions } from "./WorkspaceMenuActions";
 import { useProfileActions } from "./useProfileActions";
 import { useSidebarPopover } from "./useSidebarPopover";
 
@@ -29,17 +30,15 @@ export function ProfileSwitcherCard({
     menu: menuRef,
     geometry: geo,
     close,
-    enter,
-    leave,
-    stop,
     onTriggerKeyDown,
     onMenuKeyDown,
     activate,
   } = useSidebarPopover(available, rail ? "right-end" : "vertical");
-  const { busy, choose, manage, lock } = useProfileActions(() => {
+  const dismiss = () => {
     close();
     if (compact) workspace.setLeftNavOpen(false);
-  });
+  };
+  const { busy, choose, manage, lock } = useProfileActions(dismiss);
   return (
     <>
       <Button
@@ -55,14 +54,10 @@ export function ProfileSwitcherCard({
         aria-expanded={!!geo}
         aria-controls={geo ? id : undefined}
         disabled={busy}
-        onPointerEnter={(e) => {
-          if (e.pointerType === "mouse" && !busy) enter();
-        }}
-        onPointerLeave={leave}
         onKeyDown={onTriggerKeyDown}
         onClick={(e) => activate(e.detail === 0)}
       >
-        <Icon name="workspace" size={17} className="space-symbol" />
+        <SpaceMark label={name} color={active?.color} />
         {!rail && (
           <>
             <span className="truncate">{name}</span>
@@ -86,8 +81,6 @@ export function ProfileSwitcherCard({
               maxHeight: geo.maxHeight,
             }}
             data-side={geo.side}
-            onPointerEnter={stop}
-            onPointerLeave={leave}
             onKeyDown={onMenuKeyDown}
           >
             <div className="space-popup-list" role="group">
@@ -105,6 +98,12 @@ export function ProfileSwitcherCard({
                   >
                     <SpaceChoice
                       name={label}
+                      color={profile.color}
+                      accounts={
+                        current
+                          ? workspace.accounts.length
+                          : profile.accountCount
+                      }
                       current={current}
                       locked={profile.locked}
                     />
@@ -113,39 +112,11 @@ export function ProfileSwitcherCard({
               })}
             </div>
             <Separator className="space-divider" />
-            {active?.pinEnabled && (
-              <Button
-                role="menuitem"
-                variant="plain"
-                className="space-option"
-                onClick={() => void lock()}
-              >
-                <Icon name="lock" size={14} />
-                {t("sidebar.lockWorkspaceAria")}
-              </Button>
-            )}
-            <div className="space-menu-actions" role="group">
-              <Button
-                role="menuitem"
-                variant="plain"
-                className="space-option"
-                aria-label={t("overlays.profNewWorkspaceBtn")}
-                onClick={() => manage("create")}
-              >
-                <Icon name="plus" size={15} />
-                {t("overlays.profNewShort")}
-              </Button>
-              <Button
-                role="menuitem"
-                variant="plain"
-                className="space-option"
-                aria-label={t("overlays.profManageHeading")}
-                onClick={() => manage("switch")}
-              >
-                <Icon name="settings" size={15} />
-                {t("overlays.profManageShort")}
-              </Button>
-            </div>
+            <WorkspaceMenuActions
+              dismiss={dismiss}
+              manage={manage}
+              lock={lock}
+            />
           </div>,
           document.body,
         )}

@@ -17,6 +17,7 @@ import { useComposeStore } from "./useComposeStore";
 import { useDesktopBridge } from "./useDesktopBridge";
 import { useMailStore } from "./useMailStore";
 import { useNotificationMailBridge } from "./useNotificationMailBridge";
+import { useReplyReminders } from "./useReplyReminders";
 import { useMarkAllRead } from "./useMarkAllRead";
 import { useSendMailAction } from "./useSendMailAction";
 import { useWorkspaceShortcuts } from "./useShortcuts";
@@ -85,13 +86,21 @@ function useAppController() {
     aiStore,
     toastStore,
   );
+  const mailNavigation = useNotificationMailBridge(
+    workspace,
+    mailStore.notificationActions,
+    setMailViewMode,
+  );
+  const replyReminders = useReplyReminders(
+    workspace.activeProfile?.locked ? "" : workspace.activeProfileId,
+    mailDeltaTick,
+    toastStore.pushToast,
+    mailNavigation.onOpenNotification,
+    () => workspace.setScreen("todo"),
+  );
   const desktopBridge = useDesktopBridge({
     ...workspace,
-    ...useNotificationMailBridge(
-      workspace,
-      mailStore.notificationActions,
-      setMailViewMode,
-    ),
+    ...mailNavigation,
     onResetStoresForSwitch,
     onFullSyncProgress: fullSyncStore.upsertProgress,
     onMailImportProgress: mailImportStore.applyProgress,
@@ -153,6 +162,7 @@ function useAppController() {
     mailViewMode,
     setMailViewMode,
     mailDeltaTick,
+    replyReminders,
     museStore,
     workBuddyStore,
     composeStore,

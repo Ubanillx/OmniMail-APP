@@ -24,6 +24,8 @@ import {
 import { TodoComposer } from "./TodoComposer";
 import { groupTasks, type TodoFilter } from "./todoModel";
 import { TodoDay } from "./TodoDay";
+import { TodoFilters } from "./TodoFilters";
+import { ReplyQueue, useWeekReplies } from "../mail/followup/ReplyQueue";
 import "./todo.css";
 import "./todoRows.css";
 
@@ -32,15 +34,22 @@ export function TodoWorkspace({ readOnly = false }: { readOnly?: boolean }) {
   return <TaskList key={workspace.activeProfileId} readOnly={readOnly} />;
 }
 function TaskList({ readOnly }: { readOnly: boolean }) {
-  const { workspace } = useApp();
+  const { workspace, replyReminders } = useApp();
   const { lang, t } = useI18n();
   const profile = workspace.activeProfileId;
   const today = new Date();
   const stored = useSelectedCalendarDate(profile);
-  const [day, setDay] = useState(() =>
-    stored ? new Date(stored + "T12:00") : today,
+  const day = useMemo(
+    () => (stored ? new Date(stored + "T12:00") : new Date()),
+    [stored],
   );
-  const [filter, setFilter] = useState<TodoFilter>("all");
+  const revision = replyReminders?.queueRevision;
+  const [choice, setChoice] = useState({
+    revision,
+    value: "all" as TodoFilter,
+  });
+  const filter = choice.revision === revision ? choice.value : "all";
+  const setFilter = (value: TodoFilter) => setChoice({ revision, value });
   const start = weekStart(day);
   const end = shiftDay(start, 7);
   const query = useCalendarSearch(profile);
@@ -50,18 +59,19 @@ function TaskList({ readOnly }: { readOnly: boolean }) {
     end,
     !readOnly,
   );
-  const { groups, total, done } = useMemo(
+  const replies = useWeekReplies(start, end, today, query);
+  const tasks = useMemo(
     () => groupTasks(items, weekStart(day), filter, query),
     [items, day, filter, query],
   );
+  const { groups, done } = tasks;
+  const total = tasks.total + replies.length;
+  const showReplies = filter !== "done" && replies.length > 0;
   const target =
     workspace.accounts.find(
       (a) => a.id === workspace.settings.defaultSendAccountId,
     ) ?? workspace.accounts[0];
-  const select = (date: Date) => {
-    setDay(date);
-    setSelectedCalendarDate(profile, date);
-  };
+  const select = (date: Date) => setSelectedCalendarDate(profile, date);
   const showCalendar = (event?: CalendarEvent) => {
     focusCalendarEvent(
       profile,
@@ -76,11 +86,6 @@ function TaskList({ readOnly }: { readOnly: boolean }) {
     month: "short",
     day: "numeric",
   });
-  const filters = [
-    ["all", t("calendar.todoAll"), total],
-    ["open", t("calendar.todoOpen"), total - done],
-    ["done", t("calendar.todoDone"), done],
-  ] as const;
   return (
     <section
       className="panel-card todo-workspace"
@@ -123,33 +128,13 @@ function TaskList({ readOnly }: { readOnly: boolean }) {
       </header>
       <FadeScroll label={t("calendar.todoNav")} className="todo-scroll">
         <div className="todo-content">
-          <div
-            className="todo-filters"
-            role="group"
-            aria-label={t("calendar.todoNav")}
-          >
-            {filters.map(([key, label, count]) => (
-              <Button
-                key={key}
-                variant="plain"
-                aria-pressed={key === filter}
-                onClick={() => setFilter(key)}
-              >
-                {label}
-                <span>{count}</span>
-              </Button>
-            ))}
-            {total > 0 && (
-              <div className="todo-progress">
-                <progress
-                  aria-label={t("calendar.todoProgress", { done, total })}
-                  max={total}
-                  value={done}
-                />
-                {t("calendar.todoProgress", { total, done })}
-              </div>
-            )}
-          </div>
+          <TodoFilters
+            total={total}
+            done={done}
+            filter={filter}
+            onChange={setFilter}
+          />
+          {filter !== "done" && <ReplyQueue rows={replies} />}
           <TodoComposer
             accountId={target?.id}
             day={day}
@@ -160,7 +145,7 @@ function TaskList({ readOnly }: { readOnly: boolean }) {
               setCalendarSearch(profile, "");
             }}
           />
-          {loading || failed || !groups.length ? (
+          {loading || failed || (!groups.length && !showReplies) ? (
             <div className="todo-empty" role="status">
               <Icon name={failed ? "alertCircle" : "checkCircle"} size={30} />
               <strong>

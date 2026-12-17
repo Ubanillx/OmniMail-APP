@@ -43,8 +43,11 @@ export function AiReplyDraftCard({
       targetLanguage,
       tone,
     });
+  const existing = composeStore.quickReplyText.trimEnd();
   const insert = () => {
-    composeStore.setQuickReplyText(draft);
+    composeStore.setQuickReplyText(
+      existing ? existing + "\n\n" + draft : draft,
+    );
     toastStore.pushToast({
       tone: "success",
       title: t("toasts.insertedQuickReplyTitle"),
@@ -67,46 +70,43 @@ export function AiReplyDraftCard({
   const generateDraftLabel = t("ai.generateReplyDraft");
 
   return (
-    <section className="ai-card ai-card-tinted" aria-label={headingLabel}>
-      <div className="ai-card-head ai-draft-head">
-        <span>{headingLabel}</span>
-        {showDualLangs && foreignLanguage && (
-          <div
-            className="ai-draft-language"
-            role="group"
-            aria-label={t("ai.draftLanguageGroupAria")}
-          >
-            {(
+    <section className="ai-card" aria-label={headingLabel}>
+      {showDualLangs && foreignLanguage && (
+        <div
+          className="ai-draft-language"
+          role="group"
+          aria-label={t("ai.draftLanguageGroupAria")}
+        >
+          {(
+            [
               [
-                [
-                  "original",
-                  t("ai.originalWithCode", {
-                    code: languageCode(foreignLanguage),
-                  }),
-                ],
-                isEn ? ["en", t("ai.inEnglish")] : ["zh-CN", t("ai.inChinese")],
-              ] satisfies ReadonlyArray<readonly [DraftTarget, string]>
-            ).map(([value, label]) => (
-              <Button
-                variant="ghost"
-                size="sm"
-                key={value}
-                disabled={busy}
-                aria-pressed={targetLanguage === value}
-                onClick={() => setChoice(value)}
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
-        )}
-      </div>
+                "original",
+                t("ai.originalWithCode", {
+                  code: languageCode(foreignLanguage),
+                }),
+              ],
+              isEn ? ["en", t("ai.inEnglish")] : ["zh-CN", t("ai.inChinese")],
+            ] satisfies ReadonlyArray<readonly [DraftTarget, string]>
+          ).map(([value, label]) => (
+            <Button
+              variant="ghost"
+              size="sm"
+              key={value}
+              disabled={busy}
+              aria-pressed={targetLanguage === value}
+              onClick={() => setChoice(value)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
       {draft ? (
         <>
           <p className="ai-card-text ai-draft-text">{draft}</p>
           <div className="row ai-draft-actions">
             <Button size="sm" disabled={busy} onClick={insert}>
-              {insertLabel}
+              {existing ? t("ai.appendReply") : insertLabel}
             </Button>
             <Button
               variant="secondary"
@@ -124,7 +124,7 @@ export function AiReplyDraftCard({
           </div>
         </>
       ) : (
-        <>
+        <div>
           <Button
             variant="secondary"
             size="sm"
@@ -133,7 +133,7 @@ export function AiReplyDraftCard({
           >
             {generateDraftLabel}
           </Button>
-        </>
+        </div>
       )}
     </section>
   );

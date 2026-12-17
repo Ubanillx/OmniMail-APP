@@ -48,7 +48,7 @@ export const calendarZH = {
   extractTitle: "Omni AI 结构化提取建议日程",
   doneEdit: "完成编辑",
   removedToast: "已从本地日历移除提取日程",
-  consentSub: "仅发送本次提取所需的文字，附件和邮件头除外。",
+  consentSub: "收信时间和时区用于确定邮件中的相对日期。",
   consentCalendarGuardLabel: "添加日程",
   consentCalendarGuardValue:
     "提取结果仅生成待审卡片，绝不自动写入本地日历或发送回执",

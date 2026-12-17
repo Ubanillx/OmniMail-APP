@@ -1,20 +1,16 @@
+import { AddToConversation } from "../../ai/references/AddToConversation";
 import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
-import { isWailsDesktop } from "../../../state/storageHelpers";
 import type { MailItem, MailLabel } from "../../../types/mail";
-import {
-  canExtractMailSchedule,
-  requestMailScheduleExtraction,
-  useMailScheduleExtractEntry,
-} from "../../calendar/calendarExtractBus";
 import { Icon } from "../../common/Icon";
 import { ProviderIcon } from "../../common/ProviderIcon";
 import { Tooltip } from "../../common/Tooltip";
 import { LabelPickerPopover } from "../LabelPickerPopover";
 import { ReaderOtpBanner } from "./ReaderOtpBanner";
+import { ReplyReminderButton } from "../followup/ReplyReminderButton";
 
 export function ReaderSubjectSection({
   mail,
@@ -30,16 +26,8 @@ export function ReaderSubjectSection({
   targetLanguage?: string;
 }) {
   const { t, localizeText } = useI18n();
-  const { workspace, mailStore, aiStore } = useApp();
+  const { mailStore } = useApp();
   const [pickerAnchor, setPickerAnchor] = useState<HTMLElement | null>(null);
-  const extractState = useMailScheduleExtractEntry(mail.id);
-  const showExtractChip =
-    canExtractMailSchedule(
-      mail,
-      workspace.settings.aiEnabled,
-      isWailsDesktop(),
-      aiStore.isSensitiveBlocked(mail),
-    ) && !extractState.active;
 
   const displaySubject = mail.subject.trim()
     ? localizeText(mail.subject)
@@ -112,17 +100,16 @@ export function ReaderSubjectSection({
           )}
         </div>
         <div className="reader-badges-tail">
-          {showExtractChip && (
-            <Button
-              variant="plain"
-              className="reader-extract-schedule-chip"
-              disabled={extractState.busy}
-              onClick={() => requestMailScheduleExtraction(mail.id)}
-            >
-              <Icon name="sparkle" size={12} />
-              <span>{t("calendar.extract")}</span>
-            </Button>
-          )}
+          <ReplyReminderButton mail={mail} />
+          <AddToConversation
+            item={{
+              kind: "mail",
+              id: mail.id,
+              accountId: mail.accountId,
+              label: displaySubject,
+              detail: mail.senderName,
+            }}
+          />
           {(!mail.meetingInvite || mail.messages.length > 1) && (
             <span className="reader-thread-meta">
               {t("reader.threadCountMeta", { count: mail.messages.length })}

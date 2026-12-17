@@ -11,6 +11,7 @@ import (
 	"omnimail/internal/ai"
 	"omnimail/internal/contacts"
 	"omnimail/internal/events"
+	"omnimail/internal/mcpbridge"
 	"omnimail/internal/mcpserver"
 	"omnimail/internal/musemail"
 	"omnimail/internal/oauth"
@@ -23,6 +24,12 @@ import (
 
 func main() {
 	args := os.Args[1:]
+	if len(args) > 0 && args[0] == mcpbridge.Flag {
+		if len(args) != 2 || mcpbridge.Run(args[1]) != nil {
+			os.Exit(1)
+		}
+		return
+	}
 	if transferForegroundPermission(args) {
 		return
 	}
@@ -36,6 +43,7 @@ func main() {
 	tokenMgr := oauth.NewTokenManager()
 	profMgr := profilemgr.NewManager(store, bus)
 	desktopSvc := NewDesktopService(store, initialIntent)
+	desktopSvc.companion.profiles = profMgr
 	app := newPrimaryDesktopApp(webviewDir, desktopSvc, profMgr)
 	// Wails 在 New 中转发第二实例并退出。此前不能创建数据目录、打开空间或启动后台服务。
 	allowCrossIntegritySingleInstanceMessages()
@@ -66,6 +74,8 @@ func main() {
 	museMgr := musemail.NewManager()
 	wbMgr := workbuddymail.NewManager()
 	mcpMgr := mcpserver.NewManager(profMgr, outboxSched, bus)
+	mcpMgr.SetMailTokenManager(tokenMgr)
+	mcpMgr.SetLinkedMailboxes(museMgr, wbMgr)
 
 	profMgr.RegisterHook(syncMgr)
 	profMgr.RegisterHook(outboxSched)
@@ -105,6 +115,7 @@ func main() {
 	wbMailSvc := services.NewWorkBuddyMailService(profMgr, wbMgr)
 	mcpSvc := services.NewMcpService(profMgr, mcpMgr, bus)
 	agentSvc := services.NewAgentService(profMgr, mcpMgr, bus)
+	services.AttachAutomationRuntime(pipeline, agentSvc)
 	services.RegisterAgentLifecycleHook(profMgr, agentSvc)
 
 	for _, service := range []application.Service{
@@ -125,7 +136,6 @@ func main() {
 	} {
 		app.RegisterService(service)
 	}
-	bus.BindApp(app)
 
 	prefs := store.readPreferences()
 	geom := store.readWindowGeometry()
@@ -142,6 +152,7 @@ func main() {
 
 	mainWin := app.Window.NewWithOptions(mainWindowOptions(geom, prefs.ResolvedTheme, silent, hideBoot))
 	desktopSvc.bindRuntime(app, mainWin)
+	bus.BindWindow(mainWin)
 	services.AttachProfileRuntime(profileSvc, app, mainWin)
 	services.AttachAccountRuntime(accountSvc, app, syncMgr)
 	services.AttachAccountOutbox(accountSvc, outboxSched)

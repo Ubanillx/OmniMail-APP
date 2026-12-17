@@ -16,9 +16,7 @@ export function McpAuditLogCard() {
   const { workspace, mcpStore } = useApp();
   const { t } = useI18n();
   const st = mcpStore.status;
-  const [manualExpanded, setManualExpanded] = useState<boolean | null>(null);
-
-  const expanded = manualExpanded ?? st.pendingApprovalCount > 0;
+  const [expanded, setExpanded] = useState(false);
   const guardedCount = st.guardedTodayCount ?? st.hardBlockedTodayCount;
 
   const resolveSingleStatus = (log: McpAuditLog) => {
@@ -106,7 +104,7 @@ export function McpAuditLogCard() {
             variant="plain"
             className="mcp-audit-toggle-btn"
             aria-expanded={expanded}
-            onClick={() => setManualExpanded(!expanded)}
+            onClick={() => setExpanded(!expanded)}
           >
             <span>
               {expanded ? t("mcp.collapseAuditBtn") : t("mcp.expandAuditBtn")}

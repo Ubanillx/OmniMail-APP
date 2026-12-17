@@ -14,6 +14,7 @@ export type SettingsTabId =
   | "sync"
   | "compose"
   | "rules"
+  | "automation"
   | "auto-reply"
   | "ai"
   | "translation"
@@ -98,6 +99,12 @@ export interface AppSettings extends ProxySettings, OtpSettings {
   aiBaseUrl?: string;
   aiApiKeyMasked: string;
   aiIncludeSenderAndAttachments: boolean;
+  aiIncludeSenderName: boolean;
+  aiIncludeRecipientNames: boolean;
+  aiIncludeCcNames: boolean;
+  aiIncludeSentAt: boolean;
+  aiIncludePriority: boolean;
+  aiIncludeChatHistory: boolean;
   blockRemoteImages: boolean;
   phishingCheckEnabled: boolean;
   localEncryptionEnabled: boolean;

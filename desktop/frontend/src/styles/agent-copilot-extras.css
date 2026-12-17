@@ -13,17 +13,20 @@
   align-items: center;
 }
 .agent-active-skill-chip {
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 2px 7px;
   border-radius: var(--corner-6);
-  background: var(--agent-engine-active-bg);
-  border: 1px solid var(--agent-pane-border);
-  color: var(--agent-engine-active-fg);
+  background: var(--bg-subtle);
+  color: var(--text-body);
 }
 .agent-active-skill-chip code {
-  font: 600 11px var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 var(--ui-text-sm) var(--font-sans);
 }
 .agent-composer-textarea-frame {
   width: 100%;
@@ -34,11 +37,11 @@
   max-height: 96px;
   resize: none;
   border: 0;
-  padding: 0;
+  padding: 1px 7px;
   background: transparent;
   color: var(--text-ink);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--ui-text-lg);
+  line-height: 1.55;
   outline: none;
 }
 .agent-composer-bar {
@@ -47,13 +50,30 @@
   justify-content: space-between;
   gap: 8px;
 }
-.agent-composer-guard {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 10.5px;
-  color: var(--text-muted);
-  min-width: 0;
+@container agent-pane (max-width:365px) {
+  .agent-composer-left {
+    gap: 2px;
+  }
+  .agent-composer-actions {
+    gap: 4px;
+  }
+  .agent-composer-bar[data-running="true"] .btn-sm {
+    padding-inline: 7px;
+  }
+}
+@container agent-pane (max-width:315px) {
+  .agent-composer-bar {
+    gap: 4px;
+  }
+  .agent-composer-bar[data-running="true"] {
+    flex-wrap: wrap;
+  }
+  .agent-composer-bar[data-running="true"] .agent-composer-left {
+    flex-basis: 86px;
+  }
+  .agent-composer-actions {
+    margin-left: auto;
+  }
 }
 .agent-send-btn {
   height: 27px;
@@ -64,9 +84,9 @@
   height: 27px;
   padding: 0 10px;
   border-radius: var(--corner-8);
-  border: 1px solid var(--status-danger);
-  background: var(--status-danger-bg);
-  color: var(--status-danger);
+  border: 0;
+  background: var(--brand-primary);
+  color: var(--brand-primary-ink);
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
@@ -164,8 +184,5 @@
 @media (prefers-reduced-motion: reduce) {
   .workspace-stage {
     --ai-slide-motion: 0ms linear;
-  }
-  .agent-thinking-dot {
-    animation: none !important;
   }
 }

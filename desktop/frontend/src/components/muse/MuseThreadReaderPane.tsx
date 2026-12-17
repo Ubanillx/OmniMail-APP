@@ -1,3 +1,4 @@
+import { LinkedMailReference } from "../ai/references/AddToConversation";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { Skeleton } from "../ui/skeleton";
@@ -138,6 +139,11 @@ export function MuseThreadReaderPane({
                 </Badge>
                 <Badge variant="accent">{t("muse.readOnlyModeBadge")}</Badge>
               </div>
+              <LinkedMailReference
+                kind="muse"
+                id={detail.id}
+                label={detail.subject || t("muse.noSubjectFallback")}
+              />
               <span className="reader-thread-meta">
                 {t("reader.threadCountMeta", { count: detail.messages.length })}
               </span>

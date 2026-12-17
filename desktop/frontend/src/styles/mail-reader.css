@@ -2,8 +2,6 @@
 .reader-toolbar {
   --reader-toolbar-height: 52px;
   --reader-action-slot: var(--reader-action-width);
-  --reader-ai-slot: var(--reader-ai-full-width);
-  --reader-translation-slot: var(--reader-translation-width);
   flex: none;
   block-size: var(--reader-toolbar-height);
   min-inline-size: 0;
@@ -20,20 +18,6 @@
 
 .reader-toolbar[data-tool-density="icons"] {
   --reader-action-slot: var(--reader-icon-width);
-}
-
-.reader-toolbar:is([data-tool-density="icons"], [data-tool-density="compact"]) {
-  --reader-translation-slot: calc(
-    var(--reader-icon-width) + var(--reader-translation-caret-width)
-  );
-}
-
-.reader-toolbar[data-ai-label="icon"] {
-  --reader-ai-slot: var(--reader-icon-width);
-}
-
-.reader-toolbar[data-ai-label="short"] {
-  --reader-ai-slot: var(--reader-ai-short-width);
 }
 
 .reader-toolbar-group {
@@ -92,17 +76,14 @@
   text-overflow: ellipsis;
 }
 
-.reader-toolbar .reader-ai-toggle {
-  inline-size: var(--reader-ai-slot);
-  height: 32px;
-  padding-inline: 0;
-  font-weight: 600;
-  flex: none;
-}
-
 .reader-scroll {
   --scroll-padding: 18px 20px;
   --scroll-gap: 14px;
+}
+
+.quick-reply-textarea::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
 }
 
 .reader-badges-row {

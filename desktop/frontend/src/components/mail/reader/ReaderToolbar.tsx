@@ -1,13 +1,11 @@
 import { Button } from "../../ui/button";
 import { useCallback, useRef, useState } from "react";
 import { useI18n } from "../../../i18n";
-import { useApp } from "../../../state/AppContext";
 import type { MailItem } from "../../../types/mail";
 import type { DarkHtmlMode } from "../../../types/settings";
 import { Icon } from "../../common/Icon";
 import { Tooltip } from "../../common/Tooltip";
 import { LabelPickerPopover } from "../LabelPickerPopover";
-import { ReaderTranslateButton } from "../translation/ReaderTranslateButton";
 import { HtmlThemeModeToggle } from "./HtmlThemeModeToggle";
 import { ReaderMoreMenu } from "./ReaderMoreMenu";
 import { getReaderToolbarSlotStyles } from "./readerToolbarLayout";
@@ -40,7 +38,6 @@ export function ReaderToolbar({
   onNavigate: (delta: -1 | 1) => void;
 }) {
   const { lang, t } = useI18n();
-  const { workspace, aiStore } = useApp();
   const reservedToggleWidth = showHtmlThemeToggle
     ? lang === "en-US"
       ? 206
@@ -60,7 +57,6 @@ export function ReaderToolbar({
   );
   useReaderLabelShortcut(labelBtnRef, moreBtnRef, ref, toggleAnchor);
 
-  const aiLabel = t(aiStore.aiOpen ? "reader.hideAi" : "reader.showAi");
   const deleteTip = t(
     mail.folder === "trash"
       ? "reader.permanentDeleteTip"
@@ -77,7 +73,6 @@ export function ReaderToolbar({
       style={getReaderToolbarSlotStyles(lang)}
       data-scrolled={scrolled}
       data-tool-density={layout.density}
-      data-ai-label={layout.aiLabel}
     >
       <div className="reader-toolbar-group">
         {visibleActions.map((act) => {
@@ -101,7 +96,6 @@ export function ReaderToolbar({
             </Button>
           );
         })}
-        <ReaderTranslateButton key={mail.id} />
         {showHtmlThemeToggle && onHtmlThemeModeChange && (
           <HtmlThemeModeToggle
             mode={htmlThemeMode}
@@ -157,25 +151,6 @@ export function ReaderToolbar({
             <Icon name="chevronRight" size={13} />
           </Button>
         </Tooltip>
-        <Button
-          variant="ai"
-          size="sm"
-          id="mail-ai-toggle"
-          className="reader-ai-toggle"
-          aria-controls="mail-ai-pane"
-          aria-expanded={aiStore.aiOpen}
-          aria-label={aiLabel}
-          title={layout.aiLabel === "full" ? undefined : aiLabel}
-          onClick={() => {
-            workspace.setLeftNavOpen(false);
-            aiStore.setAiOpen((v) => !v);
-          }}
-        >
-          <Icon name="sparkle" size={13} />
-          <span hidden={layout.aiLabel === "icon"}>
-            {layout.aiLabel === "short" ? "AI" : aiLabel}
-          </span>
-        </Button>
       </div>
 
       {labelAnchor && (

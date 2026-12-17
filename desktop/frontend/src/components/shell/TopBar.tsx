@@ -13,17 +13,29 @@ import { TopBarUpdateChip } from "./TopBarUpdateChip";
 import { TopBarSearch } from "./TopBarSearch";
 import { WindowControls, handleDragRegionDoubleClick } from "./WindowControls";
 
-export function TopBar() {
-  const { viewport, workspace, updateStore } = useApp();
+import type { useSidebarLayout } from "./useSidebarLayout";
+
+type TopBarProps = {
+  sidebar: Pick<
+    ReturnType<typeof useSidebarLayout>,
+    "collapsed" | "toggleCollapsed"
+  >;
+};
+
+export function TopBar({ sidebar }: TopBarProps) {
+  const { viewport, workspace, updateStore, aiStore } = useApp();
   const { t } = useI18n();
   const isCompact = viewport === "compact";
   const isMac = isMacClient(updateStore.buildInfo.platform);
   const nativeFrame = usesNativeWindowFrame(updateStore.buildInfo.platform);
 
-  const updateDotTone =
-    updateStore.flowState === "ready" || updateStore.flowState === "installing"
-      ? "ready"
-      : "accent";
+  const expanded = isCompact ? workspace.leftNavOpen : !sidebar.collapsed;
+  const toggleLabel = t(expanded ? "sidebar.collapseTip" : "sidebar.expandTip");
+  const toggle = () => {
+    if (!isCompact) return sidebar.toggleCollapsed();
+    if (!expanded) aiStore.setAiOpen(false);
+    workspace.setLeftNavOpen(!expanded);
+  };
 
   return (
     <header
@@ -32,6 +44,20 @@ export function TopBar() {
       onDoubleClick={handleDragRegionDoubleClick}
     >
       <div className="topbar-left">
+        <Tooltip
+          label={toggleLabel}
+          shortcut={isCompact ? undefined : isMac ? "⌘B" : "Ctrl+B"}
+        >
+          <Button
+            variant="plain"
+            className="topbar-nav-toggle"
+            aria-label={toggleLabel}
+            aria-expanded={expanded}
+            onClick={toggle}
+          >
+            <Icon name="sidebar" size={19} />
+          </Button>
+        </Tooltip>
         <Button
           variant="plain"
           className="topbar-brand-btn"
@@ -51,33 +77,6 @@ export function TopBar() {
       <div className="topbar-right">
         <TopBarUpdateChip />
         <TopBarAgentToggle isMac={isMac} />
-
-        <Tooltip label={t("topbar.settingsTooltip")} shortcut="Ctrl+,">
-          <Button
-            variant="iconOutline"
-            className="topbar-settings-btn"
-            onClick={() => {
-              const goAbout =
-                updateStore.chipVisible &&
-                typeof window !== "undefined" &&
-                window.innerWidth < 860;
-              workspace.setOverlay({
-                type: "settings",
-                tab: goAbout ? "about" : "general",
-              });
-            }}
-            aria-label={t("topbar.openSettings")}
-          >
-            <Icon name="settings" size={15} />
-            {updateStore.chipVisible && (
-              <span
-                className="topbar-settings-update-dot"
-                data-tone={updateDotTone}
-                aria-hidden="true"
-              />
-            )}
-          </Button>
-        </Tooltip>
 
         {!nativeFrame && <WindowControls />}
       </div>

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"omnimail/internal/followup"
 	"omnimail/internal/mailproto"
 	"omnimail/internal/mailsignal"
 	"omnimail/internal/security"
@@ -93,6 +94,7 @@ func IngestMessage(db *sql.DB, blobs *storage.BlobStore, hooks PipelineHooks, in
 	finalFolder := in.Folder
 	unreadInt := boolToInt(in.IsUnread)
 	starInt := boolToInt(in.IsStarred)
+	explicitIncrement := in.Source == IngestSourceIncremental
 	if in.Source == "" {
 		in.Source = IngestSourceIncremental
 	}
@@ -110,6 +112,13 @@ func IngestMessage(db *sql.DB, blobs *storage.BlobStore, hooks PipelineHooks, in
 		}
 	}
 
+	// 智能归类改变存放位置。已通过规则检查的来信仍参加通知和发件人任务。
+	workflowFolder := finalFolder
+	if explicitIncrement {
+		if target := smartFolder(tx, in, decision, recvMs); target != "" {
+			finalFolder, decision.OverrideFolder = target, target
+		}
+	}
 	toJ, _ := json.Marshal(in.Parsed.To)
 	ccJ, _ := json.Marshal(in.Parsed.Cc)
 	refsJ, _ := json.Marshal(in.Parsed.References)
@@ -137,6 +146,11 @@ func IngestMessage(db *sql.DB, blobs *storage.BlobStore, hooks PipelineHooks, in
 	if err := applyIngestRules(tx, in, msgID, decision, nowMs); err != nil {
 		return "", false, err
 	}
+	if in.Folder == "sent" {
+		if err := followup.ClearSyncedReply(tx, in.AccountID, in.Parsed.InReplyTo, in.Parsed.Subject); err != nil {
+			return "", false, err
+		}
+	}
 	insertIngestedAuxRows(tx, msgID, in.Parsed, attRows, attNames, decision.AddLabelIDs, nowMs)
 	if err := storage.SaveChatDigest(tx, msgID, digest.IsAutomated, digest.ChatPreview, digest.RichLayout, mailsignal.DigestVersion); err != nil {
 		return "", false, err
@@ -147,14 +161,25 @@ func IngestMessage(db *sql.DB, blobs *storage.BlobStore, hooks PipelineHooks, in
 		}
 	}
 	_ = mailproto.RefreshThreadStats(tx, tid)
+	tasks, ok := hooks.(incomingTaskHooks)
+	queued := false
+	if ok && explicitIncrement && in.Folder == "inbox" && workflowFolder == "inbox" {
+		queued, err = tasks.QueueIncomingTasks(tx, in.AccountID, msgID, rfcClean, in.Parsed.Sender.Email, in.Parsed.Subject, nowMs)
+		if err != nil {
+			return "", false, err
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return "", false, err
+	}
+	if queued {
+		tasks.WakeIncomingTasks(db)
 	}
 	if in.onCreated != nil {
 		in.onCreated(finalFolder)
 	}
 	if hooks != nil {
-		hooks.AfterMessageCommit(db, in.AccountID, in.AccountEmail, msgID, finalFolder, in.Parsed, true, unreadInt != 0, in.Source, decision.SuppressNotify)
+		hooks.AfterMessageCommit(db, in.AccountID, in.AccountEmail, msgID, workflowFolder, in.Parsed, true, unreadInt != 0, in.Source, decision.SuppressNotify)
 	}
 	return msgID, true, nil
 }

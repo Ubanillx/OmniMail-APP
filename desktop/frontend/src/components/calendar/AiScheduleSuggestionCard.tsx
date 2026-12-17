@@ -1,5 +1,6 @@
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
+import { useApp } from "../../state/AppContext";
 import { useI18n } from "../../i18n";
 import { Icon } from "../common/Icon";
 import {
@@ -11,7 +12,20 @@ import { CalendarEventFields } from "./CalendarEventFields";
 import { CalendarExtractionConsent } from "./CalendarExtractionConsent";
 import { useAiScheduleController } from "./useAiScheduleController";
 
-export function AiScheduleSuggestionCard({
+export function AiScheduleSuggestionCard(props: {
+  mailId: string;
+  showIdleTrigger?: boolean;
+}) {
+  const { workspace } = useApp();
+  return (
+    <ScheduleSuggestion
+      key={workspace.activeProfileId + ":" + props.mailId}
+      {...props}
+    />
+  );
+}
+
+function ScheduleSuggestion({
   mailId,
   showIdleTrigger = true,
 }: {
@@ -38,7 +52,7 @@ export function AiScheduleSuggestionCard({
           disabled={busy}
           onClick={() => ctrl.setConsent(true)}
         >
-          <Icon name="sparkle" size={14} />
+          <Icon name="omniAi" size={16} />
           <span>{t("calendar.extract")}</span>
         </Button>
       )}
@@ -56,7 +70,7 @@ export function AiScheduleSuggestionCard({
         <section className="cal-suggestion">
           <header className="cal-row cal-ai-head">
             <span className="cal-ai-head-title">
-              <Icon name="sparkle" size={14} />
+              <Icon name="omniAi" size={16} />
               <strong>{t("calendar.extractTitle")}</strong>
             </span>
             <div className="cal-action-group">

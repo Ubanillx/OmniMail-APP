@@ -14,12 +14,8 @@ export * from "./sidebarFolders";
 
 const NON_CHAT_FOLDERS = ["drafts", "outbox", "scheduled", "spam", "trash"];
 
-export function SidebarIconRail({
-  onContactView,
-  onExpand,
-  isMac = false,
-}: ContactsEntryProps & { onExpand?: () => void; isMac?: boolean }) {
-  const { workspace, mailStore, composeStore, aiStore } = useApp();
+export function SidebarIconRail({ onContactView }: ContactsEntryProps) {
+  const { workspace, mailStore, composeStore } = useApp();
   const chatView = useOptionalChatView();
   const { t } = useI18n();
   const { mails, folderCounts, activeFolder, activeLabelId, searchQuery } =
@@ -29,36 +25,12 @@ export function SidebarIconRail({
   const isChatMode = chatView?.viewMode === "chat";
   const inboxCount = countForFolder(mails, "inbox", folderCounts);
 
-  const openSidebarOrDrawer = () => {
-    if (onExpand) {
-      onExpand();
-      return;
-    }
-    aiStore.setAiOpen(false);
-    workspace.setLeftNavOpen(true);
-  };
-  const toggleTip = onExpand
-    ? t("sidebar.expandTip")
-    : t("sidebar.openDrawerTip");
-  const toggleShortcut = onExpand ? (isMac ? "⌘B" : "Ctrl+B") : undefined;
-
   return (
     <aside
       className="panel-card icon-rail-pane"
       aria-label={t("sidebar.iconRailAria")}
     >
       <div className="icon-rail-stack">
-        <Tooltip label={toggleTip} shortcut={toggleShortcut} placement="right">
-          <Button
-            variant="plain"
-            className="icon-rail-btn icon-rail-trigger"
-            onClick={openSidebarOrDrawer}
-            aria-label={toggleTip}
-          >
-            <Icon name={onExpand ? "chevronRight" : "menu"} size={15} />
-          </Button>
-        </Tooltip>
-
         <Tooltip
           label={t("sidebar.composeNewTip")}
           shortcut="C"
@@ -149,7 +121,7 @@ export function SidebarIconRail({
 
       <div className="icon-rail-stack">
         <SpamTrashFolders placement="bottom" layout="rail" />
-        {workspace.accounts.length === 0 ? (
+        {workspace.accounts.length === 0 && (
           <Tooltip label={t("topbar.addFirstAccountTip")} placement="right">
             <Button
               variant="plain"
@@ -158,23 +130,6 @@ export function SidebarIconRail({
               aria-label={t("topbar.addFirstAccountTip")}
             >
               <Icon name="plus" size={10} /> {t("sidebar.railAddAccount")}
-            </Button>
-          </Tooltip>
-        ) : (
-          <Tooltip
-            label={t("sidebar.railSwitchAccountsTip")}
-            badge={workspace.accounts.length}
-            placement="right"
-          >
-            <Button
-              variant="plain"
-              className="icon-rail-accounts-badge"
-              onClick={openSidebarOrDrawer}
-              aria-label={t("sidebar.railSwitchAccountsTip")}
-            >
-              {t("sidebar.railAccountsCount", {
-                count: workspace.accounts.length,
-              })}
             </Button>
           </Tooltip>
         )}

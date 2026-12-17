@@ -1,3 +1,4 @@
+import { LinkedMailReference } from "../ai/references/AddToConversation";
 import { Badge } from "../ui/badge";
 import { WorkBuddyReaderSkeleton } from "./WorkBuddyReaderSkeleton";
 import { useI18n } from "../../i18n";
@@ -162,9 +163,12 @@ export function WorkBuddyReaderPane(props: WorkBuddyReaderPaneProps) {
                 </Badge>
               )}
             </div>
-            <span className="reader-thread-meta">
-              {t("workbuddy.singleThreadMeta")}
-            </span>
+            <LinkedMailReference
+              kind="workbuddy"
+              id={detail.messageId}
+              label={subjectText}
+              accountId={account?.accountId}
+            />
           </div>
 
           <h2 className="reader-subject">{subjectText}</h2>

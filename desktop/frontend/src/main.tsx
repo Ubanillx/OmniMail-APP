@@ -20,7 +20,6 @@ import "./styles/groups/composer.css";
 import "./styles/groups/settings.css";
 import "./styles/groups/directory.css";
 import "./styles/groups/motion.css";
-import App from "./App";
 import { t } from "./i18n";
 import "./styles/interaction.css";
 import "./styles/groups/platform.css";
@@ -30,8 +29,27 @@ if (!root) {
   throw new Error(t("common.missingRoot"));
 }
 
-createRoot(root).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const surface = createRoot(root);
+if (
+  new URLSearchParams(window.location.search).get("window") ===
+  "agent-companion"
+) {
+  document.documentElement.dataset.window = "agent-companion";
+  void import("./components/ai/collaboration/NativeCompanion").then(
+    ({ NativeCompanion }) => {
+      surface.render(
+        <StrictMode>
+          <NativeCompanion />
+        </StrictMode>,
+      );
+    },
+  );
+} else {
+  void import("./App").then(({ default: App }) => {
+    surface.render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    );
+  });
+}

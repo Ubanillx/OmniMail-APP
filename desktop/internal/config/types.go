@@ -74,6 +74,12 @@ type AppSettings struct {
 	AiApiKeyMasked             string `json:"aiApiKeyMasked"`
 	// 保留旧字段兼容已有工作空间配置；现在只控制是否发送邮件主题。
 	AiIncludeSenderAndAttachments bool            `json:"aiIncludeSenderAndAttachments"`
+	AiIncludeSenderName           bool            `json:"aiIncludeSenderName"`
+	AiIncludeRecipientNames       bool            `json:"aiIncludeRecipientNames"`
+	AiIncludeCcNames              bool            `json:"aiIncludeCcNames"`
+	AiIncludeSentAt               bool            `json:"aiIncludeSentAt"`
+	AiIncludePriority             bool            `json:"aiIncludePriority"`
+	AiIncludeChatHistory          bool            `json:"aiIncludeChatHistory"`
 	BlockRemoteImages             bool            `json:"blockRemoteImages"`
 	PhishingCheckEnabled          bool            `json:"phishingCheckEnabled"`
 	LocalEncryptionEnabled        bool            `json:"localEncryptionEnabled"`
@@ -136,6 +142,12 @@ type AppSettingsPatch struct {
 	AiModel                       *string          `json:"aiModel,omitempty"`
 	AiBaseURL                     *string          `json:"aiBaseUrl,omitempty"`
 	AiIncludeSenderAndAttachments *bool            `json:"aiIncludeSenderAndAttachments,omitempty"`
+	AiIncludeSenderName           *bool            `json:"aiIncludeSenderName,omitempty"`
+	AiIncludeRecipientNames       *bool            `json:"aiIncludeRecipientNames,omitempty"`
+	AiIncludeCcNames              *bool            `json:"aiIncludeCcNames,omitempty"`
+	AiIncludeSentAt               *bool            `json:"aiIncludeSentAt,omitempty"`
+	AiIncludePriority             *bool            `json:"aiIncludePriority,omitempty"`
+	AiIncludeChatHistory          *bool            `json:"aiIncludeChatHistory,omitempty"`
 	BlockRemoteImages             *bool            `json:"blockRemoteImages,omitempty"`
 	PhishingCheckEnabled          *bool            `json:"phishingCheckEnabled,omitempty"`
 	LocalEncryptionEnabled        *bool            `json:"localEncryptionEnabled,omitempty"`

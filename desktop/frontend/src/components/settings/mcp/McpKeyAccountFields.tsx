@@ -91,7 +91,12 @@ export function McpKeyAccountFields({
                   ? { selectedAccounts: [] }
                   : {
                       scopes: form.scopes.filter(
-                        (scope) => scope !== "read_contacts",
+                        (scope) =>
+                          ![
+                            "read_contacts",
+                            "read_knowledge",
+                            "read_business",
+                          ].includes(scope),
                       ),
                     }),
               });

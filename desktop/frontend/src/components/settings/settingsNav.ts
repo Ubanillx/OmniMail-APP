@@ -57,7 +57,28 @@ export function getSettingsNav(
       ],
     },
     { id: "compose", label: translate("settings.navCompose"), icon: "pencil" },
-    { id: "rules", label: translate("settings.navRules"), icon: "rule" },
+    {
+      id: "rules",
+      label: translate("settings.navRules"),
+      icon: "rule",
+      keywords: [translate("mailWorkflow.filing")],
+    },
+    {
+      id: "automation",
+      label: translate("automation.title"),
+      icon: "zap",
+      keywords: [
+        "定时",
+        "任务",
+        "发件人",
+        "钩子",
+        "ChatGPT",
+        "Codex",
+        "trigger",
+        "schedule",
+        "tasks",
+      ],
+    },
     {
       id: "auto-reply",
       label: translate("settings.navAutoReply"),
@@ -66,7 +87,7 @@ export function getSettingsNav(
     {
       id: "ai",
       label: translate("settings.navAi"),
-      icon: "sparkle",
+      icon: "omniAi",
       keywords: [
         translate("settings.otpGroup"),
         translate("settings.agentGroup"),

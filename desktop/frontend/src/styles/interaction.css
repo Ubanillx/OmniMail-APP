@@ -47,7 +47,6 @@
     .context-menu-item,
     .nav-item,
     .account-row-main-btn,
-    .sidebar-label-main-btn,
     .icon-rail-btn,
     .filter-tab,
     .custom-select-trigger,
@@ -82,7 +81,6 @@
     .context-menu-item,
     .nav-item,
     .account-row-main-btn,
-    .sidebar-label-main-btn,
     .icon-rail-btn,
     .filter-tab,
     .custom-select-trigger,
@@ -117,16 +115,12 @@
   background: #111b2a;
   color: #fff;
 }
-:is(.btn-ai, .ai-privacy-pill, .topbar-agent-btn.icon-btn):hover:not(
-    :disabled
-  ) {
+:is(.btn-ai, .ai-privacy-pill):hover:not(:disabled) {
   background: var(--ai-hover);
   color: var(--brand-ai);
   border-color: var(--border-ai);
 }
-:is(.btn-ai, .ai-privacy-pill, .topbar-agent-btn.icon-btn):active:not(
-    :disabled
-  ) {
+:is(.btn-ai, .ai-privacy-pill):active:not(:disabled) {
   background: var(--ai-press);
   color: var(--brand-ai);
 }

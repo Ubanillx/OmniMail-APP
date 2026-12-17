@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { RuleSummary } from "../folders/RuleSummary";
+import { SmartFiling } from "./filing/SmartFiling";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { useRuleRunner } from "../folders/useRuleRunner";
@@ -22,7 +23,7 @@ export function RulesTab() {
   }, [runner.preview]);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <div className="row-between">
+      <div className="row-between" style={{ gap: 12 }}>
         <div>
           <strong style={{ fontSize: 15 }}>
             {t("settings.rulesHeading", { count: workspace.rules.length })}
@@ -31,12 +32,14 @@ export function RulesTab() {
         </div>
         <Button
           size="sm"
+          style={{ flexShrink: 0 }}
           onClick={() => workspace.setOverlay({ type: "rule-editor" })}
         >
           <Icon name="plus" size={14} /> {t("settings.newRuleBtn")}
         </Button>
       </div>
 
+      <SmartFiling key={workspace.activeProfileId} />
       {workspace.rules.length === 0 ? (
         <div
           className="settings-card"

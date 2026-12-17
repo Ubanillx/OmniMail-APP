@@ -140,7 +140,7 @@ export function MailCard({
               className="mail-summary-badge"
               title={t("mailList.aiSummaryBadge")}
             >
-              <Icon name="sparkle" size={11} />
+              <Icon name="omniAi" size={12} />
               <span>{t("mailList.aiSummaryBadge")}</span>
             </span>
           )}

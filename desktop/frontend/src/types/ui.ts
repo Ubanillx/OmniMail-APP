@@ -47,6 +47,8 @@ export type OverlayModal =
       tab: SettingsTabId;
       accountId?: string;
       focusProxy?: boolean;
+      automationSender?: string;
+      automationHistory?: boolean;
     }
   | { type: "command-palette" }
   | { type: "advanced-search" }
@@ -82,6 +84,10 @@ export type OverlayModal =
       profileId: string;
     }
   | { type: "snooze"; mailIds: string[] }
+  | {
+      type: "reply-reminder";
+      mail: import("../state/useReplyReminders").ReplyTarget;
+    }
   | {
       type: "label-manage";
       mailIds?: string[];

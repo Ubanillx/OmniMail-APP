@@ -3,7 +3,6 @@ import { useI18n, type TranslationKey } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import type { AiRunStatus } from "../../types/workspace";
 import { Icon } from "../common/Icon";
-import { AgentThinkingWave } from "./AgentThinkingIndicator";
 
 const STATUS_META: Record<
   Exclude<AiRunStatus, "idle" | "processing">,
@@ -60,18 +59,14 @@ export function AiStatusPanel({
 
   if (status === "processing") {
     return (
-      <div className="agent-thinking-pulse" role="status">
-        <span className="agent-thinking-orb" aria-hidden="true">
-          <Icon name="sparkle" size={13} />
-        </span>
-        <div className="agent-thinking-copy">
-          <div className="agent-thinking-title-row">
-            <span className="truncate">{t("ai.processingTitle")}</span>
-            <AgentThinkingWave />
-          </div>
-          <span className="agent-thinking-sub truncate">
-            {t("ai.processingPrivacyHint")}
+      <div className="ai-processing-row">
+        <div className="ai-processing-copy" role="status">
+          <span className="agent-thinking-label">
+            {t("ai.processingTitle")}
           </span>
+          <div className="ai-processing-hint">
+            {t("ai.processingPrivacyHint")}
+          </div>
         </div>
         <Button
           variant="ghost"
@@ -81,7 +76,6 @@ export function AiStatusPanel({
         >
           {t("ai.stopGenerating")}
         </Button>
-        <span className="agent-thinking-sweep-bar" aria-hidden="true" />
       </div>
     );
   }

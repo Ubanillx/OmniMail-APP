@@ -48,8 +48,8 @@ export function ReaderTranslateButton() {
       aria-busy={t.pending}
     >
       <Button
-        variant="secondary"
-        className="reader-act-btn translation-main-action"
+        variant="plain"
+        className="reader-ai-action translation-main-action"
         aria-label={label}
         disabled={t.pending}
         title={label}
@@ -68,9 +68,9 @@ export function ReaderTranslateButton() {
         <span>{label}</span>
       </Button>
       <Button
-        variant="secondary"
+        variant="plain"
         ref={toggle}
-        className="reader-act-btn translation-menu-action"
+        className="reader-ai-action translation-menu-action"
         aria-label={tr("translation.optionsTitle")}
         aria-haspopup="dialog"
         aria-controls={open ? id : undefined}

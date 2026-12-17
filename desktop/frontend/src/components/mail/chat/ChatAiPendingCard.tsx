@@ -24,7 +24,7 @@ export function ChatAiPendingCard({ card }: { card: ChatPendingCard }) {
   return (
     <section className="chat-ai-pending-card" aria-label={titleText}>
       <span className="chat-ai-pending-icon" aria-hidden="true">
-        <Icon name="sparkle" size={14} />
+        <Icon name="omniAi" size={16} />
       </span>
 
       <div className="chat-ai-pending-body">

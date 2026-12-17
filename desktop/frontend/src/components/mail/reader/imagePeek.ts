@@ -32,6 +32,26 @@ export function scheduleImagePeek(anchor: HTMLElement, src: string) {
     document.querySelector(".lightbox-backdrop")
   )
     return;
+  // 已能清楚阅读的大图直接点击放大，悬停预览只为可明显放大的缩略图出现。
+  if (
+    anchor instanceof HTMLImageElement &&
+    anchor.naturalWidth &&
+    anchor.naturalHeight
+  ) {
+    const size = anchor.getBoundingClientRect();
+    const scale = Math.min(
+      1,
+      540 / anchor.naturalWidth,
+      (innerWidth * 0.54) / anchor.naturalWidth,
+      460 / anchor.naturalHeight,
+      (innerHeight * 0.56) / anchor.naturalHeight,
+    );
+    if (
+      anchor.naturalWidth * scale <= size.width + 24 &&
+      anchor.naturalHeight * scale <= size.height + 24
+    )
+      return;
+  }
   const life = new AbortController();
   const { signal } = life;
   let observer: MutationObserver | undefined;

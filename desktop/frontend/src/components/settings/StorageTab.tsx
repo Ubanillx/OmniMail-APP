@@ -10,15 +10,14 @@ import { useApp } from "../../state/AppContext";
 import { formatBytes, isWailsDesktop } from "../../state/storageHelpers";
 import { CustomSelect } from "../common/CustomSelect";
 import { Icon } from "../common/Icon";
-import { Tooltip } from "../common/Tooltip";
+import { StorageUsage } from "./StorageUsage";
 import { StorageImportCard } from "./StorageImportCard";
 
 export function StorageTab() {
   const { workspace, desktopBridge, toastStore } = useApp();
-  const { t, isEn } = useI18n();
+  const { t } = useI18n();
   const { storage } = desktopBridge;
   const [breakdown, setBreakdown] = useState<StorageBreakdown | null>(null);
-  const colors = ["#2563EB", "#6366F1", "#16A34A", "#D97706", "#64748B"];
 
   useEffect(() => {
     if (!isWailsDesktop()) return;
@@ -34,9 +33,9 @@ export function StorageTab() {
     };
   }, []);
 
-  const totalMb = breakdown
-    ? breakdown.totalUsedBytes / (1024 * 1024)
-    : workspace.accounts.reduce((sum, a) => sum + a.storageMb, 0);
+  const totalBytes =
+    breakdown?.totalUsedBytes ??
+    workspace.accounts.reduce((sum, a) => sum + a.storageMb * 1024 * 1024, 0);
 
   const handleClearCache = () => {
     void diagnosticApi
@@ -107,19 +106,12 @@ export function StorageTab() {
               {t("settings.storageCasTitle")}
             </strong>
             <div className="text-xs text-muted">
-              {breakdown
-                ? t("settings.storageBreakdownSub", {
-                    db: formatBytes(breakdown.databaseBytes),
-                    raw: formatBytes(breakdown.rawMessagesBytes),
-                    attachments: formatBytes(breakdown.attachmentsBytes),
-                  })
-                : t("settings.storageFallbackSub")}
+              {t("mailWorkflow.storage")}
             </div>
           </div>
           <div className="row" style={{ gap: 8 }}>
-            <strong>
-              {(totalMb / 1024).toFixed(2)} GB /{" "}
-              {workspace.settings.attachmentCacheLimitGb}.00 GB
+            <strong style={{ whiteSpace: "nowrap" }}>
+              {formatBytes(totalBytes)}
             </strong>
             <Button variant="secondary" size="sm" onClick={handleClearCache}>
               {t("settings.storageClearCacheBtn")}
@@ -127,24 +119,7 @@ export function StorageTab() {
           </div>
         </div>
 
-        {workspace.accounts.length > 0 && (
-          <div className="storage-bar">
-            {workspace.accounts.map((acc, idx) => (
-              <Tooltip
-                key={acc.id}
-                label={`${acc.name}${isEn ? ": " : "："}${acc.storageMb} MB`}
-                placement="top"
-              >
-                <div
-                  style={{
-                    width: `${Math.max(8, (acc.storageMb / Math.max(totalMb, 1)) * 100)}%`,
-                    background: colors[idx % colors.length],
-                  }}
-                />
-              </Tooltip>
-            ))}
-          </div>
-        )}
+        <StorageUsage breakdown={breakdown} />
       </div>
 
       <div className="settings-card">
@@ -154,7 +129,9 @@ export function StorageTab() {
               {t("settings.storageQuotaTitle")}
             </div>
             <div className="text-xs text-muted">
-              {t("settings.storageQuotaDesc")}
+              {t("mailWorkflow.cacheScope")}{" "}
+              {workspace.settings.attachmentCacheLimitGb > 0 &&
+                t("settings.storageQuotaDesc")}
             </div>
           </div>
           <CustomSelect
@@ -164,6 +141,9 @@ export function StorageTab() {
               { value: 1, label: "1 GB" },
               { value: 2, label: "2 GB", hint: t("settings.defaultHint") },
               { value: 5, label: "5 GB" },
+              { value: 20, label: "20 GB" },
+              { value: 100, label: "100 GB" },
+              { value: 0, label: t("mailWorkflow.unlimited") },
             ]}
             onChange={(val) =>
               workspace.updateSettings({ attachmentCacheLimitGb: Number(val) })

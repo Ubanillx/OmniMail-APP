@@ -121,7 +121,7 @@ func LoadProfileSettings(profileDir string) AppSettings {
 	if loaded.UndoSendSeconds != 5 && loaded.UndoSendSeconds != 10 && loaded.UndoSendSeconds != 20 {
 		loaded.UndoSendSeconds = def.UndoSendSeconds
 	}
-	if loaded.AttachmentCacheLimitGb <= 0 {
+	if loaded.AttachmentCacheLimitGb < 0 || loaded.AttachmentCacheLimitGb > 100 {
 		loaded.AttachmentCacheLimitGb = def.AttachmentCacheLimitGb
 	}
 	return loaded

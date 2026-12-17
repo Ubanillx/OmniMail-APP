@@ -2,7 +2,7 @@ import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
-import { mailAiScope } from "../ai/aiPrivacyScope";
+import { AiConsentScope } from "../ai/AiConsentScope";
 import { Icon } from "../common/Icon";
 import { ModalShell } from "../common/ModalShell";
 import { PortalModalLayer } from "../common/PortalModalLayer";
@@ -16,15 +16,8 @@ export function CalendarExtractionConsent({
   onClose: () => void;
   onConfirm: () => void;
 }) {
-  const { lang, isEn, t } = useI18n();
+  const { t } = useI18n();
   const { workspace } = useApp();
-  const scope = mailAiScope(
-    workspace.settings.aiIncludeSenderAndAttachments,
-    lang,
-  );
-  const modelText = isEn
-    ? `${workspace.settings.aiProvider} (${workspace.settings.aiModel})`
-    : `${workspace.settings.aiProvider}（${workspace.settings.aiModel}）`;
 
   return (
     <PortalModalLayer value={open ? true : null} onClose={onClose}>
@@ -34,7 +27,7 @@ export function CalendarExtractionConsent({
           subtitle={t("calendar.consentSub")}
           badge={
             <Badge variant="ai">
-              <Icon name="sparkle" size={11} />
+              <Icon name="omniAi" size={13} />
               <span>{t("calendar.aiSource")}</span>
             </Badge>
           }
@@ -63,30 +56,7 @@ export function CalendarExtractionConsent({
             </>
           }
         >
-          <div className="settings-card cal-consent-scope-card">
-            <div className="row cal-consent-scope-head">
-              <Icon name="shield" size={16} />
-              <span>{t("ai.consentScopeHeading")}</span>
-            </div>
-            <ul className="cal-consent-scope-list">
-              <li>
-                <strong>{t("ai.consentIncludedLabel")}</strong>
-                {scope.mailContent}
-              </li>
-              <li>
-                <strong>{t("ai.consentExcludedLabel")}</strong>
-                {scope.notShared}
-              </li>
-              <li>
-                <strong>{t("ai.consentModelLabel")}</strong>
-                {modelText}
-              </li>
-              <li>
-                <strong>{t("calendar.consentCalendarGuardLabel")}</strong>
-                {t("calendar.consentCalendarGuardValue")}
-              </li>
-            </ul>
-          </div>
+          <AiConsentScope action="calendar" />
           <p className="cal-consent-body">{t("calendar.consent")}</p>
         </ModalShell>
       )}

@@ -104,8 +104,9 @@ func RunImport(ctx context.Context, jobID string, req ImportRequest, deps RunDep
 	runCtx, runCancel := context.WithCancel(ctx)
 	defer runCancel()
 
-	workCh := make(chan rawWorkItem, workerCount*4)
-	prepCh := make(chan preparedWork, workerCount*4)
+	// 解析器空闲时才接收下一份原件，避免多封大附件排队占用内存。
+	workCh := make(chan rawWorkItem)
+	prepCh := make(chan preparedWork, workerCount)
 
 	var prodWG sync.WaitGroup
 	prodWG.Add(1)

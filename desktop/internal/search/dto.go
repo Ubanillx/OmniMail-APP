@@ -112,19 +112,20 @@ type MailItemDTO struct {
 }
 
 type MailSearchQuery struct {
-	Keyword       string   `json:"keyword"`
-	MetadataOnly  bool     `json:"-"`
-	AccountIDs    []string `json:"accountIds,omitempty"`
-	Folder        string   `json:"folder"`
-	Tab           string   `json:"tab"`
-	From          string   `json:"from,omitempty"`
-	To            string   `json:"to,omitempty"`
-	HasAttachment *bool    `json:"hasAttachment,omitempty"`
-	LabelIDs      []string `json:"labelIds,omitempty"`
-	DateFrom      int64    `json:"dateFrom,omitempty"`
-	DateTo        int64    `json:"dateTo,omitempty"`
-	Cursor        string   `json:"cursor,omitempty"`
-	Limit         int      `json:"limit,omitempty"`
+	Keyword           string   `json:"keyword"`
+	MetadataOnly      bool     `json:"-"`
+	IncludeAllFolders bool     `json:"-"`
+	AccountIDs        []string `json:"accountIds,omitempty"`
+	Folder            string   `json:"folder"`
+	Tab               string   `json:"tab"`
+	From              string   `json:"from,omitempty"`
+	To                string   `json:"to,omitempty"`
+	HasAttachment     *bool    `json:"hasAttachment,omitempty"`
+	LabelIDs          []string `json:"labelIds,omitempty"`
+	DateFrom          int64    `json:"dateFrom,omitempty"`
+	DateTo            int64    `json:"dateTo,omitempty"`
+	Cursor            string   `json:"cursor,omitempty"`
+	Limit             int      `json:"limit,omitempty"`
 }
 
 type MessageListPage struct {

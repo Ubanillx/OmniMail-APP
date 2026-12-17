@@ -1,4 +1,4 @@
-/* 右侧独立 Omni AI 侧栏与小屏浮层抽屉卡片 */
+/* 智能体侧栏、单封邮件结果与问答 */
 .ai-header {
   display: flex;
   align-items: center;
@@ -58,11 +58,6 @@
   min-width: 0;
 }
 
-.ai-card-tinted {
-  background: var(--bg-card);
-  border-color: var(--border-ai);
-}
-
 .ai-card-head {
   display: flex;
   align-items: center;
@@ -93,13 +88,6 @@
   border: 1px solid var(--border-default);
   font-size: var(--ui-text-xs);
   min-width: 0;
-}
-
-.ai-quick-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 6px;
-  flex-shrink: 0;
 }
 
 .ai-chat-bubble {
@@ -173,10 +161,4 @@
   color: var(--text-ink);
   font-size: var(--ui-text-sm);
   outline: none;
-}
-
-.ai-footnote {
-  text-align: center;
-  font-size: 10px;
-  color: var(--text-muted);
 }

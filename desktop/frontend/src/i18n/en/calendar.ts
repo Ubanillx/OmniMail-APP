@@ -51,8 +51,7 @@ export const calendarEN: typeof calendarZH = {
   extractTitle: "Omni AI structured event suggestion",
   doneEdit: "Done editing",
   removedToast: "Removed extracted event from local calendar",
-  consentSub:
-    "Only the text needed for this request is shared. Attachments and headers are excluded.",
+  consentSub: "The received time and time zone help resolve relative dates.",
   consentCalendarGuardLabel: "Adding events",
   consentCalendarGuardValue:
     "Creates a reviewable card only; never writes to your calendar or sends RSVPs automatically",

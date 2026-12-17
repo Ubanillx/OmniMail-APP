@@ -44,7 +44,7 @@ export function ChatComposerFooter({
           className={`chat-composer-tool-btn is-ai${chat.inlineAiOpen ? " is-active" : ""}`}
           onClick={() => chat.setInlineAiOpen(!chat.inlineAiOpen)}
         >
-          <Icon name="sparkle" size={13} />
+          <Icon name="omniAi" size={15} />
           <span>{t("chat.aiPolishBtn")}</span>
         </Button>
         <Tooltip label={t("chat.richComposeTip")} placement="top">

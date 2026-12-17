@@ -175,7 +175,6 @@ test("英文读信工具栏在 1440px/1728px 完整展示且窄屏逐级折叠�
     "label",
   ]);
   assert.equal(desktop1440.showCount, true);
-  assert.equal(desktop1440.aiLabel, "full");
 
   for (let width = 200; width <= 960; width += 2) {
     const layout = getReaderToolbarLayout(width, "en-US");

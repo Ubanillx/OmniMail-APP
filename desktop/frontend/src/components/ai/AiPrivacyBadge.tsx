@@ -3,29 +3,18 @@ import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import { resolveMailSensitiveBlock } from "../../state/sensitiveGuardState";
 import { Icon } from "../common/Icon";
-import { useTranslation } from "../mail/translation/TranslationContext";
 import { AiSensitiveOverrideBar } from "./AiSensitiveGuardCard";
 import { mailAiScope } from "./aiPrivacyScope";
 
 export function AiPrivacyBadge() {
-  const { lang, isEn, t } = useI18n();
+  const { lang } = useI18n();
   const { workspace, mailStore, aiStore } = useApp();
-  const { language, result } = useTranslation();
   const mail = mailStore.selectedMail;
-  const includesSubject = workspace.settings.aiIncludeSenderAndAttachments;
-  const scope = mailAiScope(includesSubject, lang);
-  const foreign =
-    Boolean(result) ||
-    (language !== "auto" &&
-      (isEn ? language !== "en" : !language.startsWith("zh")));
-  const label = foreign
-    ? t(
-        includesSubject
-          ? "ai.foreignScopeSubjectAndBody"
-          : "ai.foreignScopeBodyOnly",
-      )
-    : scope.short;
-  const suffix = t("ai.foreignScopeTitleSuffix");
+  const { short: label } = mailAiScope(workspace.settings, lang);
+  const title = [
+    label,
+    workspace.settings.aiModel || workspace.settings.aiProvider,
+  ].join(" · ");
   const sensitiveBlock = resolveMailSensitiveBlock(
     mail,
     aiStore.sensitiveBlocks,
@@ -41,7 +30,8 @@ export function AiPrivacyBadge() {
       <Button
         variant="plain"
         className="ai-privacy-pill"
-        title={foreign && suffix ? `${label}${suffix}` : label}
+        title={title}
+        aria-label={title}
         onClick={() => workspace.setOverlay({ type: "settings", tab: "ai" })}
       >
         <span className="row" style={{ gap: 6, minWidth: 0 }}>

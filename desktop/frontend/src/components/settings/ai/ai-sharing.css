@@ -1,0 +1,50 @@
+.ai-sharing {
+  container: sharing / inline-size;
+}
+.ai-sharing-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+.ai-sharing-heading > svg {
+  color: var(--brand-ai);
+  margin-top: 1px;
+}
+.ai-sharing-fields {
+  display: grid;
+  grid-template-columns: minmax(102px, 0.9fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
+}
+.ai-sharing-fields strong {
+  font-size: var(--ui-text-sm);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.ai-sharing-fields .checkbox-row {
+  min-height: 28px;
+  line-height: 1.35;
+}
+.ai-sharing .settings-row {
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border-default);
+}
+.ai-sharing-note {
+  font-size: var(--ui-text-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+@container sharing (max-width:510px) {
+  .ai-sharing-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .ai-sharing-fields strong {
+    grid-column: 1/-1;
+  }
+}
+@container sharing (max-width:350px) {
+  .ai-sharing-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+}

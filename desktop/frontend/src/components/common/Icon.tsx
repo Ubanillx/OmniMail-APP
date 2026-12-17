@@ -1,7 +1,8 @@
 import { memo } from "react";
+import omniAiLogo from "../../assets/brand/omni-ai.svg";
 import { appIcons } from "./iconRegistry";
 
-export type IconName = keyof typeof appIcons;
+export type IconName = keyof typeof appIcons | "omniAi";
 
 interface IconProps {
   name: IconName;
@@ -14,6 +15,20 @@ export const Icon = memo(function Icon({
   size = 16,
   className,
 }: IconProps) {
+  if (name === "omniAi") {
+    return (
+      <img
+        src={omniAiLogo}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        width={size}
+        height={size}
+        className={className}
+        style={{ flexShrink: 0 }}
+      />
+    );
+  }
   const Glyph = appIcons[name];
   return (
     <Glyph

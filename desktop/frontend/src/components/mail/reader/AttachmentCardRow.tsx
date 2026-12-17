@@ -1,3 +1,4 @@
+import { AddToConversation } from "../../ai/references/AddToConversation";
 import { peekAttachment } from "./attachmentPreview";
 import { Button } from "../../ui/button";
 import { useI18n } from "../../../i18n";
@@ -114,6 +115,10 @@ export function AttachmentCardRow({
             </>
           )}
         </Button>
+        <AddToConversation
+          compact
+          item={{ kind: "attachment", id: att.id, label: att.name }}
+        />
         <Tooltip label={t("reader.attSaveToLocalTip")} placement="top">
           <Button
             variant="iconOutline"

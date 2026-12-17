@@ -1,4 +1,5 @@
 import {
+  AdjustmentsHorizontalIcon,
   AdjustmentsVerticalIcon,
   ArchiveBoxIcon,
   ArrowDownTrayIcon,
@@ -11,6 +12,7 @@ import {
   ArrowUturnLeftIcon,
   ArrowUturnRightIcon,
   ArrowsRightLeftIcon,
+  AtSymbolIcon,
   Bars3Icon,
   BellIcon,
   BoltIcon,
@@ -73,12 +75,18 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { CheckCheckIcon } from "./CheckCheckIcon.ts";
+import { CollapseRightIcon, HistoryIcon, SidebarIcon } from "./PanelIcons.ts";
 import { PlugIcon } from "./PlugIcon.ts";
 // 语义名称供应用复用；组件对应设计稿里的 heroicons:<name> 图层。
 export const appIcons = {
   inbox: InboxIcon,
+  atSymbol: AtSymbolIcon,
   star: StarIcon,
   clock: ClockIcon,
+  history: HistoryIcon,
+  adjustments: AdjustmentsHorizontalIcon,
+  sidebar: SidebarIcon,
+  collapseRight: CollapseRightIcon,
   send: PaperAirplaneIcon,
   file: DocumentIcon,
   documentText: DocumentTextIcon,

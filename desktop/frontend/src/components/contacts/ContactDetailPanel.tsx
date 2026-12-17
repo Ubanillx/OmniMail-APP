@@ -1,3 +1,4 @@
+import { AddContactToConversation } from "../ai/references/AddToConversation";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { createPortal } from "react-dom";
@@ -32,6 +33,11 @@ export function ContactDetailPanel({
     >
       <div className="ai-header">
         <strong style={{ fontSize: 14 }}>{t("contacts.detailAria")}</strong>
+        <AddContactToConversation
+          contact={contact}
+          closing={closing}
+          onAdded={isDrawer ? onClose : undefined}
+        />
         <Tooltip label={closeTip} shortcut="Esc">
           <Button variant="iconCompact" onClick={onClose} aria-label={closeTip}>
             <Icon name="x" size={14} />

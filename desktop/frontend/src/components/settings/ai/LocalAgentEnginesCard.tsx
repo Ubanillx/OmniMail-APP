@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { CodexQuota } from "../../ai/codex/CodexQuota";
 import { Button } from "../../ui/button";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
@@ -11,6 +13,17 @@ import { LocalAgentEngineRow } from "./LocalAgentEngineRow";
 export function LocalAgentEnginesCard() {
   const { workspace, agentStore } = useApp();
   const { t } = useI18n();
+  const { started, refreshProbe } = agentStore;
+  useEffect(() => {
+    if (started) return;
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) return refreshProbe();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [started, refreshProbe]);
   const credMode = workspace.settings.agentCredentialMode || "reuse_local";
   const defaultCli = resolvePreferredCliEngine(
     workspace.settings,
@@ -115,6 +128,15 @@ export function LocalAgentEnginesCard() {
         ))}
       </div>
 
+      {agentStore.engines.some(
+        (eng) => eng.id === "codex" && eng.authenticated,
+      ) && (
+        <CodexQuota
+          key={
+            workspace.activeProfileId + workspace.settings.agentCredentialMode
+          }
+        />
+      )}
       <div className="agent-kb-settings-box">
         <div className="row-between" style={{ gap: 8 }}>
           <strong style={{ fontSize: 12 }}>

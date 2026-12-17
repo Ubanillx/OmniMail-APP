@@ -75,6 +75,9 @@ func findExistingIngestedMessage(db *sql.DB, in IngestInput, rfcClean string) (s
 			if _, err = tx.Exec(`UPDATE imap_op_queue SET remote_uid=? WHERE message_id=? AND remote_uid=0`, in.RemoteUID, boundID); err != nil {
 				return "", err
 			}
+			if err = fileSentMirror(tx, in, boundID); err != nil {
+				return "", err
+			}
 			if err = tx.Commit(); err != nil {
 				return "", err
 			}

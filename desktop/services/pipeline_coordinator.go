@@ -19,6 +19,7 @@ import (
 )
 
 type MailPipelineCoordinator struct {
+	agentTasks    *AgentService
 	mgr           *profilemgr.Manager
 	sched         *outbox.Scheduler
 	mu            sync.Mutex

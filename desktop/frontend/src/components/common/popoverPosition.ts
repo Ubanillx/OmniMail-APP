@@ -90,6 +90,7 @@ export function usePopoverDismiss(
   triggerRef: RefObject<HTMLElement | null>,
   menuRef: RefObject<HTMLElement | null>,
   onClose: () => void,
+  { ignoreOutsideScroll = false }: { ignoreOutsideScroll?: boolean } = {},
 ) {
   useEffect(() => {
     if (!isOpen) return;
@@ -115,7 +116,7 @@ export function usePopoverDismiss(
     };
     window.addEventListener("mousedown", onPointerDown);
     window.addEventListener("resize", onClose);
-    window.addEventListener("scroll", onScroll, true);
+    if (!ignoreOutsideScroll) window.addEventListener("scroll", onScroll, true);
     window.addEventListener("keydown", onKeyCapture, true);
     return () => {
       window.removeEventListener("mousedown", onPointerDown);
@@ -123,5 +124,5 @@ export function usePopoverDismiss(
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("keydown", onKeyCapture, true);
     };
-  }, [isOpen, triggerRef, menuRef, onClose]);
+  }, [isOpen, triggerRef, menuRef, onClose, ignoreOutsideScroll]);
 }

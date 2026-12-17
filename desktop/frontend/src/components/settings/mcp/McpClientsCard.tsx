@@ -1,7 +1,7 @@
+import { ConnectionActions } from "./LocalConnectionActions";
 import { Button } from "../../ui/button";
 import { useEffect, useState } from "react";
 import { formatUnixTimestamp, useI18n } from "../../../i18n";
-import { buildKeySetupExample } from "../../../services/mcpSnippets";
 import { useApp } from "../../../state/AppContext";
 import type { McpClientKey } from "../../../types/mcp";
 
@@ -31,7 +31,7 @@ function formatClientDisplayTitle(k: McpClientKey): string {
   return `${peer} · ${label}`;
 }
 export function McpClientsCard() {
-  const { mcpStore, toastStore } = useApp();
+  const { mcpStore } = useApp();
   const { t, lang } = useI18n();
   const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -70,23 +70,15 @@ export function McpClientsCard() {
       k.scopes.includes("read_meta") && t("mcp.permMetadata"),
       k.scopes.includes("read_body") && t("mcp.permBody"),
       k.scopes.includes("read_contacts") && t("mcp.permContacts"),
+      k.scopes.includes("read_attachments") && t("mcp.permAttachments"),
+      k.scopes.includes("read_knowledge") && t("mcp.permKnowledge"),
+      k.scopes.includes("read_business") && t("mcp.permBusiness"),
+      k.scopes.includes("propose_automation") && t("codexUi.proposeAutomation"),
       k.scopes.includes("read_folders") && t("mcp.permFolders"),
       t("mcp.lastUsedRow", { time: formatLastUsed(k.lastUsedAt) }),
     ]
       .filter(Boolean)
       .join(" · ");
-  };
-  const handleCopySnippet = async (k: McpClientKey) => {
-    const snippet = buildKeySetupExample(k, mcpStore.status.endpointUrl);
-    await navigator.clipboard?.writeText(snippet.json).catch(() => undefined);
-    toastStore.pushToast({
-      tone: "info",
-      title: t(
-        k.transport === "api"
-          ? "mcp.copiedApiExample"
-          : "mcp.copiedSnippetToast",
-      ),
-    });
   };
   return (
     <div className="settings-card mcp-clients-card">
@@ -137,17 +129,7 @@ export function McpClientsCard() {
                 </div>
 
                 <div className="mcp-client-actions">
-                  <Button
-                    variant="plain"
-                    className="mcp-row-btn is-strong"
-                    onClick={() => void handleCopySnippet(k)}
-                  >
-                    {t(
-                      k.transport === "api"
-                        ? "mcp.copyApiExample"
-                        : "mcp.copyConfigBtn",
-                    )}
-                  </Button>
+                  <ConnectionActions client={k} />
                   <Button
                     variant="plain"
                     className="mcp-row-btn"

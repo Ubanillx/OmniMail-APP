@@ -1,3 +1,4 @@
+import { AddEventToConversation } from "../ai/references/AddToConversation";
 import { useI18n } from "../../i18n";
 import { Button } from "../ui/button";
 import { Icon } from "../common/Icon";
@@ -70,6 +71,7 @@ export function TodoDay({
               </span>
               <Icon name="chevronRight" size={14} />
             </Button>
+            <AddEventToConversation todo event={event} />
           </div>
         );
       })}

@@ -52,6 +52,12 @@ export const INITIAL_SETTINGS: AppSettings = {
   otpAutoCopyToClipboard: false,
   otpMarkReadOnCopy: true,
   aiIncludeSenderAndAttachments: false,
+  aiIncludeSenderName: false,
+  aiIncludeRecipientNames: false,
+  aiIncludeCcNames: false,
+  aiIncludeSentAt: false,
+  aiIncludePriority: false,
+  aiIncludeChatHistory: true,
   blockRemoteImages: true,
   phishingCheckEnabled: true,
   localEncryptionEnabled: true,
@@ -115,7 +121,8 @@ export const SHORTCUT_GROUPS = [
     items: [
       { keys: ["Ctrl", "Enter"], desc: "立即发送邮件 / 快速回复" },
       { keys: ["Esc"], desc: "关闭当前弹窗或最小化写信草稿" },
-      { keys: ["Alt", "A"], desc: "展开或收起右侧 Omni AI 面板" },
+      { keys: ["Alt", "A"], desc: "切换当前邮件的 Omni 问答" },
+      { keys: ["Ctrl", "J"], desc: "展开或收起智能体侧栏" },
     ],
   },
 ];

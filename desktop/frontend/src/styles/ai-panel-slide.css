@@ -77,7 +77,8 @@
   width: 2px;
   height: 32px;
   border-radius: 2px;
-  background: var(--border-strong);
+  background: transparent;
+  transition: background var(--dur-fast);
 }
 
 .ai-resize-handle:hover::before,

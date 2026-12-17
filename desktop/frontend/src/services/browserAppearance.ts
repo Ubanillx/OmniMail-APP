@@ -6,7 +6,7 @@ import {
   resolveThemeFromPref,
 } from "../state/storageHelpers";
 
-// 浏览器演示只在本机记录界面偏好。桌面端由各工作空间的设置文件管理。
+// 浏览器演示只在本机记录界面偏好与共享开关。桌面端由各工作空间的设置文件管理。
 export function readBrowserAppearance(profile: string): Partial<AppSettings> {
   const language = readStoredLanguage();
   try {
@@ -17,6 +17,7 @@ export function readBrowserAppearance(profile: string): Partial<AppSettings> {
     const stored = JSON.parse(localStorage.getItem(key) ?? "{}") ?? {};
     return {
       language,
+      ...sharingPreferences(stored),
       themePreference,
       theme: resolveThemeFromPref(themePreference),
       darkHtmlMode: readStoredDarkHtmlMode(),
@@ -31,7 +32,7 @@ export function readBrowserAppearance(profile: string): Partial<AppSettings> {
       density: stored.density === "compact" ? "compact" : "comfortable",
     };
   } catch {
-    return { language, threadOrder: "desc" };
+    return { language, threadOrder: "desc", ...sharingPreferences({}) };
   }
 }
 
@@ -41,6 +42,7 @@ export function saveBrowserAppearance(profile: string, settings: AppSettings) {
     localStorage.setItem(
       "omnimail:appearance:" + profile,
       JSON.stringify({
+        ...sharingPreferences(settings),
         cornerRadius,
         spamTrashPosition,
         threadOrder: settings.threadOrder,
@@ -51,4 +53,16 @@ export function saveBrowserAppearance(profile: string, settings: AppSettings) {
   } catch {
     /* 受限环境沿用当前会话设置。 */
   }
+}
+
+function sharingPreferences(value: Partial<AppSettings>) {
+  return {
+    aiIncludeSenderAndAttachments: value.aiIncludeSenderAndAttachments === true,
+    aiIncludeSenderName: value.aiIncludeSenderName === true,
+    aiIncludeRecipientNames: value.aiIncludeRecipientNames === true,
+    aiIncludeCcNames: value.aiIncludeCcNames === true,
+    aiIncludeSentAt: value.aiIncludeSentAt === true,
+    aiIncludePriority: value.aiIncludePriority === true,
+    aiIncludeChatHistory: value.aiIncludeChatHistory !== false,
+  };
 }

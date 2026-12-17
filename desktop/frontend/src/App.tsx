@@ -1,3 +1,4 @@
+import { AgentCompanion } from "./components/ai/collaboration/AgentCompanion";
 import { useRef, type CSSProperties, type MouseEvent } from "react";
 import { MailAiSidebar } from "./components/ai/MailAiSidebar";
 import { useAiPanelResize } from "./components/ai/useAiPanelResize";
@@ -27,17 +28,17 @@ import { useI18n } from "./i18n";
 import { AppProvider, useApp } from "./state/AppContext";
 import { ChatViewProvider, useOptionalChatView } from "./state/ChatViewContext";
 import { useLaunchSplash } from "./state/useLaunchSplash";
+import { useAutomationNotices } from "./state/useAutomationNotices";
 import { usePlatformDomSync } from "./state/usePlatformDomSync";
 import { usePresence } from "./state/usePresence";
-
 function blockChromeContextMenu(e: MouseEvent<HTMLElement>) {
   const el = e.target as HTMLElement | null;
   if (el?.closest("input, textarea, [contenteditable='true']")) return;
   e.preventDefault();
 }
-
 function OmniMailShell() {
   const app = useApp();
+  useAutomationNotices();
   const { viewport, workspace, aiStore, toastStore, updateStore } = app;
   const chatView = useOptionalChatView();
   const { t } = useI18n();
@@ -76,10 +77,7 @@ function OmniMailShell() {
     sidebar.effectiveWidth,
   );
   const leftDrawer = usePresence(
-    activeRoute !== "contacts" &&
-      !isOnboarding &&
-      viewport === "compact" &&
-      workspace.leftNavOpen,
+    !isOnboarding && viewport === "compact" && workspace.leftNavOpen,
     180,
   );
 
@@ -102,7 +100,7 @@ function OmniMailShell() {
             data-mail-list-style={workspace.settings.mailListStyle ?? "card"}
             data-viewport={viewport}
           >
-            <TopBar />
+            <TopBar sidebar={sidebar} />
             <StatusBanner />
             <div
               ref={stageRef}
@@ -127,9 +125,7 @@ function OmniMailShell() {
                   <Sidebar
                     onContactView={nav.openView}
                     collapsed={sidebar.collapsed}
-                    onToggleCollapse={sidebar.toggleCollapsed}
                     resize={sidebar.resize}
-                    isMac={isMac}
                   />
                 )}
                 <WorkspaceStageSlot
@@ -158,6 +154,9 @@ function OmniMailShell() {
             <ComposeModal />
             <ComposeDock />
             <McpSendApprovalDock />
+            {!isLockedBoot && (
+              <AgentCompanion key={workspace.activeProfileId} />
+            )}
           </>
         )}
         <ConnectSyncDock />
@@ -181,7 +180,6 @@ function OmniMailShell() {
     </div>
   );
 }
-
 export default function App() {
   return (
     <AppProvider>

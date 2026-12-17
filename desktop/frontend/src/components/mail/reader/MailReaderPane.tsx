@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
 import { mailReaderScrollFlags } from "../../../state/mailListArrivalPolicy";
@@ -16,7 +16,8 @@ import { ReaderAttachmentsSection } from "./ReaderAttachmentsSection";
 import { ReaderSecurityBanners } from "./ReaderSecurityBanners";
 import { ReaderEmptyOrSkeleton } from "./ReaderSkeleton";
 import { ReaderSubjectSection } from "./ReaderSubjectSection";
-import { ReaderThreadCard } from "./ReaderThreadCard";
+import { ReaderThread } from "./ReaderThread";
+import { ReaderAi } from "../../ai/reader/ReaderAi";
 import { ReaderToolbar } from "./ReaderToolbar";
 
 const AT_TOP = { scrolled: false, showReturnTop: false };
@@ -27,6 +28,8 @@ export function MailReaderPane() {
   const t = useTranslation();
   const { filteredMails, selectedMail, labels } = mailStore;
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+  const [layer, setLayer] = useState<HTMLDivElement | null>(null);
+  const [summaryProfile, setSummaryProfile] = useState<string>();
   const [htmlModeOverride, setHtmlModeOverride] = useState<{
     mailId: string;
     mode: DarkHtmlMode;
@@ -38,12 +41,7 @@ export function MailReaderPane() {
   }>();
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const selectedMailId = selectedMail?.id;
-  const messages = selectedMail?.messages;
   const oldestFirst = workspace.settings.threadOrder === "asc";
-  const thread = useMemo(() => {
-    if (!messages || oldestFirst || messages.length < 2) return messages;
-    return [...messages].reverse();
-  }, [messages, oldestFirst]);
   const scrollScope = selectedMailId
     ? `${workspace.activeProfileId}:${selectedMailId}:${oldestFirst}`
     : "";
@@ -56,20 +54,6 @@ export function MailReaderPane() {
       ? htmlModeOverride.mode
       : defaultHtmlMode;
   const content = t.result?.content;
-  const translation = useMemo(
-    () =>
-      content && t.mode !== "original"
-        ? {
-            mode: t.mode,
-            segments: content.segments,
-            target: content.target,
-            animateNew: t.animateNew,
-            streaming: t.pending,
-          }
-        : undefined,
-    [content, t.mode, t.animateNew, t.pending],
-  );
-
   useLayoutEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
   }, [scrollScope]);
@@ -92,12 +76,12 @@ export function MailReaderPane() {
     const next = filteredMails[currentIndex + delta];
     if (next) mailStore.openMail(next.id);
   };
-  const latest = selectedMail.messages[selectedMail.messages.length - 1];
   const hasHtmlBody = selectedMail.messages.some((m) => Boolean(m.bodyHtml));
   const showHtmlThemeToggle =
     workspace.settings.theme === "dark" && hasHtmlBody;
   const mailLabels = labels.filter((l) => selectedMail.labels.includes(l.id));
-  const translatedSubject = translation ? content?.subject : undefined;
+  const translatedSubject =
+    t.mode !== "original" ? content?.subject : undefined;
 
   return (
     <section
@@ -118,7 +102,7 @@ export function MailReaderPane() {
       />
       <TranslationBanner />
 
-      <div className="reader-body">
+      <div className="reader-body" ref={setLayer}>
         <FadeScroll
           className="reader-scroll selectable"
           data-return-pill={showReturnTop}
@@ -141,7 +125,10 @@ export function MailReaderPane() {
             },
           }}
         >
-          <div key={selectedMail.id} className="reader-motion-stage">
+          <div
+            key={workspace.activeProfileId + ":" + selectedMail.id}
+            className="reader-motion-stage"
+          >
             <ReaderSubjectSection
               mail={selectedMail}
               labels={mailLabels}
@@ -150,33 +137,23 @@ export function MailReaderPane() {
               targetLanguage={content?.target}
             />
             <ReaderSecurityBanners mail={selectedMail} />
+            <ReaderAi
+              mail={selectedMail}
+              layer={layer}
+              followSummary={summaryProfile === workspace.activeProfileId}
+              onFollowSummary={(v) =>
+                setSummaryProfile(v ? workspace.activeProfileId : undefined)
+              }
+            />
             <ReaderCalendarCard key={selectedMail.id} mail={selectedMail} />
-            {thread?.map((msg) => {
-              const isLatest = msg === latest;
-              const isExpanded =
-                isLatest ||
-                !msg.collapsed ||
-                Boolean(expandedIds[msg.id]) ||
-                Boolean(t.result && msg.id === selectedMail.id);
-
-              return (
-                <ReaderThreadCard
-                  key={msg.id}
-                  mail={selectedMail}
-                  msg={msg}
-                  theme={workspace.settings.theme}
-                  htmlThemeMode={htmlThemeMode}
-                  translation={
-                    msg.id === selectedMail.id ? translation : undefined
-                  }
-                  isLatest={isLatest}
-                  isExpanded={isExpanded}
-                  onExpand={() =>
-                    setExpandedIds((prev) => ({ ...prev, [msg.id]: true }))
-                  }
-                />
-              );
-            })}
+            <ReaderThread
+              expandedIds={expandedIds}
+              onExpand={(id) =>
+                setExpandedIds((prev) => ({ ...prev, [id]: true }))
+              }
+              selectedMail={selectedMail}
+              htmlThemeMode={htmlThemeMode}
+            />
             <ReaderAttachmentsSection
               attachments={selectedMail.attachments}
               mailSubject={selectedMail.subject}

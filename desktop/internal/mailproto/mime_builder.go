@@ -131,5 +131,5 @@ func rewriteInlineImageSources(bodyHTML string, images []InlineImage) (string, [
 			used = append(used, cp)
 		}
 	}
-	return rewritten, used
+	return fitInlineImages(rewritten, used), used
 }

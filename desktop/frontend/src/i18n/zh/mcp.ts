@@ -1,4 +1,7 @@
 export const mcp = {
+  permAttachments: "附件内容与内联图片",
+  permKnowledge: "知识库资料",
+  permBusiness: "规则、标签与业务状态",
   navRunningPill: "运行中",
   navPausedPill: "已暂停",
   badgeRunning: "运行中",
@@ -19,7 +22,7 @@ export const mcp = {
   pauseReceiveBtn: "暂停接收",
   resumeReceiveBtn: "恢复接收",
   clientsSectionTitle: "授权客户端密钥",
-  clientsCountBadge: "{count} 个有效密钥 · 仅存 SHA-256",
+  clientsCountBadge: "{count} 个有效密钥",
   newKeyPrimaryBtn: "+ 新建密钥",
   emptyClientsHint:
     "尚未创建客户端密钥。点击右上角「+ 新建密钥」接入 Claude Code、DeepSeek Harness、Codex 或 Cursor。",
@@ -103,7 +106,7 @@ export const mcp = {
   copiedApiExample: "已复制 API 示例，请填入你的访问密钥",
   editFooterHint: "修改即时生效，不影响已有访问令牌",
   modalCreatedHeading: "客户端密钥已生成 · 一键接入片段",
-  modalCreatedSub: "明文仅显示一次，关闭后仅在数据库保存 SHA-256 哈希",
+  modalCreatedSub: "密钥只显示一次。快速接入使用系统凭据保护。",
   boundWorkspacePill: "已绑定工作空间",
   presetLabel: "客户端预设",
   presetClaudeCode: "Claude Code",
