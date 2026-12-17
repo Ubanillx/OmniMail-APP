@@ -4,6 +4,10 @@
   --scroll-gap: 0px;
 }
 
+.app-shell[data-mail-list-style="divider"] .mail-list-cards-stage {
+  gap: var(--scroll-gap);
+}
+
 .app-shell[data-mail-list-style="divider"] .list-group-head {
   padding: 8px 14px 6px;
   border-bottom: 1px solid var(--border-default);
