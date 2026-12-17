@@ -16,6 +16,7 @@ export const calendarZH = {
   todoCalendar: "在日历中查看",
   todoNoAccount: "添加邮箱后即可创建待办。",
   todoProgress: "已完成 {done} / {total}",
+  todoOccurrences: "本周 {count} 次 · {dates}",
   todoWhen: "选择待办日期",
   todoPrevious: "上一周",
   todoNext: "下一周",

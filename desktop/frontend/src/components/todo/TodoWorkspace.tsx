@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import { Button } from "../ui/button";
@@ -37,11 +37,11 @@ function TaskList({ readOnly }: { readOnly: boolean }) {
   const { workspace, replyReminders } = useApp();
   const { lang, t } = useI18n();
   const profile = workspace.activeProfileId;
-  const today = new Date();
+  const [today, setToday] = useState(() => new Date());
   const stored = useSelectedCalendarDate(profile);
   const day = useMemo(
-    () => (stored ? new Date(stored + "T12:00") : new Date()),
-    [stored],
+    () => (stored ? new Date(stored + "T12:00") : today),
+    [stored, today],
   );
   const revision = replyReminders?.queueRevision;
   const [choice, setChoice] = useState({
@@ -60,9 +60,22 @@ function TaskList({ readOnly }: { readOnly: boolean }) {
     !readOnly,
   );
   const replies = useWeekReplies(start, end, today, query);
+  useEffect(() => {
+    if (readOnly) return;
+    let next = shiftDay(today, 1).getTime();
+    for (const event of items) {
+      if (!event.isAllDay && event.endAtMs > today.getTime())
+        next = Math.min(next, event.endAtMs);
+    }
+    const timer = window.setTimeout(
+      () => setToday(new Date()),
+      Math.max(1, next - Date.now()),
+    );
+    return () => window.clearTimeout(timer);
+  }, [items, today, readOnly]);
   const tasks = useMemo(
-    () => groupTasks(items, weekStart(day), filter, query),
-    [items, day, filter, query],
+    () => groupTasks(items, weekStart(day), filter, query, today),
+    [items, day, filter, query, today],
   );
   const { groups, done } = tasks;
   const total = tasks.total + replies.length;
@@ -165,6 +178,7 @@ function TaskList({ readOnly }: { readOnly: boolean }) {
               <TodoDay
                 key={dayKey(group.day)}
                 day={group.day}
+                now={today}
                 rows={group.rows}
                 onPick={showCalendar}
               />

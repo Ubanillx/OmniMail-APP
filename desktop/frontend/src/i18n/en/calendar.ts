@@ -18,6 +18,7 @@ export const calendarEN: typeof calendarZH = {
   todoCalendar: "View in calendar",
   todoNoAccount: "Add an account to create tasks.",
   todoProgress: "{done} of {total} completed",
+  todoOccurrences: "{count} this week · {dates}",
   todoWhen: "Choose a task date",
   todoPrevious: "Previous week",
   todoNext: "Next week",

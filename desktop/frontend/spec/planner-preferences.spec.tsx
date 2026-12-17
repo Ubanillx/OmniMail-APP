@@ -28,6 +28,46 @@ const meeting = {
 } as CalendarEvent;
 
 describe("日历待办", () => {
+  it("同周重复邀请只计一项，保留各场日期，区分同名邀请和不同邮箱", () => {
+    const first = {
+      ...meeting,
+      isAllDay: true,
+      schedule: { frequency: "DAILY", until: "2026-12-19" },
+      startAtMs: Date.UTC(2026, 11, 18),
+      endAtMs: Date.UTC(2026, 11, 19),
+    };
+    const second = {
+      ...first,
+      startAtMs: Date.UTC(2026, 11, 19),
+      endAtMs: Date.UTC(2026, 11, 20),
+    };
+    const data = groupTasks([second, first, first], monday, "all", "", monday);
+    expect(data.total).toBe(1);
+    expect(data.groups).toHaveLength(1);
+    expect(data.groups[0].day.getDate()).toBe(18);
+    expect(data.groups[0].rows[0].weekStarts).toEqual([
+      first.startAtMs,
+      second.startAtMs,
+    ]);
+    const items = [
+      first,
+      second,
+      { ...first, accountId: "other" },
+      { ...first, uid: "other" },
+    ];
+    expect(groupTasks(items, monday, "open", "studio").total).toBe(3);
+    const done = items.map((event) => ({ ...event, completedAtMs: 10 }));
+    expect(groupTasks(done, monday, "open", "")).toMatchObject({
+      done: 3,
+      total: 3,
+      groups: [],
+    });
+    const saturday = new Date(2026, 11, 19, 11);
+    const current = groupTasks([first, second], monday, "open", "", saturday);
+    expect(current.groups[0].day.getDate()).toBe(19);
+    expect(current.groups[0].rows[0].startAtMs).toBe(second.startAtMs);
+  });
+
   it("跨周日程只在当前周首个覆盖日期出现一次，排除未重叠日程和已取消、已拒绝的邀请", () => {
     const fromSunday = {
       ...meeting,
