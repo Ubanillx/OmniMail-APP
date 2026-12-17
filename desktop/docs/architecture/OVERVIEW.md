@@ -89,7 +89,7 @@ React 19 工作台 (src/services/backendClient.ts)
 
 ### Codex 会话与外部插件
 
-SQLite v27 按工作空间保存 `agent_automations` 和 `agent_automation_runs`。定时计划的推进与任务入队同事务完成。匹配的增量来信随原信入库，按任务及账户内的邮件标识去重。`AgentService` 在工作空间上下文中依次领取任务，为每次运行创建独立 Codex 会话，来信上下文固定到原信。单次超时为 15 分钟。插件工具 `propose_automation` 使用独立权限，提交的任务等待用户在桌面端确认。[自动化接入](../development/LOCAL_INTEGRATIONS.md#定时和来信自动化)
+SQLite v27 按工作空间保存 `agent_automations` 和 `agent_automation_runs`。v35 为早期工作空间补齐提案来源 `proposed_by`，已有任务的来源默认为空，待确认提案须禁用且未排期。定时计划的推进与任务入队同事务完成。匹配的增量来信随原信入库，按任务及账户内的邮件标识去重。`AgentService` 在工作空间上下文中依次领取任务，为每次运行创建独立 Codex 会话，来信上下文固定到原信。单次超时为 15 分钟。插件工具 `propose_automation` 使用独立权限，提交的任务等待用户在桌面端确认。[自动化接入](../development/LOCAL_INTEGRATIONS.md#定时和来信自动化)
 
 `AgentService` 按当前空间的本地会话 ID 取回 Codex 线程 ID。`internal/agentharness` 按线程、回合和输出项合并流式事件。SQLite v26 新增 `agent_sessions.archived` 和 `agent_turns.progress_json`，用于保存归档状态、计划与用量。问题、补充指令等待状态和临时授权随回合结束释放。前端队列驻留在当前工作空间内存中，排队时的选中项仅绑定到本轮 MCP 授权，实际取信时重新检查邮件和邮箱权限。
 
