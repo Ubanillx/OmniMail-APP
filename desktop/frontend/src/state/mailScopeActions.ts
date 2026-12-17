@@ -1,22 +1,26 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { FolderId } from "../types/mail";
+import type { FolderId, MailFilterTab } from "../types/mail";
+import { resolveMailTab } from "./unreadScope";
 
 export function createMailScopeActions({
   setActiveFolder,
   setActiveAccountId,
   setActiveLabelId,
+  setFilterTab,
   setSearchQuery,
   setCheckedIds,
 }: {
   setActiveFolder: Dispatch<SetStateAction<FolderId>>;
   setActiveAccountId: Dispatch<SetStateAction<string | null>>;
   setActiveLabelId: Dispatch<SetStateAction<string | null>>;
+  setFilterTab: Dispatch<SetStateAction<MailFilterTab>>;
   setSearchQuery: (query: string) => void;
   setCheckedIds: (ids: string[]) => void;
 }) {
   return {
     selectFolder(f: FolderId) {
       setActiveFolder(f);
+      setFilterTab((tab) => resolveMailTab(tab, f));
       setActiveLabelId(null);
       setSearchQuery("");
       setCheckedIds([]);

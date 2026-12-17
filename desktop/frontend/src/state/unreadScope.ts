@@ -1,5 +1,27 @@
-import type { FolderId, MailItem, MarkAllReadScope } from "../types/mail";
+import type {
+  FolderId,
+  MailFilterTab,
+  MailItem,
+  MarkAllReadScope,
+} from "../types/mail";
 import { isCloudId } from "./cloudFolders.ts";
+
+export function supportsUnreadTab(folder: FolderId, labelId?: string | null) {
+  return (
+    Boolean(labelId) ||
+    isCloudId(folder) ||
+    ["inbox", "starred", "snoozed"].includes(folder)
+  );
+}
+
+export function resolveMailTab(
+  tab: MailFilterTab,
+  folder: FolderId,
+  labelId?: string | null,
+) {
+  return tab === "unread" && !supportsUnreadTab(folder, labelId) ? "all" : tab;
+}
+
 export const folderTitleKey = (folder: FolderId) => {
   if (folder === "inbox") return "sidebar.unifiedInbox";
   if (isCloudId(folder)) return "folders.title";

@@ -41,6 +41,7 @@ func GetFolderCounts(db *sql.DB, accountID string) (FolderCounts, error) {
 		}
 		out.Totals[f] += tot
 		switch f {
+		// 草稿箱与列表共用可见邮件汇总，避免把仅供编辑或撤销发送的记录计入角标。
 		case "drafts", "outbox", "scheduled", "snoozed":
 			out.Counts[f] += tot
 		default:
@@ -55,11 +56,5 @@ func GetFolderCounts(db *sql.DB, accountID string) (FolderCounts, error) {
 		return out, err
 	}
 	out.Counts["starred"], out.Totals["starred"] = starred, starred
-
-	var localDrafts int
-	_ = db.QueryRow(`SELECT COUNT(1) FROM drafts`+accFilter, args...).Scan(&localDrafts)
-	if localDrafts > out.Counts["drafts"] {
-		out.Counts["drafts"] = localDrafts
-	}
 	return out, nil
 }

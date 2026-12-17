@@ -53,3 +53,36 @@ func TestFolderCountsAccumulateAcrossAccounts(t *testing.T) {
 		}
 	}
 }
+
+func TestDraftCountMatchesVisibleList(t *testing.T) {
+	db := newLabelCountsDB(t)
+	execLabelCountsSQL(t, db, `WITH RECURSIVE ids(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM ids WHERE i<9)
+        INSERT INTO drafts(id,account_id,updated_at) SELECT 'draft-'||i,'acc-a',i FROM ids;
+        INSERT INTO messages(id,account_id,thread_id,folder,sent_at,received_at,is_unread)
+        VALUES ('draftmsg-draft-1','acc-a','th-a','drafts',1000,1000,0);`)
+	check := func(account string, want int) {
+		t.Helper()
+		q := MailSearchQuery{Folder: "drafts", Tab: "all", Limit: 1}
+		if account != "" {
+			q.AccountIDs = []string{account}
+		}
+		counts, err := GetScopedCounts(db, account)
+		if err != nil {
+			t.Fatal(err)
+		}
+		page, err := ListMessages(db, q, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if counts.Counts["drafts"] != want || counts.Totals["drafts"] != want || page.TotalCount != want {
+			t.Fatalf("草稿箱侧栏 %d，汇总 %d，列表 %d，期望 %d", counts.Counts["drafts"], counts.Totals["drafts"], page.TotalCount, want)
+		}
+	}
+	check("", 2)
+	check("acc-a", 2)
+	check("acc-b", 0)
+	execLabelCountsSQL(t, db, `UPDATE messages SET folder='trash' WHERE folder='drafts'`)
+	check("", 0)
+	execLabelCountsSQL(t, db, `UPDATE messages SET folder='drafts' WHERE id='draftmsg-draft-1'`)
+	check("acc-a", 1)
+}

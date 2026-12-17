@@ -38,6 +38,7 @@ export function countForFolder(
   folder: FolderId,
   folderCounts?: Record<string, number>,
 ): number {
+  if (["sent", "archive", "spam", "trash"].includes(folder)) return 0;
   if (isWailsDesktop() && folderCounts) {
     return folderCounts[folder] ?? 0;
   }

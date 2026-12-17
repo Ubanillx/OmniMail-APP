@@ -11,9 +11,7 @@ import { MailContextMenu } from "./MailContextMenu";
 import { MailListBatchBar } from "./MailListExtras";
 import { MailListBody } from "./MailListBody";
 import { MailListHeaderActions } from "./MailListHeaderActions";
-import { isWailsDesktop } from "../../state/storageHelpers";
-
-import { folderTitleKey } from "../../state/unreadScope";
+import { folderTitleKey, supportsUnreadTab } from "../../state/unreadScope";
 
 export function MailListPane({
   readOnlyExit = false,
@@ -21,7 +19,8 @@ export function MailListPane({
   readOnlyExit?: boolean;
 }) {
   const { t } = useI18n();
-  const { viewport, workspace, mailStore, fullSyncStore } = useApp();
+  const { viewport, workspace, mailStore, fullSyncStore, scopeUnreadCount } =
+    useApp();
   const [menuState, setMenuState] = useState<{
     mail: MailItem;
     x: number;
@@ -55,10 +54,10 @@ export function MailListPane({
     workspace.accounts.some((a) => a.status === "syncing");
   const isBusy =
     mailStore.isInitialLoading || mailStore.isRefreshing || syncing;
-  const unreadCount = filteredMails.filter((m) => m.unread).length;
-  const badgeCount = isWailsDesktop()
-    ? (mailStore.folderCounts[activeFolder] ?? unreadCount)
-    : unreadCount;
+  const showUnread = supportsUnreadTab(activeFolder, activeLabelId);
+  const showCount =
+    showUnread && (filterTab === "all" || filterTab === "unread");
+  const badgeCount = showCount ? scopeUnreadCount : 0;
   const displayTotal = mailStore.totalCount || filteredMails.length;
   const backgroundHistorySyncing = isFolderHistorySyncRunning(
     fullSyncStore?.byAccount,
@@ -72,30 +71,33 @@ export function MailListPane({
       ),
     },
   );
+  const accounts = workspace.accounts.length;
   const subtitle =
     mailStore.isInitialLoading || workspace.accountsHydrated === false
       ? t("mailList.loadingEmailsSubtitle")
-      : activeAccount
+      : activeAccount || !showCount
         ? t("mailList.accountSubtitle", {
-            tag: activeAccount.shortTag,
+            tag:
+              activeAccount?.shortTag ??
+              t("sidebar.workspaceAccounts", { count: accounts }),
             total: displayTotal,
           })
-        : t("mailList.unifiedSubtitle", {
-            accounts: workspace.accounts.length,
-            unread: badgeCount,
-          });
+        : t("mailList.unifiedSubtitle", { accounts, unread: badgeCount });
   const tabs: Array<{ id: MailFilterTab; label: string }> = [
     { id: "all", label: t("mailList.tabAll") },
-    {
+  ];
+  if (showUnread)
+    tabs.push({
       id: "unread",
       label:
         isCompact || badgeCount <= 0
           ? t("mailList.tabUnread")
           : t("mailList.tabUnreadCount", { count: badgeCount }),
-    },
+    });
+  tabs.push(
     { id: "starred", label: t("mailList.tabStarred") },
     { id: "attachments", label: t("mailList.tabFiles") },
-  ];
+  );
   const activeTabIdx = Math.max(
     0,
     tabs.findIndex((item) => item.id === filterTab),
@@ -127,7 +129,14 @@ export function MailListPane({
                 <span className="list-unread-badge">{badgeCount}</span>
               )}
             </div>
-            {!isCompact && <p className="list-subtitle truncate">{subtitle}</p>}
+            {(!isCompact || activeAccount) && (
+              <p
+                className="list-subtitle truncate"
+                title={activeAccount?.email}
+              >
+                {subtitle}
+              </p>
+            )}
           </div>
 
           <MailListHeaderActions
@@ -141,7 +150,12 @@ export function MailListPane({
         <div
           className="filter-tabs"
           role="tablist"
-          style={{ "--active-tab-idx": activeTabIdx } as CSSProperties}
+          style={
+            {
+              "--active-tab-idx": activeTabIdx,
+              "--tab-count": tabs.length,
+            } as CSSProperties
+          }
         >
           <span className="filter-tabs-indicator" aria-hidden="true" />
           {tabs.map((tab) => (
