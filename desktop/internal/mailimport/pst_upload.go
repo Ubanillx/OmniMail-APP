@@ -35,7 +35,7 @@ func uploadPST(ctx context.Context, snap *JobSnapshot, deps RunDeps) {
 	if err != nil && ctx.Err() == nil {
 		snap.UploadFailed++
 		snap.Status = StatusFailed
-		snap.ErrorMessage = "本地导入已保留。" + err.Error() + "，可重新选择原 PST 补传"
+		snap.ErrorMessage = err.Error() + "。邮件已保存在本机。"
 		if len(snap.Failures) < MaxFailureRecords {
 			snap.Failures = append(snap.Failures, FailedItem{Source: "IMAP", Reason: err.Error()})
 		}
