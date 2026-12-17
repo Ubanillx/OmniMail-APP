@@ -7,7 +7,7 @@ interface MailActions {
   openMail: (id: string) => void;
   toggleChecked: (id: string) => void;
   toggleStar: (ids: string[]) => void;
-  onContextMenu: (mail: MailItem, event: MouseEvent<HTMLDivElement>) => void;
+  onContextMenu: (mail: MailItem, event: MouseEvent<HTMLElement>) => void;
 }
 
 interface RowProps {

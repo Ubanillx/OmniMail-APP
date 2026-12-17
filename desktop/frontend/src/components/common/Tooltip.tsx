@@ -5,7 +5,6 @@ import {
   useRef,
   useState,
   type FocusEvent,
-  type MouseEvent,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
@@ -142,10 +141,11 @@ export function Tooltip({
     <>
       <span
         style={{ display: "contents" }}
-        onMouseEnter={(e: MouseEvent<HTMLElement>) =>
-          scheduleShow(e.currentTarget)
-        }
-        onMouseLeave={hide}
+        onPointerEnter={(e) => {
+          if (e.pointerType === "mouse") scheduleShow(e.currentTarget);
+        }}
+        onPointerLeave={hide}
+        onPointerCancel={hide}
         onFocus={(e: FocusEvent<HTMLElement>) => {
           const target = e.target as HTMLElement | null;
           if (target?.matches?.(":focus-visible")) {
@@ -153,7 +153,7 @@ export function Tooltip({
           }
         }}
         onBlur={hide}
-        onMouseDown={hide}
+        onPointerDown={hide}
       >
         {children}
       </span>

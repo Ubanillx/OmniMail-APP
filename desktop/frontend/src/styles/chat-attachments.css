@@ -118,6 +118,12 @@
   opacity: 1;
 }
 
+@media (any-pointer: coarse) {
+  .chat-att-save-btn {
+    opacity: 1;
+  }
+}
+
 .chat-att-save-btn:hover {
   background: var(--bg-surface);
   color: var(--brand-accent);

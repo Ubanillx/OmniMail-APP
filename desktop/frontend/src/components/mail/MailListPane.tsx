@@ -96,10 +96,15 @@ export function MailListPane({
     0,
     tabs.findIndex((item) => item.id === filterTab),
   );
-  const handleContext = (mail: MailItem, e: MouseEvent<HTMLDivElement>) => {
+  const handleContext = (mail: MailItem, e: MouseEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    setMenuState({ mail, x: e.clientX, y: e.clientY });
+    if (e.type === "click") {
+      const anchor = e.currentTarget.getBoundingClientRect();
+      setMenuState({ mail, x: anchor.right, y: anchor.bottom });
+    } else {
+      setMenuState({ mail, x: e.clientX, y: e.clientY });
+    }
   };
 
   return (

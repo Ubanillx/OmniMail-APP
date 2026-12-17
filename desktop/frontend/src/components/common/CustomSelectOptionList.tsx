@@ -25,7 +25,9 @@ function CustomSelectOptionRow({
       aria-selected={selected}
       tabIndex={-1}
       className={`custom-select-option${mono ? " mono" : ""}${selected ? " selected" : ""}${focused ? " focused" : ""}`}
-      onMouseEnter={onFocusIndex}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") onFocusIndex();
+      }}
       onClick={onChoose}
     >
       <span className="row" style={{ gap: 8, minWidth: 0 }}>

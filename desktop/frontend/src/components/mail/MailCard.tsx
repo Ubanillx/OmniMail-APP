@@ -1,4 +1,5 @@
 import { Badge } from "../ui/badge";
+import { MailInvitationBadges } from "./MailInvitationBadges";
 import { Button } from "../ui/button";
 import { useEffect, useRef, type MouseEvent } from "react";
 import { useI18n } from "../../i18n";
@@ -18,7 +19,7 @@ interface MailCardProps {
   onSelect: () => void;
   onToggleCheck: () => void;
   onToggleStar?: () => void;
-  onContextMenu: (e: MouseEvent<HTMLDivElement>) => void;
+  onContextMenu: (e: MouseEvent<HTMLElement>) => void;
 }
 
 export function MailCard({
@@ -104,6 +105,18 @@ export function MailCard({
           <span className="truncate">{mail.senderName}</span>
         </div>
         <span className="mail-card-time">{formatTime(mail.timeText)}</span>
+        <Button
+          variant="plain"
+          className="mail-card-more"
+          aria-label={t("reader.moreActionsTip")}
+          aria-haspopup="menu"
+          onClick={(event) => {
+            event.stopPropagation();
+            onContextMenu(event);
+          }}
+        >
+          <Icon name="more" size={15} />
+        </Button>
       </div>
 
       <div className="mail-card-subject">{displaySubject}</div>
@@ -112,22 +125,7 @@ export function MailCard({
       )}
       {mail.otp && <MailOtpInline mail={mail} variant="list" />}
       {mail.meetingInvite && (
-        <div className="cal-action-group">
-          <Badge variant="accent">
-            <Icon name="calendar" size={12} />{" "}
-            {mail.meetingInvite.dateTimeText || t("calendar.invite")}
-          </Badge>
-          {mail.meetingInvite.prevDateTimeText && (
-            <Badge variant="accent">{t("calendar.rescheduled")}</Badge>
-          )}
-          {mail.meetingInvite.method === "CANCEL" ? (
-            <Badge variant="destructive">{t("calendar.cancelled")}</Badge>
-          ) : (
-            mail.meetingInvite.conflictStatus === "conflict" && (
-              <Badge variant="warning">{t("calendar.conflict")}</Badge>
-            )
-          )}
-        </div>
+        <MailInvitationBadges invite={mail.meetingInvite} />
       )}
 
       <div className="mail-card-bottom">
@@ -136,7 +134,10 @@ export function MailCard({
             <span className="truncate">{mail.accountTag}</span>
           </span>
           {summarized && (
-            <span className="mail-summary-badge">
+            <span
+              className="mail-summary-badge"
+              title={t("mailList.aiSummaryBadge")}
+            >
               <Icon name="sparkle" size={11} />
               <span>{t("mailList.aiSummaryBadge")}</span>
             </span>

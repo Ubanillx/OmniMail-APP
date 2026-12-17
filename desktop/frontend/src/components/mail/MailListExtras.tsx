@@ -20,7 +20,14 @@ export function MailListBatchBar() {
       <strong>
         {t("mailList.batchSelected", { count: checkedIds.length })}
       </strong>
-      <div style={{ display: "flex", gap: 4 }}>
+      <Button
+        variant="icon"
+        onClick={mailStore.clearChecked}
+        aria-label={t("mailList.batchClearAria")}
+      >
+        <Icon name="x" size={14} />
+      </Button>
+      <div className="batch-actions">
         <Button
           variant="secondary"
           size="sm"
@@ -80,14 +87,6 @@ export function MailListBatchBar() {
           }}
         >
           {t("mailList.batchDelete")}
-        </Button>
-        <Button
-          variant="icon"
-          style={{ width: 24, height: 24 }}
-          onClick={mailStore.clearChecked}
-          aria-label={t("mailList.batchClearAria")}
-        >
-          <Icon name="x" size={13} />
         </Button>
       </div>
     </div>

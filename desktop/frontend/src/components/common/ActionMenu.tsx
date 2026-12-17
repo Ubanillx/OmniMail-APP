@@ -133,7 +133,8 @@ export function ActionMenu({
               aria-haspopup={hasSub ? "dialog" : undefined}
               aria-expanded={hasSub ? isSubOpen : undefined}
               className={`context-menu-item${entry.danger ? " danger" : ""}${isSubOpen ? " is-sub-open" : ""}`}
-              onMouseEnter={(e) => {
+              onPointerEnter={(e) => {
+                if (e.pointerType !== "mouse") return;
                 if (hasSub) {
                   setOpenSub({
                     idx,

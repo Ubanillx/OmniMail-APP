@@ -26,7 +26,7 @@ export function MailListBody({
   compact: boolean;
   displayTotal: number;
   backgroundHistorySyncing?: boolean;
-  onContextMenu: (mail: MailItem, event: MouseEvent<HTMLDivElement>) => void;
+  onContextMenu: (mail: MailItem, event: MouseEvent<HTMLElement>) => void;
   readOnlyExit: boolean;
 }) {
   const { t } = useI18n();

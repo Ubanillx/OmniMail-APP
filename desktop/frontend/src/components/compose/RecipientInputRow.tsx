@@ -141,10 +141,8 @@ export function RecipientInputRow({
               variant="plain"
               key={c.id}
               className="context-menu-item"
-              onMouseDown={(e) => {
-                e.preventDefault();
-                commitValue(`${c.name} <${c.email}>`);
-              }}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => commitValue(`${c.name} <${c.email}>`)}
             >
               <div>
                 <div style={{ fontWeight: 600 }}>{c.name}</div>

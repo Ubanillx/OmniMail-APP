@@ -156,7 +156,9 @@ export function LabelPickerPopover(props: LabelPickerPopoverProps) {
               <div
                 key={lb.id}
                 className={`lpp-option${safeIdx === idx ? " is-focused" : ""}${tri !== "unchecked" ? " is-selected" : ""}`}
-                onMouseEnter={() => setActiveIdx(idx)}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") setActiveIdx(idx);
+                }}
                 onClick={() => mailStore.toggleMailLabel(mailIds, lb.id)}
               >
                 <Checkbox

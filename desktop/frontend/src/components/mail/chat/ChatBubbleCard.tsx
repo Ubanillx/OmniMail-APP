@@ -97,6 +97,7 @@ export function ChatBubbleCard({
         <div className={`chat-bubble-stack ${isOut ? "is-out" : "is-in"}`}>
           <div className={`chat-bubble-line ${isOut ? "is-out" : "is-in"}`}>
             <div
+              tabIndex={-1}
               className={`chat-bubble-card ${isOut ? "is-out" : "is-in"}${isRichMode ? " is-rich" : ""}`}
             >
               <div className="chat-message-meta">
