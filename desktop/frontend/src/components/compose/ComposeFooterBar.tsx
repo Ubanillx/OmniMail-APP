@@ -2,23 +2,30 @@ import { DialogHeader, DialogTitle, DialogFooter } from "../ui/dialog";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
+import type { ComposeDraftState } from "../../types/settings";
 import { Icon } from "../common/Icon";
 import { Tooltip } from "../common/Tooltip";
 
-interface ComposeModalHeaderProps {
-  modeTitle: string;
+interface ComposeHeaderProps {
+  mode: ComposeDraftState["mode"];
   savedAtText: string;
   aiBusy?: boolean;
   onMinimize: () => void;
 }
 
-export function ComposeModalHeader({
-  modeTitle,
+export function ComposeHeader({
+  mode,
   savedAtText,
   aiBusy = false,
   onMinimize,
-}: ComposeModalHeaderProps) {
+}: ComposeHeaderProps) {
   const { t } = useI18n();
+  const modeTitle =
+    mode === "new"
+      ? t("compose.newMailTitle")
+      : mode === "forward"
+        ? t("compose.forwardMailTitle")
+        : t("compose.replyMailTitle");
   return (
     <DialogHeader className="compose-modal-header">
       <div className="row" style={{ gap: 8, minWidth: 0 }}>
@@ -77,7 +84,11 @@ export function ComposeFooterBar({
   return (
     <DialogFooter className="compose-footer-fixed">
       <div className="row" style={{ gap: 8, minWidth: 0 }}>
-        <Button disabled={aiBusy || receiveOnly} onClick={onSend}>
+        <Button
+          className="compose-send"
+          disabled={aiBusy || receiveOnly}
+          onClick={onSend}
+        >
           <span>
             {scheduledAt
               ? t("compose.confirmScheduleSend")

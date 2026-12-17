@@ -10,6 +10,8 @@ const (
 	SpamTrashAtBottom     = "bottom"
 	MailListStyleCard     = "card"
 	MailListStyleDivider  = "divider"
+	ComposeDisplayPane    = "pane"
+	ComposeDisplayPopup   = "popup"
 )
 
 func IsValidMailListStyle(style string) bool {
@@ -17,6 +19,9 @@ func IsValidMailListStyle(style string) bool {
 }
 
 func applyAppearancePatch(out *AppSettings, p AppSettingsPatch) {
+	if v := p.ComposeDisplayMode; v != nil && (*v == ComposeDisplayPane || *v == ComposeDisplayPopup) {
+		out.ComposeDisplayMode = *v
+	}
 	if p.MailListStyle != nil && IsValidMailListStyle(*p.MailListStyle) {
 		out.MailListStyle = *p.MailListStyle
 	}
@@ -41,6 +46,9 @@ func validCornerRadius(value string) bool {
 }
 
 func normalizeAppearance(s *AppSettings) {
+	if s.ComposeDisplayMode != ComposeDisplayPopup {
+		s.ComposeDisplayMode = ComposeDisplayPane
+	}
 	if s.ThreadOrder != ThreadOldestFirst {
 		s.ThreadOrder = ThreadNewestFirst
 	}

@@ -18,6 +18,7 @@ export const INITIAL_SETTINGS: AppSettings = {
   language: "zh-CN",
   density: "comfortable",
   mailListStyle: "card",
+  composeDisplayMode: "pane",
   cornerRadius: "medium",
   spamTrashPosition: "archive",
   threadOrder: "desc",

@@ -1,4 +1,14 @@
-/* 写信弹窗固定顶栈、独立正文滚动区（保底 >= 240px）与最小化停靠卡 */
+/* 阅读区随工作台伸缩，弹窗单独限制尺寸。 */
+.compose-pane {
+  position: relative;
+  flex: 1;
+  container: compose / size;
+}
+
+.compose-identity-lock {
+  gap: 6px;
+}
+
 .compose-modal-card {
   max-width: min(920px, calc(100vw - 48px));
   height: min(680px, calc(100vh - 48px));

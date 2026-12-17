@@ -89,6 +89,30 @@ func TestCornerRadiusSettings(t *testing.T) {
 	}
 }
 
+func TestComposeDisplayModeRoundTrip(t *testing.T) {
+	dir := t.TempDir()
+	for _, raw := range []string{`{}`, `{"composeDisplayMode":"other"}`} {
+		if err := os.WriteFile(filepath.Join(dir, "settings.json"), []byte(raw), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if got := LoadProfileSettings(dir).ComposeDisplayMode; got != ComposeDisplayPane {
+			t.Fatalf("旧配置和异常值应默认使用阅读区，得到 %q", got)
+		}
+	}
+	current := DefaultAppSettings()
+	for _, mode := range []string{ComposeDisplayPopup, ComposeDisplayPane} {
+		current = ApplySettingsPatch(current, AppSettingsPatch{ComposeDisplayMode: &mode})
+		if err := SaveProfileSettings(dir, current); err != nil {
+			t.Fatal(err)
+		}
+		current = LoadProfileSettings(dir)
+		bad := "other"
+		if current.ComposeDisplayMode != mode || ApplySettingsPatch(current, AppSettingsPatch{ComposeDisplayMode: &bad}).ComposeDisplayMode != mode {
+			t.Fatalf("写信方式未保存或被非法值覆盖，期望 %q", mode)
+		}
+	}
+}
+
 func TestThreadOrderRoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	for _, raw := range []string{`{}`, `{"threadOrder":"invalid"}`} {

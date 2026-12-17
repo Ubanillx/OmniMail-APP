@@ -68,6 +68,7 @@ export interface AppSettings extends ProxySettings, OtpSettings {
   language: LanguageCode;
   density: DensityMode;
   mailListStyle?: MailListStyle;
+  composeDisplayMode?: "pane" | "popup";
   cornerRadius?: "small" | "medium" | "large";
   spamTrashPosition?: "archive" | "bottom";
   threadOrder?: "desc" | "asc";

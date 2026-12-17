@@ -60,7 +60,7 @@ export function ComposeHeaderFields() {
 
   return (
     <>
-      <div className="compose-row">
+      <div className="compose-row compose-sender">
         <span className="compose-row-label">{t("compose.fromLabel")}</span>
         <div className="row" style={{ flex: 1, minWidth: 0, gap: 6 }}>
           <CustomSelect
@@ -75,7 +75,7 @@ export function ComposeHeaderFields() {
             options={senderOptions}
           />
           {draft.lockedAccount && (
-            <>
+            <div className="row compose-identity-lock">
               <Badge variant="accent">
                 <Icon name="lock" size={12} />{" "}
                 {t("compose.lockedOriginalAccount")}
@@ -83,7 +83,7 @@ export function ComposeHeaderFields() {
               <Button variant="ghost" size="sm" onClick={unlockSender}>
                 {t("compose.unlockTemporarily")}
               </Button>
-            </>
+            </div>
           )}
         </div>
         <Button

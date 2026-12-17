@@ -12,6 +12,7 @@ func DefaultAppSettings() AppSettings {
 		Language:                      "zh-CN",
 		Density:                       "comfortable",
 		MailListStyle:                 MailListStyleCard,
+		ComposeDisplayMode:            ComposeDisplayPane,
 		SpamTrashPosition:             SpamTrashAfterArchive,
 		ThreadOrder:                   ThreadNewestFirst,
 		CornerRadius:                  CornerRadiusMedium,

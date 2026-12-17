@@ -1,4 +1,5 @@
 import { SettingsGroup } from "./SettingsGroup";
+import { SettingsChoice } from "./SettingsChoice";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { accountApi, parseBackendError } from "../../services/backendClient";
@@ -91,13 +92,24 @@ function ComposeSignatureCard({ activeAcc }: { activeAcc: EmailAccount }) {
 export function ComposeTab() {
   const { workspace } = useApp();
   const { lang, t } = useI18n();
-  const s = workspace.settings;
+  const { settings: s, updateSettings } = workspace;
   const activeAcc =
     workspace.accounts.find((a) => a.id === s.defaultSendAccountId) ??
     workspace.accounts[0];
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div className="settings-card">
+        <SettingsChoice
+          title={t("settings.composeDisplayMode")}
+          value={s.composeDisplayMode ?? "pane"}
+          choices={[
+            { value: "pane", label: t("settings.composeDisplayPane") },
+            { value: "popup", label: t("settings.composeDisplayPopup") },
+          ]}
+          onChange={(mode) => updateSettings({ composeDisplayMode: mode })}
+        />
+      </div>
       <div className="settings-card">
         <strong style={{ fontSize: 14 }}>
           {t("settings.composeSafetyHeading")}
@@ -125,9 +137,7 @@ export function ComposeTab() {
                 sublabel: acc.email,
                 icon: <ProviderIcon provider={acc.provider} size={18} />,
               }))}
-            onChange={(val) =>
-              workspace.updateSettings({ defaultSendAccountId: val })
-            }
+            onChange={(val) => updateSettings({ defaultSendAccountId: val })}
           />
         </div>
 
@@ -135,9 +145,7 @@ export function ComposeTab() {
           heading={t("settings.lockReplyAccountTitle")}
           desc={t("settings.lockReplyAccountDesc")}
           checked={s.lockReplyToOriginalAccount}
-          onChange={(v) =>
-            workspace.updateSettings({ lockReplyToOriginalAccount: v })
-          }
+          onChange={(v) => updateSettings({ lockReplyToOriginalAccount: v })}
         />
 
         <div className="settings-row">
@@ -162,7 +170,7 @@ export function ComposeTab() {
               { value: 20, label: t("settings.sec20") },
             ]}
             onChange={(val) =>
-              workspace.updateSettings({
+              updateSettings({
                 undoSendSeconds: Number(val) as 5 | 10 | 20,
               })
             }

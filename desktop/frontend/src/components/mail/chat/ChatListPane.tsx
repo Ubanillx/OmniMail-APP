@@ -17,7 +17,13 @@ export function ChatListPane({
   readOnlyExit?: boolean;
 }) {
   const { t, lang } = useI18n();
-  const { viewport, workspace, mailStore, triggerSyncAll } = useApp();
+  const {
+    viewport,
+    workspace,
+    mailStore,
+    triggerSyncAll,
+    minimizeComposePane,
+  } = useApp();
   const chat = useChatView();
   const [unreadOnly, setUnreadOnly] = useState(false);
   const {
@@ -29,6 +35,11 @@ export function ChatListPane({
   } = chat;
 
   const isCompact = viewport === "compact";
+  const selectConversation = (peerKey: string) => {
+    minimizeComposePane();
+    openConversation(peerKey);
+    chat.setTopicFilter(null);
+  };
   const account = workspace.accounts.find(
     (item) => item.id === mailStore.activeAccountId,
   );
@@ -106,10 +117,7 @@ export function ChatListPane({
         <ChatVipStrip
           pins={listData.vipPins}
           selectedPeerKey={selectedPeerKey}
-          onSelect={(peerKey) => {
-            openConversation(peerKey);
-            chat.setTopicFilter(null);
-          }}
+          onSelect={selectConversation}
         />
       )}
 
@@ -128,10 +136,7 @@ export function ChatListPane({
               key={item.peerKey}
               item={item}
               selected={selectedPeerKey === item.peerKey}
-              onSelect={() => {
-                openConversation(item.peerKey);
-                chat.setTopicFilter(null);
-              }}
+              onSelect={() => selectConversation(item.peerKey)}
             />
           ))
         )}

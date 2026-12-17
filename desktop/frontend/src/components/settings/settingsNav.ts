@@ -56,7 +56,16 @@ export function getSettingsNav(
         "代理",
       ],
     },
-    { id: "compose", label: translate("settings.navCompose"), icon: "pencil" },
+    {
+      id: "compose",
+      label: translate("settings.navCompose"),
+      icon: "pencil",
+      keywords: [
+        translate("settings.composeDisplayMode"),
+        translate("settings.composeDisplayPane"),
+        translate("settings.composeDisplayPopup"),
+      ],
+    },
     {
       id: "rules",
       label: translate("settings.navRules"),

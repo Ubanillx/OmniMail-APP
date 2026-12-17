@@ -5,7 +5,6 @@ import { useAiPanelResize } from "./components/ai/useAiPanelResize";
 import { ToastStack } from "./components/common/ToastStack";
 import { OtpFloatingOverlay } from "./components/common/OtpFloatingCard";
 import { ComposeDock } from "./components/compose/ComposeDock";
-import { ComposeModal } from "./components/compose/ComposeModal";
 import { ContactsSidebar } from "./components/contacts/ContactsSidebar";
 import { DuplicateCenter } from "./components/contacts/duplicates/DuplicateCenter";
 import { useContactsNavState } from "./components/contacts/ContactsWorkspace";
@@ -151,7 +150,6 @@ function OmniMailShell() {
         )}
         {!isOnboarding && (
           <>
-            <ComposeModal />
             <ComposeDock />
             <McpSendApprovalDock />
             {!isLockedBoot && (

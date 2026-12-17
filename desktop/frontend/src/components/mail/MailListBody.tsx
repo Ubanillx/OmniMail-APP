@@ -30,7 +30,8 @@ export function MailListBody({
   readOnlyExit: boolean;
 }) {
   const { t } = useI18n();
-  const { workspace, mailStore, aiStore, agentBridge } = useApp();
+  const { workspace, mailStore, aiStore, agentBridge, minimizeComposePane } =
+    useApp();
   const { filteredMails, listScopeKey, listScroll, loadMore, reloadMessages } =
     mailStore;
   const { showPill, newCount, onScrollPosition } = listScroll;
@@ -129,6 +130,7 @@ export function MailListBody({
         )}
         <div key={listScopeKey} className="mail-list-cards-stage">
           <MailRows
+            onRead={minimizeComposePane}
             mailStore={mailStore}
             aiStore={aiStore}
             agentBridge={agentBridge}

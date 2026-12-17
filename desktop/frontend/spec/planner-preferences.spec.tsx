@@ -144,14 +144,17 @@ it("外观选项按空间保存，旧配置回落到中圆角和归档下方", (
     ...INITIAL_SETTINGS,
     cornerRadius: "large",
     spamTrashPosition: "bottom",
+    composeDisplayMode: "popup",
     threadOrder: "asc",
   });
   expect(readBrowserAppearance("one")).toMatchObject({
+    composeDisplayMode: "popup",
     threadOrder: "asc",
     cornerRadius: "large",
     spamTrashPosition: "bottom",
   });
   expect(readBrowserAppearance("two")).toMatchObject({
+    composeDisplayMode: "pane",
     threadOrder: "desc",
     cornerRadius: "medium",
     spamTrashPosition: "archive",

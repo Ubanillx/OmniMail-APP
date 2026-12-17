@@ -14,6 +14,7 @@ import { useAppAuxStores } from "./useAppAuxStores";
 import { useAppSwitchLifecycle } from "./useAppSwitchLifecycle";
 import { readInitialChatViewMode } from "./useChatPrefsState";
 import { useComposeStore } from "./useComposeStore";
+import { useComposePane } from "./useComposePane";
 import { useDesktopBridge } from "./useDesktopBridge";
 import { useMailStore } from "./useMailStore";
 import { useNotificationMailBridge } from "./useNotificationMailBridge";
@@ -53,6 +54,7 @@ function useAppController() {
     workspace.settings.defaultSendAccountId,
     `${workspace.activeProfileId}:${mailStore.selectedMail?.id ?? ""}`,
   );
+  const pane = useComposePane(workspace, mailStore, mailViewMode, composeStore);
   const { mcpStore, agentStore, agentBridge } = useAgentRuntime({
     workspace,
     mailStore,
@@ -153,6 +155,7 @@ function useAppController() {
   });
 
   return {
+    ...pane,
     ...readActions,
     viewport,
     workspace,

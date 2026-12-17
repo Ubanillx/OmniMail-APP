@@ -56,10 +56,12 @@ type MailRowsProps = Pick<
   "mailStore" | "aiStore" | "agentBridge"
 > & {
   compact: boolean;
+  onRead?: () => void;
   onContextMenu: MailActions["onContextMenu"];
 };
 
 export function MailRows({
+  onRead,
   mailStore,
   aiStore,
   agentBridge,
@@ -75,7 +77,10 @@ export function MailRows({
     toggleStar,
   } = mailStore;
   const actions = useRowActions({
-    openMail,
+    openMail: (id) => {
+      onRead?.();
+      openMail(id);
+    },
     toggleChecked,
     toggleStar,
     onContextMenu,

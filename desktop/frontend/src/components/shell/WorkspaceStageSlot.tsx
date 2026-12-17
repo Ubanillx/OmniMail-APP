@@ -1,5 +1,7 @@
 import { TodoWorkspace } from "../todo/TodoWorkspace";
-import { useEffect, useState } from "react";
+import { Activity, useEffect, useState } from "react";
+import { ComposeEditor } from "../compose/ComposeEditor";
+import { useApp } from "../../state/AppContext";
 import type { WorkspaceScreen } from "../../types/ui";
 import { CalendarWorkspace } from "../calendar/CalendarWorkspace";
 import {
@@ -46,6 +48,34 @@ function renderStageContent(
   contactsNav: ReturnType<typeof useContactsNavState>,
   chatMode: boolean,
   readOnlyExit = false,
+  composing = false,
+) {
+  if (route === "mail") {
+    if (chatMode) {
+      return (
+        <ChatWorkspaceView readOnlyExit={readOnlyExit} composing={composing} />
+      );
+    }
+    return (
+      <>
+        <MailListPane readOnlyExit={readOnlyExit} />
+        <Activity mode={composing ? "hidden" : "visible"}>
+          <MailReaderPane />
+        </Activity>
+      </>
+    );
+  }
+  return (
+    <Activity mode={composing ? "hidden" : "visible"}>
+      {renderWorkspace(route, contactsNav, readOnlyExit)}
+    </Activity>
+  );
+}
+
+function renderWorkspace(
+  route: Exclude<StageRoute, "mail">,
+  contactsNav: ReturnType<typeof useContactsNavState>,
+  readOnlyExit: boolean,
 ) {
   if (route === "contacts") {
     return <ContactsWorkspace nav={contactsNav} readOnlyExit={readOnlyExit} />;
@@ -57,17 +87,7 @@ function renderStageContent(
     return <WorkBuddyMailView readOnlyExit={readOnlyExit} />;
   }
   if (route === "todo") return <TodoWorkspace readOnly={readOnlyExit} />;
-  if (route === "calendar")
-    return <CalendarWorkspace readOnly={readOnlyExit} />;
-  if (chatMode) {
-    return <ChatWorkspaceView readOnlyExit={readOnlyExit} />;
-  }
-  return (
-    <>
-      <MailListPane readOnlyExit={readOnlyExit} />
-      <MailReaderPane />
-    </>
-  );
+  return <CalendarWorkspace readOnly={readOnlyExit} />;
 }
 
 export function WorkspaceStageSlot({
@@ -80,6 +100,7 @@ export function WorkspaceStageSlot({
   aiDocked?: boolean;
 }) {
   const chatView = useOptionalChatView();
+  const { workspace, composePaneOpen } = useApp();
   const isChatMode = chatView?.viewMode === "chat";
   const [prevRoute, setPrevRoute] = useState<StageRoute>(activeRoute);
   const [routeDir, setRouteDir] = useState<"fwd" | "back" | undefined>();
@@ -115,7 +136,16 @@ export function WorkspaceStageSlot({
         data-dir={routeDir}
         data-ai-docked={aiDocked}
       >
-        {renderStageContent(activeRoute, contactsNav, isChatMode)}
+        {renderStageContent(
+          activeRoute,
+          contactsNav,
+          isChatMode,
+          false,
+          composePaneOpen,
+        )}
+        <ComposeEditor
+          popup={workspace.settings.composeDisplayMode === "popup"}
+        />
       </div>
     </div>
   );
