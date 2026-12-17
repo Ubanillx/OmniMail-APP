@@ -69,7 +69,7 @@ func main() {
 
 	profMgr.RegisterHook(syncMgr)
 	profMgr.RegisterHook(outboxSched)
-	profMgr.RegisterHook(&calendarReminderHook{})
+	profMgr.RegisterHook(&calendarReminderHook{bus: bus})
 	profMgr.RegisterHook(museMgr)
 	profMgr.RegisterHook(wbMgr)
 	profMgr.RegisterHook(mcpMgr)

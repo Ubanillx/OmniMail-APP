@@ -17,6 +17,8 @@ import {
   calendarDays,
   matchesCalendarSearch,
   eventKey,
+  eventsOnDay,
+  seriesKey,
   eventSourceBucket,
   useCalendarEvents,
   type CalendarMode,
@@ -107,10 +109,12 @@ function CalendarSpace({
       !hidden.includes(eventSourceBucket(ev)) &&
       (!query || matchesCalendarSearch(ev, query)),
   );
+  const isTarget = (ev: (typeof matches)[number]) =>
+    seriesKey(ev) === initialSelection || ev.uid === initialSelection;
   const active =
     matches.find((ev) => eventKey(ev) === selected) ??
-    matches.find((ev) => eventKey(ev) === initialSelection) ??
-    matches.find((ev) => ev.uid === initialSelection) ??
+    eventsOnDay(matches, selectedDay).find(isTarget) ??
+    matches.find(isTarget) ??
     matches[0];
   const conflictCount = matches.filter(
     (ev) => ev.conflict && ev.method !== "CANCEL",

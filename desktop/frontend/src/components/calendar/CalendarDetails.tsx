@@ -7,6 +7,7 @@ import { Icon } from "../common/Icon";
 import { FadeScroll } from "../common/scroll-fade/FadeScroll";
 import { CalendarAttendeesSection } from "./CalendarAttendeesSection";
 import { CalendarJoinActions } from "./CalendarJoinActions";
+import { InviteScheduleInfo } from "./InviteScheduleInfo";
 import { CalendarPreferences } from "./CalendarPreferences";
 import { CalendarRsvpButtons } from "./CalendarRsvpButtons";
 import { CalendarSourceMail } from "./CalendarSourceMail";
@@ -60,6 +61,11 @@ export function CalendarDetails({
     timeZone: event.isAllDay ? "UTC" : undefined,
   });
   const leaf = dateLeafParts(event.startAtMs, event.isAllDay, lang);
+  const timeText = (start: number, end: number) => {
+    const range = eventTime(start, end, event.isAllDay, lang);
+    if (event.isAllDay) return range + " · " + t("calendar.allDay");
+    return dateFmt.format(start) + " · " + range;
+  };
   const accountEmail =
     workspace.accounts.find((a) => a.id === event.accountId)?.email ?? "";
   const canRsvp =
@@ -103,26 +109,17 @@ export function CalendarDetails({
                 event={event}
                 withLabel
               />
-              <p>
-                {dateFmt.format(event.startAtMs)} ·{" "}
-                {eventTime(
-                  event.startAtMs,
-                  event.endAtMs,
-                  event.isAllDay,
-                  lang,
-                )}
-              </p>
+              <p>{timeText(event.startAtMs, event.endAtMs)}</p>
+              <InviteScheduleInfo
+                schedule={event.schedule}
+                startAtMs={event.startAtMs}
+                cancelled={event.method === "CANCEL"}
+              />
               {event.location && <p>{event.location}</p>}
               {event.prevStartAtMs > 0 && (
                 <p className="cal-rescheduled-line">
                   {t("calendar.previous")}:{" "}
-                  {dateFmt.format(event.prevStartAtMs)} ·{" "}
-                  {eventTime(
-                    event.prevStartAtMs,
-                    event.prevEndAtMs,
-                    event.isAllDay,
-                    lang,
-                  )}
+                  {timeText(event.prevStartAtMs, event.prevEndAtMs)}
                 </p>
               )}
             </div>
@@ -166,7 +163,13 @@ export function CalendarDetails({
         {canRsvp && (
           <section className="cal-rsvp-section">
             <div className="cal-row cal-section-head">
-              <strong>{t("calendar.rsvpHeading")}</strong>
+              <strong>
+                {t(
+                  event.schedule?.frequency
+                    ? "calendar.respondSeries"
+                    : "calendar.rsvpHeading",
+                )}
+              </strong>
               {accountEmail && (
                 <code className="truncate" title={accountEmail}>
                   {accountEmail}

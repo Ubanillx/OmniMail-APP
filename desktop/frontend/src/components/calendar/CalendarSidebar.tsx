@@ -8,7 +8,11 @@ import { FadeScroll } from "../common/scroll-fade/FadeScroll";
 import { CalendarMiniMonth } from "./CalendarMiniMonth";
 import { CalendarPendingQueue } from "./CalendarPendingQueue";
 import { dayKey, newInvite } from "./calendarDates";
-import { eventsOnDay, type CalendarEvent } from "./calendarEvents";
+import {
+  eventsOnDay,
+  pendingInvites,
+  type CalendarEvent,
+} from "./calendarEvents";
 import {
   buildCalendarLayers,
   partitionAccountLayers,
@@ -40,9 +44,7 @@ export function CalendarSidebar({
   const { t, lang } = useI18n();
   const [accountsExpanded, setAccountsExpanded] = useState(false);
 
-  const pending = visible.filter(
-    (ev) => ev.rsvp === "pending" && ev.method === "REQUEST" && ev.messageId,
-  );
+  const pending = pendingInvites(visible);
 
   const eventDaySet = useMemo(() => {
     const days = new Set<string>();

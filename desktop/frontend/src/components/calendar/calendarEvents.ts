@@ -6,8 +6,33 @@ import { dayKey, shiftDay, weekStart } from "./calendarDates";
 
 export { type CalendarEvent };
 export type CalendarMode = "month" | "week" | "agenda";
-export const eventKey = (event: Pick<CalendarEvent, "accountId" | "uid">) =>
+export const seriesKey = (event: Pick<CalendarEvent, "accountId" | "uid">) =>
   JSON.stringify([event.accountId, event.uid]);
+export function eventKey(
+  event: Pick<CalendarEvent, "accountId" | "uid" | "schedule"> & {
+    startAtMs?: number;
+  },
+) {
+  return event.schedule?.frequency
+    ? JSON.stringify([event.accountId, event.uid, event.startAtMs])
+    : seriesKey(event);
+}
+
+export function pendingInvites(items: CalendarEvent[]) {
+  const seen = new Set<string>();
+  return items.filter((event) => {
+    if (
+      !event.messageId ||
+      event.method !== "REQUEST" ||
+      event.rsvp !== "pending"
+    )
+      return false;
+    const key = seriesKey(event);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 export function matchesCalendarSearch(event: CalendarEvent, query: string) {
   return [
     event.title,

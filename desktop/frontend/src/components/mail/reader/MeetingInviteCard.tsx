@@ -7,10 +7,22 @@ import { isWailsDesktop } from "../../../state/storageHelpers";
 import type { MeetingInvite } from "../../../types/mail";
 import { Icon } from "../../common/Icon";
 import { CalendarJoinActions } from "../../calendar/CalendarJoinActions";
+import {
+  InviteScheduleInfo,
+  InviteDateLeaf,
+  inviteTime,
+} from "../../calendar/InviteScheduleInfo";
+import { InviteDetails } from "./InviteDetails";
+import "./meeting-invite.css";
 import "../../calendar/calendar.css";
 import "../../calendar/calendar-cards.css";
 
 const states = ["accepted", "tentative", "declined"] as const;
+const actionLabels = {
+  accepted: "reader.icsAccept",
+  tentative: "reader.icsTentative",
+  declined: "reader.icsDecline",
+} as const;
 type ResponseStatus = (typeof states)[number];
 
 export function MeetingInviteCard({
@@ -20,7 +32,7 @@ export function MeetingInviteCard({
   mailId: string;
   invite: MeetingInvite;
 }) {
-  const { t, formatTime } = useI18n();
+  const { t, lang } = useI18n();
   const { mailStore, toastStore } = useApp();
   const [pending, setPending] = useState<ResponseStatus>();
   const [optimistic, setOptimistic] = useState<{
@@ -29,6 +41,7 @@ export function MeetingInviteCard({
   }>();
   const current = optimistic?.original === invite ? optimistic.next : invite;
   const cancelled = invite.method === "CANCEL";
+  const conflict = invite.conflictStatus === "conflict";
   const canRespond =
     (!invite.method || invite.method === "REQUEST") &&
     invite.rsvp !== "organizer";
@@ -74,19 +87,9 @@ export function MeetingInviteCard({
     >
       <header className="cal-row">
         <div className="row" style={{ gap: 10, minWidth: 0 }}>
-          {invite.dayNumber && (
-            <div className="ics-cal-box">
-              <div className="ics-cal-month">
-                {formatTime(invite.monthLabel)}
-              </div>
-              <div className="ics-cal-day">{invite.dayNumber}</div>
-            </div>
-          )}
-          <div>
-            <strong>
-              {cancelled && `[${t("calendar.cancelled")}] `}
-              {invite.title}
-            </strong>
+          <InviteDateLeaf invite={invite} />
+          <div className="ics-info">
+            <strong>{invite.title}</strong>
             <div className="text-xs text-muted">
               {invite.prevDateTimeText && (
                 <>
@@ -96,67 +99,66 @@ export function MeetingInviteCard({
                   →{" "}
                 </>
               )}
-              {invite.dateTimeText}
+              {inviteTime(invite, lang, t("calendar.allDay"))}
             </div>
+            <InviteScheduleInfo
+              schedule={invite.schedule}
+              startAtMs={invite.startAtMs}
+              cancelled={cancelled}
+            />
             {invite.locationText && (
-              <div className="text-xs text-muted">{invite.locationText}</div>
+              <div className="ics-location">
+                <Icon name="mapPin" size={13} />
+                {invite.locationText}
+              </div>
             )}
           </div>
         </div>
         <span
           className="cal-inline-status"
           data-status={
-            cancelled
-              ? "cancelled"
-              : invite.conflictStatus === "conflict"
-                ? "conflict"
-                : "accepted"
+            cancelled ? "cancelled" : conflict ? "conflict" : "accepted"
           }
           title={invite.conflictHint}
         >
           {t(
             cancelled
               ? "calendar.cancelled"
-              : invite.conflictStatus === "conflict"
+              : conflict
                 ? "calendar.conflict"
                 : "calendar.free",
           )}
         </span>
       </header>
-      {invite.description && (
-        <div className="cal-description text-xs text-muted">
-          {invite.description}
-        </div>
-      )}
-      <div className="cal-action-group">
-        {(current.attendees ?? []).map((a, i) => (
-          <span
-            key={`${a.email ?? a.name}/${i}`}
-            className="cal-inline-status"
-            data-status={a.status}
-            title={a.email}
-          >
-            <strong>{a.name}</strong> · {t(`calendar.${a.status}`)}
-          </span>
-        ))}
-      </div>
       <footer className="cal-row">
         <div className="cal-action-group">
-          {canRespond &&
-            states.map((status) => (
-              <Button
-                variant={
-                  (pending ?? current.rsvp) === status ? "default" : "secondary"
-                }
-                size="sm"
-                key={status}
-                disabled={Boolean(pending)}
-                aria-pressed={(pending ?? current.rsvp) === status}
-                onClick={() => respond(status)}
-              >
-                {t(`calendar.${status}`)}
-              </Button>
-            ))}
+          {canRespond && invite.schedule?.frequency && (
+            <span className="text-xs text-muted">
+              {t("calendar.respondSeries")}
+            </span>
+          )}
+          {canRespond && (
+            <div className="ics-responses">
+              {states.map((status) => (
+                <Button
+                  variant={
+                    (pending ?? current.rsvp) === status
+                      ? "default"
+                      : "secondary"
+                  }
+                  size="sm"
+                  key={status}
+                  disabled={Boolean(pending) || current.rsvp === status}
+                  aria-pressed={(pending ?? current.rsvp) === status}
+                  onClick={() => respond(status)}
+                >
+                  {current.rsvp === status
+                    ? t(`calendar.${status}`)
+                    : t(actionLabels[status])}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="cal-action-group">
           {!cancelled && (
@@ -183,6 +185,7 @@ export function MeetingInviteCard({
           </Button>
         </div>
       </footer>
+      <InviteDetails invite={current} />
     </section>
   );
 }

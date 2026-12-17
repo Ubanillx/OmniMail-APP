@@ -123,11 +123,11 @@ export function ReaderSubjectSection({
               <span>{t("calendar.extract")}</span>
             </Button>
           )}
-          <span className="reader-thread-meta">
-            {mail.meetingInvite
-              ? t("reader.calendarEventMeta")
-              : t("reader.threadCountMeta", { count: mail.messages.length })}
-          </span>
+          {(!mail.meetingInvite || mail.messages.length > 1) && (
+            <span className="reader-thread-meta">
+              {t("reader.threadCountMeta", { count: mail.messages.length })}
+            </span>
+          )}
         </div>
       </div>
 

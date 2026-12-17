@@ -1,6 +1,9 @@
 package search
 
-import "omnimail/internal/otp"
+import (
+	"omnimail/internal/mailproto"
+	"omnimail/internal/otp"
+)
 
 type MailLabelDTO struct {
 	ID    string `json:"id"`
@@ -50,23 +53,26 @@ type AttendeeDTO struct {
 }
 
 type MeetingInviteDTO struct {
-	Method           string        `json:"method,omitempty"`
-	OrganizerName    string        `json:"organizerName,omitempty"`
-	Description      string        `json:"description,omitempty"`
-	IsAllDay         bool          `json:"isAllDay,omitempty"`
-	Timezone         string        `json:"timezone,omitempty"`
-	PrevDateTimeText string        `json:"prevDateTimeText,omitempty"`
-	Title            string        `json:"title"`
-	MonthLabel       string        `json:"monthLabel"`
-	DayNumber        string        `json:"dayNumber"`
-	DateTimeText     string        `json:"dateTimeText"`
-	LocationText     string        `json:"locationText"`
-	MeetingLink      string        `json:"meetingLink"`
-	ConflictStatus   string        `json:"conflictStatus"`
-	ConflictHint     string        `json:"conflictHint,omitempty"`
-	ICSFileName      string        `json:"icsFileName"`
-	Attendees        []AttendeeDTO `json:"attendees"`
-	RSVP             string        `json:"rsvp"`
+	Schedule         *mailproto.InviteSchedule `json:"schedule,omitempty"`
+	StartAtMs        int64                     `json:"startAtMs,omitempty"`
+	EndAtMs          int64                     `json:"endAtMs,omitempty"`
+	Method           string                    `json:"method,omitempty"`
+	OrganizerName    string                    `json:"organizerName,omitempty"`
+	Description      string                    `json:"description,omitempty"`
+	IsAllDay         bool                      `json:"isAllDay,omitempty"`
+	Timezone         string                    `json:"timezone,omitempty"`
+	PrevDateTimeText string                    `json:"prevDateTimeText,omitempty"`
+	Title            string                    `json:"title"`
+	MonthLabel       string                    `json:"monthLabel"`
+	DayNumber        string                    `json:"dayNumber"`
+	DateTimeText     string                    `json:"dateTimeText"`
+	LocationText     string                    `json:"locationText"`
+	MeetingLink      string                    `json:"meetingLink"`
+	ConflictStatus   string                    `json:"conflictStatus"`
+	ConflictHint     string                    `json:"conflictHint,omitempty"`
+	ICSFileName      string                    `json:"icsFileName"`
+	Attendees        []AttendeeDTO             `json:"attendees"`
+	RSVP             string                    `json:"rsvp"`
 }
 
 type MailItemDTO struct {

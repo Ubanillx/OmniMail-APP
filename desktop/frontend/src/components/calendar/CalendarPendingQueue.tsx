@@ -23,9 +23,7 @@ export function CalendarPendingQueue({
         <span
           className={`cal-queue-badge ${pending.length > 0 ? "is-warn" : ""}`}
         >
-          {pending.length > 0
-            ? t("calendar.pendingTodo", { count: pending.length })
-            : "0"}
+          {pending.length}
         </span>
       </div>
       {pending.length === 0 ? (
@@ -65,6 +63,11 @@ export function CalendarPendingQueue({
               <small className="cal-pending-meta truncate">
                 {eventTime(ev.startAtMs, ev.endAtMs, ev.isAllDay, lang)} · {src}
               </small>
+              {ev.schedule?.frequency && (
+                <small className="text-xs text-muted">
+                  {t("calendar.respondSeries")}
+                </small>
+              )}
               <CalendarRsvpButtons event={ev} compact />
             </article>
           );

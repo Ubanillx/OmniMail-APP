@@ -26,7 +26,7 @@ export function CalendarRsvpButtons({
 
   const activeRsvp = pending ?? event.rsvp;
   const labelFor = (status: (typeof responses)[number]) => {
-    if (compact) {
+    if (compact || activeRsvp !== status) {
       if (status === "accepted") return t("calendar.acceptShort");
       if (status === "declined") return t("calendar.declineShort");
       return t("calendar.tentative");

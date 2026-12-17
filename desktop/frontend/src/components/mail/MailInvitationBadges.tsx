@@ -13,7 +13,10 @@ export function MailInvitationBadges({
     <div className="cal-action-group">
       <Badge variant="accent">
         <Icon name="calendar" size={12} />
-        <span>{invite.dateTimeText || t("calendar.invite")}</span>
+        <span>
+          {invite.dateTimeText?.replace("全天", t("calendar.allDay")) ||
+            t("calendar.invite")}
+        </span>
       </Badge>
       {invite.prevDateTimeText && (
         <Badge variant="accent">{t("calendar.rescheduled")}</Badge>
