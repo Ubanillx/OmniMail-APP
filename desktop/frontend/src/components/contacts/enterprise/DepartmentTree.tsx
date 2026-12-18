@@ -6,14 +6,18 @@ import { Button } from "../../ui/button";
 import type { Department } from "./departments";
 
 interface Props {
+  groups?: boolean;
   tree: Map<string, Department>;
   total: number;
   value: string;
   choose: (path: string) => void;
 }
 
-export function DepartmentTree({ tree, total, value, choose }: Props) {
+export function DepartmentTree({ tree, total, value, choose, groups }: Props) {
   const { t } = useI18n();
+  const label = t(
+    groups ? "contacts.groupsSection" : "enterprise.organization",
+  );
   const [collapsed, setCollapsed] = useState(new Set<string>());
   const options: Department[] = [];
   function rows(
@@ -78,37 +82,46 @@ export function DepartmentTree({ tree, total, value, choose }: Props) {
   const branches = rows(tree);
   return (
     <>
-      <nav className="ed-tree" aria-label={t("enterprise.organization")}>
-        <h3>{t("enterprise.organization")}</h3>
-        <div className="ed-branch" data-active={!value}>
-          <span className="ed-leaf">
-            <Icon name="users" size={16} />
-          </span>
-          <Button
-            className="ed-dept"
-            variant="plain"
-            aria-pressed={!value}
-            onClick={() => choose("")}
-          >
-            <span>{t("enterprise.all")}</span>
-            <span>{total}</span>
-          </Button>
-        </div>
+      <nav className="ed-tree" aria-label={label}>
+        <h3>{label}</h3>
+        {!groups && (
+          <div className="ed-branch" data-active={!value}>
+            <span className="ed-leaf">
+              <Icon name="users" size={16} />
+            </span>
+            <Button
+              className="ed-dept"
+              variant="plain"
+              aria-pressed={!value}
+              onClick={() => choose("")}
+            >
+              <span>{t("enterprise.all")}</span>
+              <span>{total}</span>
+            </Button>
+          </div>
+        )}
         {branches}
       </nav>
       <div className="ed-dept-mobile">
         <CustomSelect
           compact
           fullWidth
-          ariaLabel={t("enterprise.organization")}
-          searchLabel={t("enterprise.organization")}
+          ariaLabel={label}
+          searchLabel={label}
           value={value}
           onChange={choose}
           options={[
-            { value: "", label: t("enterprise.all") + " (" + total + ")" },
+            ...(groups
+              ? []
+              : [
+                  {
+                    value: "",
+                    label: t("enterprise.all") + " (" + total + ")",
+                  },
+                ]),
             ...options.map((node) => ({
               value: node.path,
-              label: node.path + " (" + node.count + ")",
+              label: (groups ? node.name : node.path) + " (" + node.count + ")",
             })),
           ]}
         />

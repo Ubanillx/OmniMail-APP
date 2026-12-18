@@ -5,7 +5,8 @@ import {
   type Member,
 } from "../../../services/enterpriseDirectory";
 import { isWailsDesktop } from "../../../state/storageHelpers";
-import type { ContactItem } from "../../../types/workspace";
+import type { ContactItem, BlacklistEntry } from "../../../types/workspace";
+import { blockedRecipient } from "./localDirectory";
 import { combineSuggestions, recipientEmails } from "./recipients";
 
 export function useRecipientSuggestions(
@@ -14,6 +15,7 @@ export function useRecipientSuggestions(
   query: string,
   contacts: ContactItem[],
   values: string[],
+  blacklist?: BlacklistEntry[],
 ) {
   const [result, setResult] = useState<{
     key: string;
@@ -43,14 +45,20 @@ export function useRecipientSuggestions(
   }, [profileId, accountId, query, key]);
   if (!query) return [];
   const used = recipientEmails(values);
+  const blocked = blockedRecipient(blacklist);
   if (isWailsDesktop())
     return result?.key === key
-      ? combineSuggestions(result.local, result.members, used)
+      ? combineSuggestions(
+          result.local.filter((c) => !blocked(c.email)),
+          result.members,
+          used,
+        )
       : [];
   const matched = contacts.filter(
     (c) =>
-      c.name.toLowerCase().includes(query) ||
-      c.email.toLowerCase().includes(query),
+      !blocked(c.email) &&
+      (c.name.toLowerCase().includes(query) ||
+        c.email.toLowerCase().includes(query)),
   );
   return combineSuggestions(matched, [], used);
 }

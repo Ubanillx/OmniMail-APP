@@ -4,7 +4,6 @@ import { useApp } from "../../../state/AppContext";
 import { DirectoryToolbar } from "./DirectoryToolbar";
 import { Button } from "../../ui/button";
 import { DepartmentTree } from "./DepartmentTree";
-import { departmentTree, matchingMembers } from "./departments";
 import { DirectoryMembers } from "./DirectoryMembers";
 import type { DirectoryProps } from "./EnterpriseDirectoryModal";
 import { alreadyIncluded } from "./recipients";
@@ -15,34 +14,33 @@ import {
   usedAddresses,
   type Selection,
 } from "./selection";
-import { useDirectory } from "./useDirectory";
+import { usePickerDirectory } from "./usePickerDirectory";
 
 export function MailboxDirectory({
   accountId,
+  enterprise,
   draftId,
   field = "to",
   close,
-}: DirectoryProps & { accountId: string; close: () => void }) {
+}: DirectoryProps & {
+  accountId: string;
+  enterprise: boolean;
+  close: () => void;
+}) {
   const { t } = useI18n();
   const { workspace, composeStore, toastStore } = useApp();
-  const { directory, busy, error, refresh } = useDirectory(accountId);
+  const picker = usePickerDirectory(enterprise ? accountId : "", !!draftId);
+  const { query, setQuery, source, members, filtered, remote } = picker;
   const [destination, setDestination] = useState(field);
   const [selection, setSelection] = useState<Selection>(new Map());
   const [opening, setOpening] = useState(false);
-  const [query, setQuery] = useState("");
-  const [department, choose] = useState("");
   const draft = draftId ? composeStore.draft : null;
-  const members = useMemo(() => directory?.members ?? [], [directory]);
-  const tree = useMemo(() => departmentTree(members), [members]);
-  const filtered = useMemo(
-    () => matchingMembers(members, department, query),
-    [members, department, query],
-  );
   const { people, included } = useMemo(
     () => selectedPeople(members, selection, draft),
     [members, selection, draft],
   );
   const used = usedAddresses(draft);
+  for (const address of included.keys()) used.add(address);
   const remove = (address: string) => {
     const next = new Map(included);
     next.delete(address);
@@ -82,13 +80,32 @@ export function MailboxDirectory({
   };
   return (
     <>
+      {draftId && (
+        <div
+          className="ed-sources"
+          role="group"
+          aria-label={t("contacts.directoryAria")}
+        >
+          {picker.sources.map(({ id, label }) => (
+            <Button
+              key={id}
+              variant="plain"
+              aria-pressed={source === id}
+              onClick={() => picker.switchSource(id)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
       <DirectoryToolbar
+        local={source !== "enterprise"}
         query={query}
         setQuery={setQuery}
-        busy={busy}
-        error={error}
-        updatedAt={directory?.updatedAt}
-        refresh={refresh}
+        busy={remote.busy}
+        error={remote.error}
+        updatedAt={remote.directory?.updatedAt}
+        refresh={remote.refresh}
         onEnter={() => {
           const person = filtered.find(
             (member) =>
@@ -102,27 +119,24 @@ export function MailboxDirectory({
           }
         }}
       />
-      <div className="ed-grid">
-        <DepartmentTree
-          tree={tree}
-          total={members.length}
-          value={department}
-          choose={choose}
-        />
+      <div className="ed-grid" data-source={source}>
+        {source !== "local" && (
+          <DepartmentTree
+            groups={source === "groups"}
+            tree={picker.tree}
+            total={picker.total}
+            value={picker.current}
+            choose={picker.choose}
+          />
+        )}
         <DirectoryMembers
-          key={JSON.stringify([department, query])}
+          key={JSON.stringify([source, picker.current, query])}
           members={filtered}
           used={used}
           selected={included}
           target={destination}
           change={setSelection}
-          empty={
-            members.length
-              ? t("contacts.noMatches")
-              : busy
-                ? ""
-                : t("enterprise.empty")
-          }
+          empty={picker.empty}
         />
         <RecipientTargets
           people={people}

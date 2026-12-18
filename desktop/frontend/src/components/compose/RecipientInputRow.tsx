@@ -1,20 +1,27 @@
 import { RecipientSuggestions } from "./RecipientSuggestions";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import {
   recipientValue,
+  recipientEmails,
+  type Recipient,
   isValidEmailToken,
   type RecipientField,
 } from "../contacts/enterprise/recipients";
 import { useRecipientSuggestions } from "../contacts/enterprise/useRecipientSuggestions";
+import {
+  groupSuggestions,
+  localDirectory,
+  type GroupSuggestion,
+} from "../contacts/enterprise/localDirectory";
 import { supportsDirectory } from "../contacts/enterprise/mailbox";
 import { isWailsDesktop } from "../../state/storageHelpers";
 import type { ContactItem } from "../../types/workspace";
 import { Icon } from "../common/Icon";
-import { Tooltip } from "../common/Tooltip";
+import { RecipientChips } from "./RecipientChips";
 
 export function RecipientInputRow({
   field,
@@ -31,18 +38,18 @@ export function RecipientInputRow({
   onChange: (next: string[]) => void;
   trailing?: React.ReactNode;
 }) {
-  const { t } = useI18n();
+  const { t, localizeGroup } = useI18n();
   const [text, setText] = useState("");
   const { workspace, composeStore } = useApp();
   const draft = composeStore.draft;
-  const canPick =
+  const enterprise =
     draft &&
     isWailsDesktop() &&
     workspace.accounts?.some(
       (a) => a.id === draft.accountId && supportsDirectory(a),
     );
   const openDirectory = () => {
-    if (draft && canPick)
+    if (draft)
       workspace.setOverlay({
         type: "enterprise-directory",
         draftId: draft.id,
@@ -59,18 +66,38 @@ export function RecipientInputRow({
     }
   }, [values.length]);
 
-  const suggestions = useRecipientSuggestions(
+  const used = draft ? [...draft.to, ...draft.cc, ...draft.bcc] : values;
+  const people = useRecipientSuggestions(
     workspace.activeProfileId,
-    canPick ? draft.accountId : "",
+    enterprise ? draft.accountId : "",
     query,
     contacts,
-    draft ? [...draft.to, ...draft.cc, ...draft.bcc] : values,
+    used,
+    workspace.blacklist,
   );
+  const searching = !!query;
+  const local = useMemo(
+    () => (searching ? localDirectory(contacts, workspace.blacklist) : []),
+    [searching, contacts, workspace.blacklist],
+  );
+  const groups = groupSuggestions(
+    local,
+    query,
+    recipientEmails(used),
+    localizeGroup,
+  );
+  const suggestions = [...groups, ...people];
   const menuId = useId();
   const [highlight, setHighlight] = useState(-1);
   const active = highlight < suggestions.length ? highlight : -1;
   const picker = t("enterprise.picker", { field: label });
 
+  const select = (item: Recipient | GroupSuggestion) => {
+    const selected = "group" in item ? item.members : [item];
+    onChange([...values, ...selected.map(recipientValue)]);
+    setHighlight(-1);
+    setText("");
+  };
   const commitValue = (val: string) => {
     const clean = val.trim();
     if (!clean) return;
@@ -81,7 +108,7 @@ export function RecipientInputRow({
 
   return (
     <div className="compose-row" style={{ position: "relative" }}>
-      {canPick ? (
+      {draft ? (
         <Button
           variant="plain"
           className="compose-row-label ed-open"
@@ -94,27 +121,7 @@ export function RecipientInputRow({
         <span className="compose-row-label">{label}</span>
       )}
       <div className="recipient-chips" ref={recipients}>
-        {values.map((token) => {
-          const invalid = !isValidEmailToken(token);
-          return (
-            <Tooltip
-              key={token}
-              label={invalid ? t("compose.invalidEmailTip") : token}
-              placement="top"
-            >
-              <span className={`recipient-chip${invalid ? " invalid" : ""}`}>
-                <span>{token}</span>
-                <Button
-                  variant="plain"
-                  aria-label={t("compose.removeRecipientAria", { token })}
-                  onClick={() => onChange(values.filter((v) => v !== token))}
-                >
-                  <Icon name="x" size={12} />
-                </Button>
-              </span>
-            </Tooltip>
-          );
-        })}
+        <RecipientChips values={values} onChange={onChange} />
         <Input
           variant="plain"
           type="text"
@@ -148,7 +155,9 @@ export function RecipientInputRow({
               (active >= 0 || !isValidEmailToken(text))
             ) {
               e.preventDefault();
-              commitValue(recipientValue(suggestions[Math.max(0, active)]));
+              if (active >= 0) select(suggestions[active]);
+              else if (people.length) select(people[0]);
+              else setHighlight(0);
             } else if (e.key === "Enter" || e.key === ",") {
               e.preventDefault();
               commitValue(text);
@@ -160,18 +169,10 @@ export function RecipientInputRow({
             if (text.trim()) commitValue(text);
           }}
           placeholder={t("compose.recipientPlaceholder")}
-          style={{
-            flex: 1,
-            minWidth: 140,
-            border: "none",
-            background: "transparent",
-            outline: "none",
-            color: "var(--text-ink)",
-            fontSize: 13,
-          }}
+          className="recipient-query"
         />
       </div>
-      {canPick && (
+      {draft && (
         <Button
           variant="icon"
           aria-label={picker}
@@ -189,7 +190,7 @@ export function RecipientInputRow({
           id={menuId}
           items={suggestions}
           index={active}
-          select={commitValue}
+          select={select}
         />
       )}
     </div>

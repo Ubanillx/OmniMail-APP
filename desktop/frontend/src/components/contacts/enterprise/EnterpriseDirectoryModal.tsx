@@ -15,7 +15,9 @@ export interface DirectoryProps {
 export function EnterpriseDirectoryModal({ draftId, field }: DirectoryProps) {
   const { workspace, composeStore, mailStore } = useApp();
   const { t } = useI18n();
-  const accounts = workspace.accounts.filter(supportsDirectory);
+  const accounts = draftId
+    ? workspace.accounts
+    : workspace.accounts.filter(supportsDirectory);
   const [profile] = useState(workspace.activeProfileId);
   const [accountId, setAccountId] = useState(() =>
     draftId
@@ -49,7 +51,7 @@ export function EnterpriseDirectoryModal({ draftId, field }: DirectoryProps) {
     ));
   return (
     <ModalShell
-      heading={t("enterprise.title")}
+      heading={t(draftId ? "enterprise.choose" : "enterprise.title")}
       maxWidth={1010}
       onClose={close}
       noPadding
@@ -60,13 +62,18 @@ export function EnterpriseDirectoryModal({ draftId, field }: DirectoryProps) {
         <MailboxDirectory
           key={account.id}
           accountId={account.id}
+          enterprise={supportsDirectory(account)}
           draftId={draftId}
           field={field}
           close={close}
         />
       ) : (
         <div role="alert" className="ed-empty">
-          {t(accounts.length ? "enterprise.stale" : "enterprise.emptyAccount")}
+          {t(
+            draftId || accounts.length
+              ? "enterprise.stale"
+              : "enterprise.emptyAccount",
+          )}
         </div>
       )}
     </ModalShell>

@@ -33,3 +33,8 @@ export const enterprise = {
   fax: "Fax",
   details: "View contact details for {name}",
 };
+  choose: "Choose recipients",
+  local: "Local contacts",
+  localSearch: "Search by name, email, company or group",
+  groupSuggestion: "Contact group · {count} available",
+  emptyLocal: "No local contacts yet",

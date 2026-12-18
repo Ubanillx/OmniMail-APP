@@ -54,6 +54,9 @@ export function matchingMembers(
       person.title,
       person.phone,
       person.mobile,
+      ...("groups" in person && Array.isArray(person.groups)
+        ? person.groups
+        : []),
       ...(person.aliases ?? []),
     ]
       .join(" ")

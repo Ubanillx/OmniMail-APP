@@ -54,7 +54,7 @@ export const compose = {
   removeAttachmentAria: "移除附件 {name}",
   invalidEmailTip: "邮箱格式可能不正确，发送前请检查",
   removeRecipientAria: "移除 {token}",
-  recipientPlaceholder: "输入姓名或邮箱，回车添加…",
+  recipientPlaceholder: "输入姓名、邮箱或分组",
   scheduleHeading: "选择定时发送时间",
   scheduleSubtitle: "邮件将使用当前发件邮箱，在指定时间发送。",
   scheduleFooterHint: "关闭应用重启后仍可自动补发",

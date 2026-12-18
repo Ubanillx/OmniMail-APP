@@ -6,7 +6,7 @@ import type { IconName } from "../common/Icon";
 
 export function useContactGroups() {
   const { workspace } = useApp();
-  const { contacts, contactGroupNames } = workspace;
+  const { contacts = [], contactGroupNames = [] } = workspace;
   return useMemo(() => {
     const counts = new Map<string, number>(
       contactGroupNames.map((name) => [name, 0]),

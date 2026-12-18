@@ -1,6 +1,7 @@
 @import "./enterprise/members.css";
 @import "./enterprise/departments.css";
 @import "./enterprise/targets.css";
+@import "./enterprise/sources.css";
 
 .enterprise-open {
   margin-inline-start: auto;

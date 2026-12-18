@@ -34,7 +34,7 @@ export function DirectoryMembers({
   const available = members.filter(
     (m) =>
       !m.blocked &&
-      !alreadyIncluded(m, used) &&
+      (selected.has(m.email) || !alreadyIncluded(m, used)) &&
       (!selected.has(m.email) || selected.get(m.email) === target),
   );
   const count = available.filter((m) => selected.has(m.email)).length;
@@ -78,7 +78,7 @@ export function DirectoryMembers({
         {!members.length && <div className="ed-empty">{empty}</div>}
         {members.slice(0, limit).map((person) => {
           const { email, name, department, title, blocked } = person;
-          const taken = alreadyIncluded(person, used);
+          const taken = !selected.has(email) && alreadyIncluded(person, used);
           const field = selected.get(email);
           const details = [
             person.aliases?.join(" · "),

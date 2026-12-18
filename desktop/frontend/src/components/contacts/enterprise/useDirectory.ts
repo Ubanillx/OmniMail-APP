@@ -12,10 +12,11 @@ export function useDirectory(accountId: string) {
   const profileId = workspace.activeProfileId;
   const { t, isEn } = useI18n();
   const [directory, setDirectory] = useState<Directory>();
-  const [busy, setBusy] = useState(true);
+  const [busy, setBusy] = useState(!!accountId);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
   useEffect(() => {
+    if (!accountId) return;
     let active = true;
     async function update() {
       if (!reload) {

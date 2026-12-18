@@ -1,19 +1,19 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { computePopoverGeometry } from "../common/popoverPosition";
-import {
-  recipientValue,
-  type Recipient,
-} from "../contacts/enterprise/recipients";
+import { useI18n } from "../../i18n";
+import type { Recipient } from "../contacts/enterprise/recipients";
+import type { GroupSuggestion } from "../contacts/enterprise/localDirectory";
+import { Icon } from "../common/Icon";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 
 interface Props {
   anchor: RefObject<HTMLDivElement | null>;
   id: string;
-  items: Recipient[];
+  items: (Recipient | GroupSuggestion)[];
   index: number;
-  select: (address: string) => void;
+  select: (item: Recipient | GroupSuggestion) => void;
 }
 
 export function RecipientSuggestions({
@@ -24,6 +24,7 @@ export function RecipientSuggestions({
   select,
 }: Props) {
   const menu = useRef<HTMLDivElement>(null);
+  const { t, localizeGroup } = useI18n();
   useLayoutEffect(() => {
     const input = anchor.current?.querySelector("input");
     const panel = menu.current;
@@ -58,25 +59,47 @@ export function RecipientSuggestions({
       {items.map((person, i) => (
         <Button
           variant="plain"
-          key={person.email}
+          key={"group" in person ? "group-" + person.group : person.email}
           role="option"
           id={id + "-" + i}
           aria-selected={index === i}
           tabIndex={-1}
           className="context-menu-item"
           onMouseDown={(e) => e.preventDefault()}
-          onClick={() => select(recipientValue(person))}
+          onClick={() => select(person)}
         >
-          <div style={{ minWidth: 0 }}>
-            <div className="truncate" style={{ fontWeight: 600 }}>
-              {person.name}{" "}
-              {person.department && (
-                <span className="text-xs text-muted">{person.department}</span>
-              )}
-            </div>
-            <div className="text-xs text-muted truncate">{person.email}</div>
-          </div>
-          {person.vip && <Badge variant="warning">VIP</Badge>}
+          {"group" in person ? (
+            <>
+              <Icon name="users" size={16} />
+              <div style={{ minWidth: 0 }}>
+                <strong className="truncate">
+                  {localizeGroup(person.group)}
+                </strong>
+                <div className="text-xs text-muted">
+                  {t("enterprise.groupSuggestion", {
+                    count: person.members.length,
+                  })}
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div style={{ minWidth: 0 }}>
+                <div className="truncate" style={{ fontWeight: 600 }}>
+                  {person.name}{" "}
+                  {person.department && (
+                    <span className="text-xs text-muted">
+                      {person.department}
+                    </span>
+                  )}
+                </div>
+                <div className="text-xs text-muted truncate">
+                  {person.email}
+                </div>
+              </div>
+              {person.vip && <Badge variant="warning">VIP</Badge>}
+            </>
+          )}
         </Button>
       ))}
     </div>,

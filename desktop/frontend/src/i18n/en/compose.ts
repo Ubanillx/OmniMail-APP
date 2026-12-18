@@ -58,7 +58,7 @@ export const compose = {
   removeAttachmentAria: "Remove attachment {name}",
   invalidEmailTip: "Email format looks invalid — check before sending",
   removeRecipientAria: "Remove {token}",
-  recipientPlaceholder: "Enter name or email, press Enter…",
+  recipientPlaceholder: "Enter a name, email or group",
   scheduleHeading: "Schedule Send",
   scheduleSubtitle:
     "The selected account will send this message at the scheduled time.",

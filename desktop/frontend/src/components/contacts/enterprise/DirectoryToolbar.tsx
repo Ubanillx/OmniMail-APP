@@ -5,6 +5,7 @@ import { Label } from "../../ui/label";
 import { Input } from "../../ui/input";
 
 interface Props {
+  local?: boolean;
   query: string;
   setQuery: (value: string) => void;
   busy: boolean;
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export function DirectoryToolbar({
+  local,
   query,
   setQuery,
   busy,
@@ -24,6 +26,7 @@ export function DirectoryToolbar({
   onEnter,
 }: Props) {
   const { t, lang } = useI18n();
+  const search = t(local ? "enterprise.localSearch" : "enterprise.search");
   const date = updatedAt
     ? new Date(updatedAt).toLocaleString(lang, {
         month: "numeric",
@@ -42,8 +45,8 @@ export function DirectoryToolbar({
             autoFocus
             type="search"
             maxLength={160}
-            aria-label={t("enterprise.search")}
-            placeholder={t("enterprise.search")}
+            aria-label={search}
+            placeholder={search}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -58,24 +61,28 @@ export function DirectoryToolbar({
             }}
           />
         </Label>
-        <span role="status" className="ed-status">
-          {busy
-            ? t("enterprise.syncing")
-            : date
-              ? t("enterprise.stats", { date })
-              : null}
-        </span>
-        <Button
-          variant="icon"
-          title={t("enterprise.refresh")}
-          aria-label={t("enterprise.refresh")}
-          disabled={busy}
-          onClick={refresh}
-        >
-          <Icon name="refresh" size={16} />
-        </Button>
+        {!local && (
+          <>
+            <span role="status" className="ed-status">
+              {busy
+                ? t("enterprise.syncing")
+                : date
+                  ? t("enterprise.stats", { date })
+                  : null}
+            </span>
+            <Button
+              variant="icon"
+              title={t("enterprise.refresh")}
+              aria-label={t("enterprise.refresh")}
+              disabled={busy}
+              onClick={refresh}
+            >
+              <Icon name="refresh" size={16} />
+            </Button>
+          </>
+        )}
       </div>
-      {error && (
+      {!local && error && (
         <div role="alert" className="ed-error">
           <Icon name="alertCircle" size={16} />
           {error} {date && t("enterprise.cached")}
