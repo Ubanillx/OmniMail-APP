@@ -1,6 +1,6 @@
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
-import { Icon } from "../../common/Icon";
+import { SettingDescription } from "../SettingDescription";
 import { Button } from "../../ui/button";
 import { Switch } from "../../ui/switch";
 import {
@@ -29,35 +29,37 @@ export function TaskList({
     if (!latest.has(run.taskId)) latest.set(run.taskId, run);
   if (tasks.length === 0)
     return (
-      <div className="automation-templates">
-        <strong>{t("automation.template")}</strong>
-        {(["brief", "mail"] as const).map((kind) => (
-          <Button
-            key={kind}
-            variant="plain"
-            className="automation-row"
-            onClick={() => controls.edit(newTask(kind))}
-          >
-            <Icon name={kind === "mail" ? "mail" : "clock"} size={19} />
-            <span className="automation-copy">
-              <strong>
-                {t(kind === "mail" ? "automation.reply" : "automation.brief")}
-              </strong>
-              <span>
-                {t(
+      <>
+        {(["brief", "mail"] as const).map((kind) => {
+          const title = t(
+            kind === "mail" ? "automation.reply" : "automation.brief",
+          );
+          return (
+            <div className="settings-row automation-template" key={kind}>
+              <SettingDescription
+                heading={title}
+                desc={t(
                   kind === "mail"
                     ? "automation.replyNote"
                     : "automation.briefNote",
                 )}
-              </span>
-            </span>
-            <Icon name="chevronRight" size={15} />
-          </Button>
-        ))}
-      </div>
+              />
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={controls.busy}
+                aria-label={t("automation.useTemplate") + " · " + title}
+                onClick={() => controls.edit(newTask(kind))}
+              >
+                {t("automation.useTemplate")}
+              </Button>
+            </div>
+          );
+        })}
+      </>
     );
   return (
-    <div>
+    <>
       {tasks.map((task) => (
         <TaskRow
           key={task.id}
@@ -66,7 +68,7 @@ export function TaskList({
           controls={controls}
         />
       ))}
-    </div>
+    </>
   );
 }
 
@@ -96,25 +98,32 @@ function TaskRow({
     );
   if (running) detail.push(t("automation.running"));
   else if (task.proposedBy) detail.push(t("automation.pending"));
-  else if (!task.enabled && !running && !pending)
+  else if (!task.enabled && !pending)
     detail.push(t(onceFinished ? "automation.ended" : "automation.paused"));
   else if (task.nextAt)
     detail.push(
       t("automation.scheduled", { when: localTimestamp(task.nextAt, lang) }),
     );
   return (
-    <div className="automation-row">
-      <Icon name={task.cadence === "mail" ? "mail" : "clock"} size={18} />
-      <Button
-        variant="plain"
-        disabled={busy || running}
-        className="automation-copy"
-        onClick={() => edit(task)}
-      >
-        <strong>{task.name}</strong>
-        <span>{detail.join(" · ")}</span>
-      </Button>
-      <div className="automation-line">
+    <div className="settings-row">
+      <SettingDescription
+        heading={
+          running ? (
+            task.name
+          ) : (
+            <Button
+              className="automation-task-title"
+              variant="plain"
+              disabled={busy}
+              onClick={() => edit(task)}
+            >
+              {task.name}
+            </Button>
+          )
+        }
+        desc={detail.join(" · ")}
+      />
+      <div className="settings-actions">
         {task.proposedBy ? (
           <Button
             variant="secondary"
@@ -136,12 +145,14 @@ function TaskRow({
         ) : (
           <>
             {pending ? (
-              <span>{t("automation.queued")}</span>
+              <span className="text-xs text-muted">
+                {t("automation.queued")}
+              </span>
             ) : (
               task.cadence !== "mail" && (
                 <Button
                   size="sm"
-                  variant="ghost"
+                  variant="secondary"
                   disabled={busy}
                   onClick={() => controls.run(task)}
                 >
@@ -150,13 +161,13 @@ function TaskRow({
               )
             )}
             <Button
-              variant="icon"
+              variant="ghost"
+              size="sm"
               disabled={busy}
               aria-label={t("common.edit") + " · " + task.name}
-              title={t("common.edit")}
               onClick={() => edit(task)}
             >
-              <Icon name="pencil" size={15} />
+              {t("common.edit")}
             </Button>
             <Switch
               checked={task.enabled}

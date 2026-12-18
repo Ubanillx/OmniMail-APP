@@ -5,6 +5,7 @@ import { Icon } from "../../common/Icon";
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
 import { Textarea } from "../../ui/textarea";
+import { SettingDescription } from "../SettingDescription";
 import { MailTrigger, TimeTrigger } from "./TriggerFields";
 import { newTask, validateTask, type Task } from "./tasks";
 
@@ -37,11 +38,6 @@ export function TaskEditor({
     setTask((prev) => ({ ...prev, ...fields }));
   };
   const mail = task.cadence === "mail";
-  const title = task.proposedBy
-    ? t("automation.review")
-    : task.id
-      ? t("automation.edit")
-      : t("automation.new");
   const action = task.proposedBy
     ? t("automation.confirmEnable")
     : task.id
@@ -53,26 +49,17 @@ export function TaskEditor({
     if (!issue) save(task);
   };
   return (
-    <section className="automation-editor">
-      <div className="automation-line">
-        <Button
-          variant="icon"
-          aria-label={t("common.back")}
-          onClick={cancel}
-          disabled={busy}
-        >
-          <Icon name="arrowLeft" size={17} />
-        </Button>
-        <strong>{title}</strong>
-      </div>
+    <section className="settings-card automation-editor">
       {task.proposedBy && (
-        <div className="automation-review">
-          <strong>{t("automation.source", { name: task.proposedBy })}</strong>
-          <span>{t("automation.reviewNote")}</span>
+        <div className="settings-row">
+          <SettingDescription
+            heading={t("automation.source", { name: task.proposedBy })}
+            desc={t("automation.reviewNote")}
+          />
         </div>
       )}
-      <Label className="automation-field">
-        {t("automation.name")}
+      <Label className="settings-row">
+        <span className="settings-field-title">{t("automation.name")}</span>
         <Input
           autoFocus
           value={task.name}
@@ -81,14 +68,18 @@ export function TaskEditor({
           placeholder={t("automation.nameHint")}
         />
       </Label>
-      <div className="automation-field">
-        {t("automation.trigger")}
+      <div className="settings-row">
+        <SettingDescription
+          heading={t("automation.trigger")}
+          desc={t(mail ? "automation.mailHint" : "automation.timeHint")}
+        />
         <div
-          className="automation-segments"
+          className="settings-choice"
           role="group"
           aria-label={t("automation.trigger")}
         >
           <Button
+            className="settings-choice-item"
             variant="plain"
             aria-pressed={!mail}
             onClick={() => {
@@ -105,6 +96,7 @@ export function TaskEditor({
             {t("automation.time")}
           </Button>
           <Button
+            className="settings-choice-item"
             variant="plain"
             aria-pressed={mail}
             onClick={() => patch({ cadence: "mail" })}
@@ -119,11 +111,8 @@ export function TaskEditor({
       ) : (
         <TimeTrigger task={task} patch={patch} />
       )}
-      <p className="automation-note">
-        {t(mail ? "automation.mailHint" : "automation.timeHint")}
-      </p>
-      <Label className="automation-field">
-        {t("automation.prompt")}
+      <Label className="settings-field">
+        <span className="settings-field-title">{t("automation.prompt")}</span>
         <Textarea
           className="input"
           rows={4}
@@ -131,16 +120,23 @@ export function TaskEditor({
           maxLength={12000}
           onChange={(e) => patch({ prompt: e.target.value })}
           placeholder={t(
-            mail ? "automation.promptMail" : "automation.promptTime",
+            mail ? "automation.promptMail" : "automation.promptScheduled",
           )}
         />
       </Label>
-      <p className="automation-note">{t("automation.context")}</p>
-      {(validation || error) && <div role="alert">{validation || error}</div>}
+      <span className="text-xs text-muted">{t("automation.context")}</span>
+      {(validation || error) && (
+        <div className="settings-form-error" role="alert">
+          {validation || error}
+        </div>
+      )}
       {removing ? (
-        <div className="automation-actions">
-          <span>{t("automation.removeHint", { name: task.name })}</span>
+        <div className="settings-actions settings-save-bar">
+          <span className="automation-remove-hint text-xs">
+            {t("automation.removeHint", { name: task.name })}
+          </span>
           <Button
+            size="sm"
             variant="ghost"
             disabled={busy}
             onClick={() => setRemoving(false)}
@@ -148,6 +144,7 @@ export function TaskEditor({
             {t("common.cancel")}
           </Button>
           <Button
+            size="sm"
             variant="destructive"
             disabled={busy}
             onClick={() => remove(task)}
@@ -156,9 +153,10 @@ export function TaskEditor({
           </Button>
         </div>
       ) : (
-        <div className="automation-actions">
+        <div className="settings-actions settings-save-bar">
           {task.id && (
             <Button
+              size="sm"
               variant="ghost"
               className="automation-remove"
               disabled={busy}
@@ -168,10 +166,11 @@ export function TaskEditor({
               {t("automation.remove")}
             </Button>
           )}
-          <Button variant="ghost" disabled={busy} onClick={cancel}>
+          <Button size="sm" variant="ghost" disabled={busy} onClick={cancel}>
             {t("common.cancel")}
           </Button>
           <Button
+            size="sm"
             disabled={busy || !task.name.trim() || !task.prompt.trim()}
             onClick={submit}
           >

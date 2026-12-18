@@ -2,10 +2,13 @@ import { useState } from "react";
 import { useI18n } from "../../../i18n";
 import { Button } from "../../ui/button";
 import { Icon } from "../../common/Icon";
+import { SettingDescription } from "../SettingDescription";
+import { SettingsPage } from "../SettingsPage";
 import { TaskEditor } from "./TaskEditor";
 import { RunList } from "./RunList";
 import { TaskList } from "./TaskList";
-import { newTask } from "./tasks";
+import { RunResult } from "./RunResult";
+import { newTask, type Run } from "./tasks";
 import { useAutomations } from "./useAutomations";
 import "./automation.css";
 
@@ -34,95 +37,134 @@ export function AutomationTab({
     loadError,
   } = controls;
   const [history, setHistory] = useState(Boolean(initialHistory));
-  if (editing)
+  const [result, setResult] = useState<Run>();
+  if (result) {
+    const name = state?.tasks.find((task) => task.id === result.taskId)?.name;
     return (
-      <TaskEditor
-        key={editing.id}
-        initial={editing}
-        busy={busy}
-        error={error}
-        cancel={() => edit()}
-        save={(task) => {
-          setHistory(false);
-          save(task);
-        }}
-        remove={remove}
-      />
+      <RunResult run={result} name={name} back={() => setResult(undefined)} />
     );
+  }
+  if (editing) {
+    const title = editing.proposedBy
+      ? t("automation.review")
+      : editing.id
+        ? t("automation.edit")
+        : t("automation.new");
+    return (
+      <SettingsPage
+        key="editor"
+        title={title}
+        onBack={() => edit()}
+        busy={busy}
+      >
+        <TaskEditor
+          key={editing.id}
+          initial={editing}
+          busy={busy}
+          error={error}
+          cancel={() => edit()}
+          save={save}
+          remove={remove}
+        />
+      </SettingsPage>
+    );
+  }
+  const count = state?.tasks.length;
+  const tasksHeading = count
+    ? t("automation.tasks", { count })
+    : t("automation.template");
   return (
-    <section className="automation-tab">
-      <div className="automation-tools">
-        <div
-          role="group"
-          className="automation-segments"
-          aria-label={t("automation.title")}
-        >
-          <Button
-            variant="plain"
-            aria-pressed={!history}
-            onClick={() => setHistory(false)}
-          >
-            {t("automation.tasks")}
-          </Button>
-          <Button
-            variant="plain"
-            aria-pressed={history}
-            onClick={() => setHistory(true)}
-          >
-            {t("automation.runs")}
-          </Button>
-        </div>
-        <div className="automation-line">
-          {controls.saved && (
-            <span className="automation-feedback" role="status">
-              {t("automation.saved")}
-            </span>
+    <SettingsPage
+      key={history ? "history" : "tasks"}
+      title={t(history ? "automation.runs" : "automation.title")}
+      onBack={history ? () => setHistory(false) : undefined}
+      busy={busy}
+    >
+      <section className="settings-card">
+        <div className="settings-row">
+          {history ? (
+            <SettingDescription
+              heading={t("automation.historyNote")}
+              desc={state && !state.runs.length && t("automation.noRuns")}
+            />
+          ) : (
+            <SettingDescription
+              heading={tasksHeading}
+              desc={t("automation.context")}
+            />
           )}
-          <Button
-            variant="icon"
-            aria-label={t("automation.refresh")}
-            disabled={busy}
-            onClick={() => void refresh()}
-          >
-            <Icon name="refresh" size={16} />
-          </Button>
-          <Button size="sm" disabled={busy} onClick={() => edit(newTask())}>
-            <Icon name="plus" size={15} />
-            {t("automation.new")}
-          </Button>
+          <div className="settings-actions">
+            <Button
+              variant="icon"
+              title={t("automation.refresh")}
+              aria-label={t("automation.refresh")}
+              disabled={busy}
+              onClick={() => void refresh()}
+            >
+              <Icon name="refresh" size={15} />
+            </Button>
+            {!history && (
+              <>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => setHistory(true)}
+                >
+                  {t("automation.runs")}
+                </Button>
+                <Button
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => edit(newTask())}
+                >
+                  <Icon name="plus" size={14} /> {t("automation.new")}
+                </Button>
+              </>
+            )}
+          </div>
         </div>
-      </div>
-      {loadError && (
-        <div role="alert">
-          {loadError}{" "}
-          <Button variant="ghost" size="sm" onClick={() => void refresh()}>
-            {t("common.retry")}
-          </Button>
-        </div>
-      )}
-      {error && <div role="alert">{error}</div>}
-      {!state && !loadError && (
-        <span role="status">{t("automation.loading")}</span>
-      )}
-      {state &&
-        (history ? (
-          <RunList {...state} controls={controls} />
-        ) : (
-          <>
-            <p className="automation-note">{t("automation.context")}</p>
+        {controls.saved && !history && (
+          <span className="text-xs text-muted" role="status">
+            {t("automation.saved")}
+          </span>
+        )}
+        {loadError && (
+          <div className="settings-form-error" role="alert">
+            {loadError}{" "}
+            <Button variant="ghost" size="sm" onClick={() => void refresh()}>
+              {t("common.retry")}
+            </Button>
+          </div>
+        )}
+        {error && (
+          <div className="settings-form-error" role="alert">
+            {error}
+          </div>
+        )}
+        {!state && !loadError && (
+          <span role="status">{t("automation.loading")}</span>
+        )}
+        {state &&
+          (history ? (
+            <RunList {...state} controls={controls} onResult={setResult} />
+          ) : (
             <TaskList {...state} controls={controls} />
-            <div className="automation-row automation-connect">
-              <Icon name="plug" size={18} />
-              <div className="automation-copy">
-                <strong>{t("automation.plugin")}</strong>
-                <span>{t("automation.pluginNote")}</span>
-              </div>
-              <Button size="sm" variant="secondary" onClick={onConnect}>
-                {t("automation.connect")}
-              </Button>
-            </div>
-          </>
-        ))}
-    </section>
+          ))}
+      </section>
+      {state && !history && (
+        <div className="settings-card">
+          <div className="settings-row">
+            <SettingDescription
+              heading={t("automation.plugin")}
+              desc={t("automation.pluginNote")}
+            />
+            <Button size="sm" variant="secondary" onClick={onConnect}>
+              {t("automation.connect")}
+            </Button>
+          </div>
+        </div>
+      )}
+    </SettingsPage>
   );
 }

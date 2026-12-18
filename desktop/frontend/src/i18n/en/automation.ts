@@ -1,7 +1,7 @@
 export const automation = {
   title: "Automations",
   fromSender: "Automate mail from this sender…",
-  tasks: "Tasks",
+  tasks: "My tasks ({count})",
   runs: "Run history",
   new: "New task",
   edit: "Edit task",
@@ -13,10 +13,10 @@ export const automation = {
   saveEnable: "Create and enable",
   confirmEnable: "Confirm and enable",
   name: "Task name",
-  nameHint: "e.g. Morning inbox brief",
+  nameHint: "Enter a task name",
   prompt: "What should Codex do?",
-  promptMail:
-    "Find quantities and delivery dates in the email and attachments. Save a draft confirmation.",
+  promptMail: "Describe what to do when a message arrives",
+  promptScheduled: "Describe what to do each time the task runs",
   promptTime:
     "Summarize today’s unread mail. List what needs a reply and when it’s due.",
   trigger: "When to run",
@@ -42,6 +42,7 @@ export const automation = {
   context:
     "Keep OmniMail open and this workspace unlocked for local Codex tasks. Sending requires approval.",
   template: "Task templates",
+  useTemplate: "Use template",
   brief: "Unread mail brief",
   briefNote: "Weekdays at 09:00 · List replies needed and deadlines",
   reply: "Draft replies for a sender",
@@ -60,6 +61,8 @@ export const automation = {
   runNow: "Run now",
   manual: "Manual",
   stop: "Stop this run",
+  resultTitle: "Run result",
+  unknownTask: "Unknown task",
   result: "View result",
   open: "Open chat",
   deleted: "Chat deleted",

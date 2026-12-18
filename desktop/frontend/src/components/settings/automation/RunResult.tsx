@@ -3,11 +3,20 @@ import { useI18n } from "../../../i18n";
 import { agentApi, parseBackendError } from "../../../services/backendClient";
 import { useApp } from "../../../state/AppContext";
 import { AiMarkdown } from "../../ai/AiMarkdown";
-import { Icon } from "../../common/Icon";
+import { SettingDescription } from "../SettingDescription";
+import { SettingsPage } from "../SettingsPage";
 import { Button } from "../../ui/button";
 import { localTimestamp, runState, type Run } from "./tasks";
 
-export function RunResult({ run, back }: { run: Run; back: () => void }) {
+export function RunResult({
+  run,
+  name,
+  back,
+}: {
+  run: Run;
+  name?: string;
+  back: () => void;
+}) {
   const { t, lang } = useI18n();
   const { agentStore, aiStore, workspace } = useApp();
   const [content, setContent] = useState<string>();
@@ -51,37 +60,44 @@ export function RunResult({ run, back }: { run: Run; back: () => void }) {
     workspace.setOverlay({ type: "none" });
   }
   return (
-    <section>
-      <div className="automation-tools">
-        <Button variant="ghost" size="sm" onClick={back} disabled={opening}>
-          <Icon name="arrowLeft" size={15} />
-          {t("automation.runs")}
-        </Button>
-        {agentStore.activeEngine === "codex" && content && (
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={opening}
-            onClick={() => void open()}
-          >
-            {t("automation.open")}
-            <Icon name="arrowRight" size={14} />
-          </Button>
-        )}
-      </div>
-      <div className="automation-row">
-        <div className="automation-copy">
-          {run.subject && <strong>{run.subject}</strong>}
-          <span>
-            {localTimestamp(run.queuedAt, lang)} · {runState(run)}
-          </span>
+    <SettingsPage
+      title={t("automation.resultTitle")}
+      onBack={back}
+      busy={opening}
+    >
+      <section className="settings-card">
+        <div className="settings-row">
+          <SettingDescription
+            heading={name || run.subject || t("automation.unknownTask")}
+            desc={[
+              name && run.subject,
+              localTimestamp(run.queuedAt, lang),
+              runState(run),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          />
+          {agentStore.activeEngine === "codex" && content && (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={opening}
+              onClick={() => void open()}
+            >
+              {t("automation.open")}
+            </Button>
+          )}
         </div>
-      </div>
-      {error && <div role="alert">{error}</div>}
-      {content === undefined && !error && (
-        <p role="status">{t("automation.loading")}</p>
-      )}
-      {content && <AiMarkdown text={content} />}
-    </section>
+        {error && (
+          <div className="settings-form-error" role="alert">
+            {error}
+          </div>
+        )}
+        {content === undefined && !error && (
+          <p role="status">{t("automation.loading")}</p>
+        )}
+        {content && <AiMarkdown text={content} />}
+      </section>
+    </SettingsPage>
   );
 }

@@ -24,41 +24,42 @@ export function MailTrigger({ task, patch }: Props) {
     task.accountId && !accounts.some((a) => a.id === task.accountId);
   return (
     <>
-      <div className="automation-fields">
-        <Label className="automation-field">
-          {t("automation.sender")}
-          <Input
-            value={task.sender}
-            onChange={(e) => patch({ sender: e.target.value })}
-            placeholder={t("automation.senderHint")}
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={320}
-          />
-        </Label>
-        <div className="automation-field">
-          {t("automation.account")}
-          <CustomSelect
-            fullWidth
-            showSublabelInTrigger
-            value={task.accountId}
-            ariaLabel={t("automation.account")}
-            onChange={(accountId) => patch({ accountId })}
-            options={[
-              { value: "", label: t("automation.all") },
-              ...accounts.map((a) => ({
-                value: a.id,
-                label: resolveSidebarAccountTitle(a, lang),
-                sublabel: a.email,
-                icon: <ProviderIcon provider={a.provider} size={16} />,
-              })),
-            ]}
-          />
-          {missing && <small role="alert">{t("automation.removed")}</small>}
-        </div>
+      <Label className="settings-row">
+        <span className="settings-field-title">{t("automation.sender")}</span>
+        <Input
+          value={task.sender}
+          onChange={(e) => patch({ sender: e.target.value })}
+          placeholder={t("automation.senderHint")}
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={320}
+        />
+      </Label>
+      <div className="settings-row">
+        <span className="settings-field-title">{t("automation.account")}</span>
+        <CustomSelect
+          showSublabelInTrigger
+          value={task.accountId}
+          ariaLabel={t("automation.account")}
+          onChange={(accountId) => patch({ accountId })}
+          options={[
+            { value: "", label: t("automation.all") },
+            ...accounts.map((a) => ({
+              value: a.id,
+              label: resolveSidebarAccountTitle(a, lang),
+              sublabel: a.email,
+              icon: <ProviderIcon provider={a.provider} size={16} />,
+            })),
+          ]}
+        />
       </div>
-      <Label className="automation-field">
-        {t("automation.subject")}
+      {missing && (
+        <small className="settings-form-error" role="alert">
+          {t("automation.removed")}
+        </small>
+      )}
+      <Label className="settings-row">
+        <span className="settings-field-title">{t("automation.subject")}</span>
         <Input
           maxLength={200}
           value={task.subject}
@@ -73,11 +74,12 @@ export function MailTrigger({ task, patch }: Props) {
 export function TimeTrigger({ task, patch }: Props) {
   const { t } = useI18n();
   return (
-    <div className="automation-fields">
-      <div className="automation-field">
-        {t("automation.frequency")}
+    <>
+      <div className="settings-row">
+        <span className="settings-field-title">
+          {t("automation.frequency")}
+        </span>
         <CustomSelect
-          fullWidth
           value={task.cadence}
           ariaLabel={t("automation.frequency")}
           onChange={(cadence) => patch({ cadence })}
@@ -88,10 +90,9 @@ export function TimeTrigger({ task, patch }: Props) {
         />
       </div>
       {task.cadence === "weekly" && (
-        <div className="automation-field">
-          {t("automation.day")}
+        <div className="settings-row">
+          <span className="settings-field-title">{t("automation.day")}</span>
           <CustomSelect
-            fullWidth
             value={task.weekday}
             ariaLabel={t("automation.day")}
             onChange={(day) => patch({ weekday: Number(day) })}
@@ -102,8 +103,8 @@ export function TimeTrigger({ task, patch }: Props) {
         </div>
       )}
       {task.cadence === "once" && (
-        <div className="automation-field">
-          {t("automation.date")}
+        <div className="settings-row">
+          <span className="settings-field-title">{t("automation.date")}</span>
           <DateTimePicker
             mode="date"
             ariaLabel={t("automation.date")}
@@ -112,14 +113,14 @@ export function TimeTrigger({ task, patch }: Props) {
           />
         </div>
       )}
-      <Label className="automation-field">
-        {t("common.timeLabel")}
+      <Label className="settings-row">
+        <span className="settings-field-title">{t("common.timeLabel")}</span>
         <Input
           type="time"
           value={task.localTime}
           onChange={(e) => patch({ localTime: e.target.value })}
         />
       </Label>
-    </div>
+    </>
   );
 }
