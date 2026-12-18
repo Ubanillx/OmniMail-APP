@@ -39,18 +39,22 @@ export function AddToConversation({
   );
   const label = t(added ? "collab.added" : "collab.add");
   return (
-    <Tooltip label={label}>
+    <Tooltip label={label} placement={kind === "attachment" ? "top" : "bottom"}>
       <Button
         variant="plain"
         className="agent-add-reference"
         data-compact={compact}
+        data-added={added}
         aria-label={label + " · " + item.label}
         onClick={(e) => {
           e.stopPropagation();
           if (refs.add(item, true)) onAdded?.();
         }}
       >
-        <Icon name={added ? "check" : "chatBubble"} size={14} />
+        <Icon
+          name={added ? "check" : "chatBubble"}
+          size={kind === "attachment" ? 15 : 14}
+        />
         {!compact && <span>{label}</span>}
       </Button>
     </Tooltip>

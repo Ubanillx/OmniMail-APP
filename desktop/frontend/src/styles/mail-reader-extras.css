@@ -1,4 +1,4 @@
-/* 正文扩展卡片：会议邀请 (.ics)、附件网格与固定底部回复栏 */
+/* 正文扩展卡片：会议邀请 (.ics)与固定底部回复栏 */
 .reader-badges-chips {
   display: flex;
   align-items: center;
@@ -58,31 +58,6 @@
   font-weight: 700;
   color: var(--text-ink);
   padding: 4px 0;
-}
-
-.attachment-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  min-width: 0;
-}
-
-.attachment-card {
-  flex: 1 1 210px;
-  max-width: 100%;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-}
-
-.attachment-card:hover {
-  border-color: var(--border-strong);
 }
 
 .quick-reply-wrap {
