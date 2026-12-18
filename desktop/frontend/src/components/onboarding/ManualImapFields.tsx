@@ -72,7 +72,7 @@ export function ManualImapFields({
           value={val.email}
           onChange={(e) => onChange({ email: e.target.value })}
           onBlur={(e) => onEmailBlur(e.target.value)}
-          placeholder="name@company.example"
+          placeholder={t("onboarding.fullEmailPlaceholder")}
         />
       </div>
 
@@ -89,7 +89,7 @@ export function ManualImapFields({
           value={val.password}
           onChange={(password) => onChange({ password })}
           badgeText={t("onboarding.localEncryptedPill")}
-          placeholder={t("onboarding.secretInputPlaceholder")}
+          placeholder={t("onboarding.dpapiVaultPlaceholder")}
           ariaLabel={t("onboarding.appPwdAria")}
         />
       </div>

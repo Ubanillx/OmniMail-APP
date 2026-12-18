@@ -77,7 +77,7 @@ export function JmapConnectionFields({
           placeholder={
             editing
               ? t("jmap.newCredential")
-              : t("onboarding.secretInputPlaceholder")
+              : t(basic ? "jmap.enterPassword" : "jmap.enterToken")
           }
         />
       </div>

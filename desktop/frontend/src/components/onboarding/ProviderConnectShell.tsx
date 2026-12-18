@@ -114,9 +114,7 @@ export function ProviderConnectShell({
       onClose={onClose}
       footer={
         <>
-          <span className="pcm-footer-note">
-            {footerNote ?? t("onboarding.footerSafetyNote")}
-          </span>
+          {footerNote && <span className="pcm-footer-note">{footerNote}</span>}
           <div className="pcm-footer-actions">
             <Button
               variant="base"
@@ -136,13 +134,11 @@ export function ProviderConnectShell({
         <div style={{ minWidth: 0 }}>
           <div className="pcm-title-row">
             <h2 className="pcm-title">{heading}</h2>
-            <span className="pcm-existing-pill">
-              {badgeText ?? t("onboarding.connectBadgeExisting")}
-            </span>
+            {badgeText && (
+              <span className="pcm-existing-pill">{badgeText}</span>
+            )}
           </div>
-          <p className="pcm-subtitle">
-            {subtitle ?? t("onboarding.connectSubtitleUnified")}
-          </p>
+          {subtitle && <p className="pcm-subtitle">{subtitle}</p>}
         </div>
 
         <Tooltip label={t("common.closeModal")} shortcut="Esc">

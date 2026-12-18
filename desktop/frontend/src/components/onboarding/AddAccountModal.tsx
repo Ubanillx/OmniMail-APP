@@ -78,40 +78,27 @@ export function AddAccountModal() {
       cardClassName="pcm-modal-card aam-modal-card"
       onClose={handleClose}
       footer={
-        <>
-          <span className="pcm-footer-note">
-            {t("onboarding.pickerFooterNote")}
-          </span>
-          <div className="pcm-footer-actions">
-            <Button
-              variant="base"
-              className="pcm-btn-back"
-              onClick={handleManualImap}
-            >
-              <Icon name="server" size={14} />
-              <span>{t("onboarding.pickerManualBtn")}</span>
-            </Button>
-            <Button
-              variant="ghost"
-              className="aam-btn-close"
-              onClick={handleClose}
-            >
-              {t("common.close")}
-            </Button>
-          </div>
-        </>
+        <div className="pcm-footer-actions">
+          <Button
+            variant="base"
+            className="pcm-btn-back"
+            onClick={handleManualImap}
+          >
+            <Icon name="server" size={14} />
+            <span>{t("onboarding.pickerManualBtn")}</span>
+          </Button>
+          <Button
+            variant="ghost"
+            className="aam-btn-close"
+            onClick={handleClose}
+          >
+            {t("common.close")}
+          </Button>
+        </div>
       }
     >
       <div className="pcm-header">
-        <div style={{ minWidth: 0 }}>
-          <div className="pcm-title-row">
-            <h2 className="pcm-title">{headingText}</h2>
-            <span className="pcm-existing-pill">
-              {t("onboarding.pickerPresetBadge", { count: counts.total })}
-            </span>
-          </div>
-          <p className="pcm-subtitle">{t("onboarding.pickerSubtitle")}</p>
-        </div>
+        <h2 className="pcm-title">{headingText}</h2>
 
         <Tooltip label={t("common.closeModal")} shortcut="Esc">
           <Button

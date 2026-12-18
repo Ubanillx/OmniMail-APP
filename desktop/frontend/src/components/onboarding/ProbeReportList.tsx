@@ -50,14 +50,9 @@ export function PreparationGuideCard({
     <>
       <div className="pcm-prep-card">
         <div className="pcm-prep-top">
-          <div className="pcm-prep-head">
-            <span className="pcm-prep-title">
-              {t("onboarding.prepCardTitle")}
-            </span>
-            <span className="pcm-prep-badge">
-              {t("onboarding.prepCardBadge")}
-            </span>
-          </div>
+          <span className="pcm-prep-title">
+            {t("onboarding.prepCardTitle")}
+          </span>
 
           <ol className="pcm-step-list">
             {steps.slice(0, 3).map((step, idx) => (
@@ -83,9 +78,7 @@ export function PreparationGuideCard({
               <Icon name="external" size={14} />
             </Button>
           )}
-          <p className="pcm-prep-footnote">
-            {footnoteText ?? t("onboarding.noAutoRedirectHint")}
-          </p>
+          {footnoteText && <p className="pcm-prep-footnote">{footnoteText}</p>}
         </div>
       </div>
 

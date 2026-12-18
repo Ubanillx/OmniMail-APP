@@ -155,10 +155,3 @@
   min-width: 0;
   flex: 1;
 }
-
-.pcm-preview-footnote {
-  margin: 0;
-  font-size: 11px;
-  line-height: 1.45;
-  color: var(--text-muted);
-}

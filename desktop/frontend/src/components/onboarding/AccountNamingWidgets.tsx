@@ -135,9 +135,6 @@ export function SidebarLivePreviewCard({
           <span className="account-unread-count">0</span>
         </div>
       </div>
-      <p className="pcm-preview-footnote">
-        {t("onboarding.sidebarPreviewHint")}
-      </p>
     </div>
   );
 }

@@ -93,7 +93,7 @@ export function ProviderGuideForm(p: ProviderGuideFormProps) {
           value={p.secret}
           onChange={p.onSecretChange}
           badgeText={t("onboarding.localEncryptedPill")}
-          placeholder={t("onboarding.secretInputPlaceholder")}
+          placeholder={t("onboarding.secretInputPlaceholder", { secretLabel })}
           ariaLabel={secretLabel}
         />
       </div>
