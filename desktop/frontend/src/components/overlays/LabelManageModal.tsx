@@ -57,7 +57,7 @@ export function LabelManageModal({ mailIds }: { mailIds?: string[] }) {
       subtitle={
         mailIds && mailIds.length > 0
           ? t("overlays.labelSubtitleSelected", { count: mailIds.length })
-          : t("overlays.labelSubtitleWorkspace")
+          : undefined
       }
       maxWidth={480}
       onClose={() => workspace.setOverlay({ type: "none" })}

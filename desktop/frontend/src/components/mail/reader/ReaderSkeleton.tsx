@@ -84,7 +84,6 @@ export function ReaderEmptyOrSkeleton({
           <div style={{ fontWeight: 600, color: "var(--text-ink)" }}>
             {t("reader.noSelectionTitle")}
           </div>
-          <div style={{ fontSize: 12 }}>{t("reader.noSelectionDesc")}</div>
         </div>
       )}
     </section>

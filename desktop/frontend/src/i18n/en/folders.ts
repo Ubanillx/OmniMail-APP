@@ -16,7 +16,7 @@ export const folders = {
   create: "Create",
   creating: "Creating…",
   name: "Folder name",
-  nameHint: "For example, Client quotes",
+  nameHint: "Enter a folder name",
   parent: "Create in",
   root: "Mailbox root",
   account: "Mail account",

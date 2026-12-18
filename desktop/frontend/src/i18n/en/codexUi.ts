@@ -56,7 +56,7 @@ export const codexUi = {
   select: "Switch agent",
   plan: "Plan",
   steer: "Steer",
-  steerHint: "Add instructions for this turn…",
+  steerHint: "Add instructions for this task",
   steered: "Instructions delivered to this turn",
   context: "Context",
   usage:

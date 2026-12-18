@@ -111,9 +111,6 @@ export function MailListEmptyState({
         >
           {t("mailList.emptyNoAccountTitle")}
         </div>
-        <div style={{ fontSize: 12, lineHeight: 1.55, maxWidth: 268 }}>
-          {t("mailList.emptyNoAccountDesc")}
-        </div>
         <Button
           style={{ height: 36, padding: "0 16px" }}
           onClick={() => workspace.setOverlay({ type: "add-account" })}

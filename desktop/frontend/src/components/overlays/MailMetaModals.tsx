@@ -48,7 +48,6 @@ export function MailSourceModal({ mailId }: { mailId: string }) {
   return (
     <ModalShell
       heading={t("overlays.sourceHeading")}
-      subtitle={t("overlays.sourceSubtitle")}
       maxWidth={680}
       onClose={() => workspace.setOverlay({ type: "none" })}
       footer={

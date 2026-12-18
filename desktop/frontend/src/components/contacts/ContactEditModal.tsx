@@ -129,7 +129,7 @@ export function ContactEditModal({
             style={{ marginTop: 4 }}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@studio.example"
+            placeholder="name@example.com"
           />
         </div>
       </div>

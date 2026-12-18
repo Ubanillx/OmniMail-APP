@@ -139,7 +139,7 @@ export function ChatComposerCapsule() {
 
         {chat.ccOpen && (
           <div className="chat-composer-cc-row">
-            <span>Cc</span>
+            <span>{t("compose.ccLabel")}</span>
             <Input
               variant="plain"
               type="text"

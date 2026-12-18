@@ -28,36 +28,24 @@ export function AiSensitiveGuardCard({
       data-sensitive-tier={tier}
       aria-label={t(isHard ? "ai.hardBlockTitle" : "ai.softBlockTitle")}
     >
-      <div className="ai-sensitive-head">
-        <span className="ai-sensitive-title">
-          <Icon name={isHard ? "lock" : "shieldWarning"} size={15} />
-          <span>{t(isHard ? "ai.hardBlockTitle" : "ai.softBlockTitle")}</span>
-        </span>
-        <span className={`ai-sensitive-pill ${isHard ? "is-hard" : "is-soft"}`}>
-          {t(isHard ? "ai.hardBlockBadge" : "ai.softBlockBadge")}
-        </span>
+      <div className="ai-sensitive-title">
+        <Icon name={isHard ? "lock" : "shieldWarning"} size={15} />
+        <span>{t(isHard ? "ai.hardBlockTitle" : "ai.softBlockTitle")}</span>
       </div>
 
       <div
         className={`ai-sensitive-evidence ${isHard ? "is-hard" : "is-soft"}`}
       >
-        <div className="ai-sensitive-evidence-label">
-          {t("ai.guardEvidenceLabel")}
-        </div>
         <div className="ai-sensitive-evidence-text">{resolvedReason}</div>
       </div>
 
-      <p className="ai-sensitive-desc">
-        {t(isHard ? "ai.hardBlockDesc" : "ai.softBlockRedactionNote")}
-      </p>
-
       {isHard ? (
         <div className="ai-sensitive-locked-bar" role="status">
-          <Icon name="lock" size={13} />
           <span>{t("ai.hardBlockLockedHint")}</span>
         </div>
       ) : (
         <>
+          <p className="ai-sensitive-desc">{t("ai.softBlockRedactionNote")}</p>
           <Button
             variant="plain"
             className="ai-sensitive-allow-btn"

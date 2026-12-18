@@ -131,7 +131,7 @@ it("旧空间的 Omni 配置直接打开首选智能体，设置页切换后实�
   ).toContain("Auto · 智能路由");
 });
 
-it("WorkBuddy 未安装独立 CLI 但可自动引导时展示「一键安装并扫码授权」按钮并拉起登录", async () => {
+it("WorkBuddy 未安装独立 CLI 但可自动引导时展示「安装并扫码授权」按钮并打开登录页", async () => {
   mocks.probe
     .mockResolvedValueOnce([
       MOCK_AGENT_ENGINES[0],
@@ -155,7 +155,7 @@ it("WorkBuddy 未安装独立 CLI 但可自动引导时展示「一键安装并�
   await act(async () => setDefaultBtn.click());
 
   const installBtn = [...document.querySelectorAll("button")].find((b) =>
-    b.textContent?.includes("一键安装并扫码授权"),
+    b.textContent?.includes("安装并扫码授权"),
   )!;
   expect(installBtn).toBeTruthy();
   await act(async () => installBtn.click());

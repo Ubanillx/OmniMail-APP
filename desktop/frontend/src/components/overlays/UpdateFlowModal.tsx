@@ -24,7 +24,7 @@ export function UpdateFlowModal({
   stage: UpdateStage;
 }) {
   const { workspace, updateStore } = useApp();
-  const { isEn, t, formatTime } = useI18n();
+  const { t, formatTime } = useI18n();
   const { buildInfo, checkResult, checking, flowState, progress } = updateStore;
   const platformCopy = resolveUpdaterPlatformCopy(
     buildInfo.platform,
@@ -67,12 +67,7 @@ export function UpdateFlowModal({
   const checkedSuffix = checkResult?.checkedAt
     ? ` · ${formatTime(checkResult.checkedAt)}`
     : "";
-  const rawNotes = checkResult?.releaseNotes ?? "";
-  const notesText = !rawNotes
-    ? t("overlays.updateNoNotesFallback")
-    : isEn && rawNotes.startsWith("当前运行的是 OmniMail 开源")
-      ? t("overlays.updatePreviewNotes")
-      : rawNotes;
+  const notesText = checkResult?.releaseNotes?.trim() ?? "";
 
   const isDownloading =
     flowState === "downloading" || flowState === "verifying";

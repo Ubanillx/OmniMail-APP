@@ -55,10 +55,7 @@ test("全局统一英文术语表与翻译品牌边界严格符合设计稿规�
   assert.equal(enUS.sidebar.compose, "Compose");
   assert.equal(enUS.sidebar.unifiedInbox, "Unified Inbox");
   assert.equal(enUS.sidebar.addAccountBtn, "Add");
-  assert.equal(
-    enUS.topbar.searchMailPlaceholder,
-    "Search accounts, contacts, subjects, or attachments…",
-  );
+  assert.equal(enUS.topbar.searchMailPlaceholder, "Search mail");
 
   // 列表筛选短词防折行：使用 Files 而非冗长 Attachments
   assert.equal(enUS.mailList.tabAll, "All");
@@ -166,10 +163,10 @@ test("日期格式化、单复数、后端错误码与安全告警双语切换�
 });
 
 test("英文读信工具栏在 1440px/1728px 完整展示且窄屏逐级折叠不溢出", () => {
-    "reply-all",
   const desktop1440 = getReaderToolbarLayout(856, "en-US");
   assert.deepEqual(desktop1440.actions, [
     "reply",
+    "reply-all",
     "forward",
     "archive",
     "snooze",

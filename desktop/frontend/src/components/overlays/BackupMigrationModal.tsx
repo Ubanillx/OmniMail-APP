@@ -83,7 +83,6 @@ export function BackupMigrationModal() {
   return (
     <ModalShell
       heading={t("overlays.backupHeading")}
-      subtitle={t("overlays.backupSubtitle")}
       maxWidth={560}
       onClose={closeToStorage}
       footer={

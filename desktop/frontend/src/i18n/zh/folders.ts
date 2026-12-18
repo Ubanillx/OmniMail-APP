@@ -14,7 +14,7 @@ export const folders = {
   create: "创建",
   creating: "正在创建…",
   name: "文件夹名称",
-  nameHint: "例如，客户报价",
+  nameHint: "输入文件夹名称",
   parent: "创建位置",
   root: "邮箱根目录",
   account: "邮箱账户",

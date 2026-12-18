@@ -104,9 +104,7 @@ export function RuleEditorModal(props: EditorProps) {
             : t("overlays.ruleNewHeading")
       }
       subtitle={
-        fields.actionType === "move"
-          ? t("folders.ruleHint")
-          : t("overlays.ruleSubtitle")
+        fields.actionType === "move" ? t("folders.ruleHint") : undefined
       }
       maxWidth={560}
       onClose={() => {
