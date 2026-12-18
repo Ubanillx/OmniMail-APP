@@ -21,6 +21,12 @@ const TARGET_FOLDERS: Array<{
   { id: "trash", labelKey: "sidebar.trash", icon: "trash" },
 ];
 
+const DRAFT_RESTORE_FOLDER: {
+  id: FolderId;
+  labelKey: TranslationKey;
+  icon: IconName;
+} = { id: "drafts", labelKey: "sidebar.drafts", icon: "documentText" };
+
 export function MoveFolderModal({ mailIds }: { mailIds: string[] }) {
   const { workspace, mailStore } = useApp();
   const { t } = useI18n();
@@ -43,7 +49,12 @@ export function MoveFolderModal({ mailIds }: { mailIds: string[] }) {
   const matches = (label: string) =>
     label.toLowerCase().includes(search.trim().toLowerCase());
   const filtered = folders.filter((f) => matches(folderPath(f)));
-  const standard = TARGET_FOLDERS.filter((it) => matches(t(it.labelKey)));
+  const isLocalDraftBatch =
+    mailIds.length > 0 && mailIds.every((id) => id.startsWith("draftmsg-"));
+  const targets = isLocalDraftBatch
+    ? [DRAFT_RESTORE_FOLDER, ...TARGET_FOLDERS]
+    : TARGET_FOLDERS;
+  const standard = targets.filter((it) => matches(t(it.labelKey)));
   function close() {
     workspace.setOverlay({ type: "none" });
   }

@@ -1,7 +1,7 @@
 import { useI18n } from "../../i18n";
 import { Icon } from "../common/Icon";
 import { Tooltip } from "../common/Tooltip";
-import { isValidEmailToken } from "../contacts/enterprise/recipients";
+import { isValidRecipientToken } from "../../utils/replyTarget";
 import { Button } from "../ui/button";
 
 export function RecipientChips({
@@ -13,7 +13,7 @@ export function RecipientChips({
 }) {
   const { t } = useI18n();
   return values.map((token) => {
-    const invalid = !isValidEmailToken(token);
+    const invalid = !isValidRecipientToken(token);
     return (
       <Tooltip
         key={token}
@@ -21,7 +21,7 @@ export function RecipientChips({
         placement="top"
       >
         <span className={invalid ? "recipient-chip invalid" : "recipient-chip"}>
-          <span>{token}</span>
+          <span className="recipient-chip-text">{token}</span>
           <Button
             variant="plain"
             aria-label={t("compose.removeRecipientAria", { token })}

@@ -7,6 +7,8 @@ import { Icon } from "../../common/Icon";
 import { FadeTextarea } from "../../common/scroll-fade/FadeTextarea";
 import { Tooltip } from "../../common/Tooltip";
 import { QuickReplyHeader } from "./QuickReplyHeader";
+import { QuickReplyTargetBar } from "./QuickReplyTargetBar";
+import { useQuickReplyTarget } from "./useQuickReplyTarget";
 
 const iconBtnStyle = { width: 26, height: 26, flexShrink: 0 };
 
@@ -16,30 +18,54 @@ export function QuickReplyBox({ mail }: { mail: MailItem }) {
   const { viewport, workspace, composeStore } = app;
   const [expanded, setExpanded] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const target = useQuickReplyTarget(mail, t);
 
   const account =
     workspace.accounts.find((a) => a.id === mail.accountId) ??
     workspace.accounts[0];
   const hasText = Boolean(composeStore.quickReplyText.trim());
   const receiveOnly = account?.sendMode === "receive-only";
-  const isOpen = viewport === "wide" || expanded || hasText;
-  const showCollapse = viewport !== "wide" && !hasText;
+  const isOpen = viewport === "wide" || expanded || hasText || target.editing;
+  const showCollapse = viewport !== "wide" && !hasText && !target.editing;
 
   useEffect(() => {
     if (expanded) textareaRef.current?.focus();
   }, [expanded]);
 
+  const handleOpenFullCompose = () => {
+    const draftBody = composeStore.quickReplyText;
+    const prefillTo = target.resolveForFullCompose();
+    composeStore.openReplyCompose(
+      mail,
+      "reply",
+      workspace.settings.lockReplyToOriginalAccount,
+      {
+        body: draftBody || undefined,
+        prefillTo: prefillTo.length > 0 ? prefillTo : undefined,
+      },
+    );
+    if (draftBody) composeStore.setQuickReplyText("");
+    target.resetTarget();
+    setExpanded(false);
+  };
+
   const handleSend = () => {
     const body = composeStore.quickReplyText.trim();
     if (!body || receiveOnly) return;
+    const recipients = target.resolveForSend();
+    if (!recipients || recipients.length === 0) {
+      if (!target.editing) target.startEdit();
+      return;
+    }
     app.sendMailWithUndo({
       accountId: mail.accountId,
-      to: [`${mail.senderName} <${mail.senderEmail}>`],
+      to: recipients,
       subject: `Re: ${mail.subject.replace(/^Re:\s*/i, "")}`,
       body,
       replyToMailId: mail.id,
     });
     composeStore.setQuickReplyText("");
+    target.resetTarget();
     setExpanded(false);
   };
 
@@ -63,6 +89,11 @@ export function QuickReplyBox({ mail }: { mail: MailItem }) {
           data-expanded={isOpen ? "true" : "false"}
         >
           <div className="quick-reply-expand-inner">
+            <QuickReplyTargetBar
+              target={target}
+              onOpenFullCompose={handleOpenFullCompose}
+            />
+
             <FadeTextarea
               ref={textareaRef}
               frameClassName="quick-reply-textarea-frame"
@@ -73,8 +104,13 @@ export function QuickReplyBox({ mail }: { mail: MailItem }) {
               value={composeStore.quickReplyText}
               onChange={(e) => composeStore.setQuickReplyText(e.target.value)}
               onBlur={() => {
-                if (viewport !== "wide" && !composeStore.quickReplyText.trim())
+                if (
+                  viewport !== "wide" &&
+                  !composeStore.quickReplyText.trim() &&
+                  !target.editing
+                ) {
                   setExpanded(false);
+                }
               }}
               placeholder={t("reader.quickReplyPlaceholder")}
               onKeyDown={(e) => {
@@ -93,13 +129,7 @@ export function QuickReplyBox({ mail }: { mail: MailItem }) {
                     style={iconBtnStyle}
                     aria-label={fullComposeTip}
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() =>
-                      composeStore.openReplyCompose(
-                        mail,
-                        "reply",
-                        workspace.settings.lockReplyToOriginalAccount,
-                      )
-                    }
+                    onClick={handleOpenFullCompose}
                   >
                     <Icon name="paperclip" size={14} />
                   </Button>
@@ -117,7 +147,7 @@ export function QuickReplyBox({ mail }: { mail: MailItem }) {
                 )}
                 <Button
                   size="sm"
-                  disabled={!hasText || receiveOnly}
+                  disabled={!hasText || receiveOnly || !target.canSendTarget}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={handleSend}
                 >

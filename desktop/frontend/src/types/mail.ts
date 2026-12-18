@@ -56,6 +56,7 @@ export interface ThreadMessage {
   senderEmail: string;
   recipients: string;
   cc?: string;
+  bcc?: string;
   timeText: string;
   bodyParagraphs: string[];
   bodyHtml?: string;
@@ -99,10 +100,12 @@ export interface MailItem {
   folder: FolderId;
   senderName: string;
   senderEmail: string;
+  replyTo?: string;
   avatarText: string;
   avatarTone: "blue" | "indigo" | "emerald" | "amber" | "slate" | "rose";
   recipients: string;
   cc?: string;
+  bcc?: string;
   subject: string;
   snippet: string;
   timeText: string;

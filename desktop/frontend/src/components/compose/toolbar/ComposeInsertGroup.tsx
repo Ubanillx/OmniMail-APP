@@ -93,8 +93,10 @@ export function ComposeInsertGroup(props: ComposeInsertGroupProps) {
       <Tooltip label={t("compose.addAttachment")}>
         <Button
           variant="plain"
+          disabled={props.aiBusy}
           className="compose-fmt-btn"
           aria-label={t("compose.addAttachment")}
+          onMouseDown={(e) => e.preventDefault()}
           onClick={handlePickAttachments}
         >
           <Icon name="paperclip" size={14} />

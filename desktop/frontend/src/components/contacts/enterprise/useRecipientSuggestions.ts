@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { contactApi } from "../../../services/backendClient";
 import {
   enterpriseDirectory,
@@ -6,7 +6,11 @@ import {
 } from "../../../services/enterpriseDirectory";
 import { isWailsDesktop } from "../../../state/storageHelpers";
 import type { ContactItem, BlacklistEntry } from "../../../types/workspace";
-import { blockedRecipient } from "./localDirectory";
+import {
+  blockedRecipient,
+  groupSuggestions,
+  localDirectory,
+} from "./localDirectory";
 import { combineSuggestions, recipientEmails } from "./recipients";
 
 export function useRecipientSuggestions(
@@ -61,4 +65,35 @@ export function useRecipientSuggestions(
         c.email.toLowerCase().includes(query)),
   );
   return combineSuggestions(matched, [], used);
+}
+
+export function useRecipientOptions(
+  profileId: string,
+  accountId: string,
+  query: string,
+  contacts: ContactItem[],
+  values: string[],
+  blacklist: BlacklistEntry[] | undefined,
+  localizeGroup: (name: string) => string,
+) {
+  const people = useRecipientSuggestions(
+    profileId,
+    accountId,
+    query,
+    contacts,
+    values,
+    blacklist,
+  );
+  const searching = !!query;
+  const local = useMemo(
+    () => (searching ? localDirectory(contacts, blacklist) : []),
+    [searching, contacts, blacklist],
+  );
+  const groups = groupSuggestions(
+    local,
+    query,
+    recipientEmails(values),
+    localizeGroup,
+  );
+  return { people, suggestions: [...groups, ...people] };
 }

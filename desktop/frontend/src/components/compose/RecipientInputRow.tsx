@@ -1,25 +1,21 @@
 import { RecipientSuggestions } from "./RecipientSuggestions";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import {
   recipientValue,
-  recipientEmails,
   type Recipient,
-  isValidEmailToken,
   type RecipientField,
 } from "../contacts/enterprise/recipients";
-import { useRecipientSuggestions } from "../contacts/enterprise/useRecipientSuggestions";
-import {
-  groupSuggestions,
-  localDirectory,
-  type GroupSuggestion,
-} from "../contacts/enterprise/localDirectory";
+import { useRecipientOptions } from "../contacts/enterprise/useRecipientSuggestions";
+import type { GroupSuggestion } from "../contacts/enterprise/localDirectory";
 import { supportsDirectory } from "../contacts/enterprise/mailbox";
 import { isWailsDesktop } from "../../state/storageHelpers";
 import type { ContactItem } from "../../types/workspace";
+import { splitRecipientTokens } from "../../utils/recipientList";
+import { isValidRecipientToken } from "../../utils/replyTarget";
 import { Icon } from "../common/Icon";
 import { RecipientChips } from "./RecipientChips";
 
@@ -59,34 +55,25 @@ export function RecipientInputRow({
   const query = text.trim().toLowerCase();
   const recipients = useRef<HTMLDivElement>(null);
 
+  const previousLength = useRef(values.length);
   useLayoutEffect(() => {
     const list = recipients.current;
-    if (list && document.activeElement === list.querySelector("input")) {
+    if (list && values.length > previousLength.current) {
       list.scrollTop = list.scrollHeight;
     }
+    previousLength.current = values.length;
   }, [values.length]);
 
   const used = draft ? [...draft.to, ...draft.cc, ...draft.bcc] : values;
-  const people = useRecipientSuggestions(
+  const { people, suggestions } = useRecipientOptions(
     workspace.activeProfileId,
     enterprise ? draft.accountId : "",
     query,
     contacts,
     used,
     workspace.blacklist,
-  );
-  const searching = !!query;
-  const local = useMemo(
-    () => (searching ? localDirectory(contacts, workspace.blacklist) : []),
-    [searching, contacts, workspace.blacklist],
-  );
-  const groups = groupSuggestions(
-    local,
-    query,
-    recipientEmails(used),
     localizeGroup,
   );
-  const suggestions = [...groups, ...people];
   const menuId = useId();
   const [highlight, setHighlight] = useState(-1);
   const active = highlight < suggestions.length ? highlight : -1;
@@ -99,15 +86,22 @@ export function RecipientInputRow({
     setText("");
   };
   const commitValue = (val: string) => {
-    const clean = val.trim();
-    if (!clean) return;
-    if (!values.includes(clean)) onChange([...values, clean]);
+    const tokens = splitRecipientTokens(val);
+    if (tokens.length === 0) return;
+    const next = [...values];
+    for (const tk of tokens) {
+      if (!next.includes(tk)) next.push(tk);
+    }
+    if (next.length !== values.length) onChange(next);
     setHighlight(-1);
     setText("");
   };
 
   return (
-    <div className="compose-row" style={{ position: "relative" }}>
+    <div
+      className="compose-row compose-row-recipients"
+      style={{ position: "relative" }}
+    >
       {draft ? (
         <Button
           variant="plain"
@@ -138,6 +132,13 @@ export function RecipientInputRow({
             setText(e.target.value);
             setHighlight(-1);
           }}
+          onPaste={(e) => {
+            const pasted = e.clipboardData.getData("text");
+            if (splitRecipientTokens(pasted).length > 1) {
+              e.preventDefault();
+              commitValue([text, pasted].filter(Boolean).join(", "));
+            }
+          }}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing) return;
             if (
@@ -152,7 +153,7 @@ export function RecipientInputRow({
             } else if (
               suggestions.length &&
               e.key === "Enter" &&
-              (active >= 0 || !isValidEmailToken(text))
+              (active >= 0 || !isValidRecipientToken(text))
             ) {
               e.preventDefault();
               if (active >= 0) select(suggestions[active]);

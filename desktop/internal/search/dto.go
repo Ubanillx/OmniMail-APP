@@ -30,6 +30,7 @@ type ThreadMessageDTO struct {
 	SenderEmail    string   `json:"senderEmail"`
 	Recipients     string   `json:"recipients"`
 	Cc             string   `json:"cc,omitempty"`
+	Bcc            string   `json:"bcc,omitempty"`
 	TimeText       string   `json:"timeText"`
 	BodyParagraphs []string `json:"bodyParagraphs"`
 	BodyHTML       string   `json:"bodyHtml,omitempty"`
@@ -84,10 +85,12 @@ type MailItemDTO struct {
 	Folder              string              `json:"folder"`
 	SenderName          string              `json:"senderName"`
 	SenderEmail         string              `json:"senderEmail"`
+	ReplyTo             string              `json:"replyTo,omitempty"`
 	AvatarText          string              `json:"avatarText"`
 	AvatarTone          string              `json:"avatarTone"`
 	Recipients          string              `json:"recipients"`
 	Cc                  string              `json:"cc,omitempty"`
+	Bcc                 string              `json:"bcc,omitempty"`
 	Subject             string              `json:"subject"`
 	Snippet             string              `json:"snippet"`
 	TimeText            string              `json:"timeText"`

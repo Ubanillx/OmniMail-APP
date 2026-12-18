@@ -57,8 +57,12 @@
   }
 }
 
+.compose-pane .recipient-chips {
+  max-height: clamp(56px, 10vh, 84px);
+}
+
 @container compose (max-height: 660px) {
-  .recipient-chips {
+  .compose-pane .recipient-chips {
     max-height: 32px;
   }
 

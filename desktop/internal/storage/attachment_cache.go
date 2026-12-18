@@ -108,6 +108,14 @@ func (b *BlobStore) evictAttachment(db *sql.DB, entry cachedBlob) (int64, error)
 	if err = rows.Err(); err != nil || !found {
 		return 0, err
 	}
+	// 转发和粘贴的普通附件也可能与缓存共用文件，删除前在事务内复核草稿引用。
+	draftRefs := make(map[string]struct{})
+	if err := b.collectDraftAttachmentRefs(tx, draftRefs); err != nil {
+		return 0, err
+	}
+	if _, used := draftRefs[entry.sha]; used {
+		return 0, nil
+	}
 	if _, err = tx.Exec(`UPDATE attachments SET status='remote',local_path='' WHERE blob_sha256=? AND status='ready'`, entry.sha); err != nil {
 		return 0, err
 	}

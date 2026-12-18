@@ -36,11 +36,20 @@ let root: Root;
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   root = createRoot(document.body.appendChild(document.createElement("div")));
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
   toggleStar.mockClear();
 });
 afterEach(() => {
   act(() => root.unmount());
   document.body.replaceChildren();
+  vi.unstubAllGlobals();
 });
 
 it.each(["asc", "desc"])(
@@ -98,4 +107,28 @@ it("转发引用与选中邮件一致，兼容旧演示数据的独立正文 ID"
     false,
   );
   expect(legacy.body).toContain("Body newest");
+});
+
+it("回复所有使用有效 Reply-To，跨收件人与抄送去重并排除本人和密送", () => {
+  const source = {
+    ...mail,
+    replyTo: '"Doe, John" <john@example.org>',
+    recipients: "Me <me@example.org>，team@example.org；bad",
+    cc: "JOHN@example.org, Alias <team@example.org>, cc@example.org",
+    bcc: "hidden@example.org",
+  };
+  const draft = buildBrowserReplyDraft(
+    source,
+    "reply-all",
+    true,
+    undefined,
+    "ME@example.org",
+  );
+  expect(draft.to).toEqual([
+    '"Doe, John" <john@example.org>',
+    "team@example.org",
+  ]);
+  expect(draft.cc).toEqual(["cc@example.org"]);
+  expect(draft.bcc).toEqual([]);
+  expect(draft.showCcBcc).toBe(true);
 });

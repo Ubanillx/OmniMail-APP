@@ -8,6 +8,8 @@ import type { DarkHtmlMode, ThemeMode } from "../../../types/settings";
 import { Icon } from "../../common/Icon";
 import type { BodyTranslation } from "../translation/translatedText";
 import { PlainTextBody } from "./PlainTextParagraph";
+import { ReaderDetailHeaders } from "./ReaderDetailHeaders";
+import { ReaderRecipientSummaryRow } from "./ReaderRecipientSection";
 import { SafeMailHtmlView } from "./SafeMailHtmlView";
 import {
   useReaderImageHandlers,
@@ -28,12 +30,6 @@ const headRightStyle = {
   flexShrink: 0,
 };
 const mutedMetaStyle = { fontSize: 12, color: "var(--text-muted)" };
-const toMetaStyle = { fontSize: 12, color: "var(--text-secondary)" };
-const detailBtnStyle = {
-  color: "var(--brand-accent)",
-  fontSize: 12,
-  flexShrink: 0,
-};
 
 interface ReaderThreadCardProps {
   mail: MailItem;
@@ -67,7 +63,8 @@ export function ReaderThreadCard({
     msg.bodyParagraphs.length > 0
       ? msg.bodyParagraphs
       : [t("common.emptyMailBody")];
-  const toLine = t("reader.recipientsPrefix", { to: msg.recipients });
+  const effectiveBcc =
+    msg.bcc ?? (mail.messages.length <= 1 ? mail.bcc : undefined);
 
   return (
     <article
@@ -94,27 +91,15 @@ export function ReaderThreadCard({
                 &lt;{msg.senderEmail}&gt;
               </span>
             </div>
-            <div className="row" style={{ gap: 6, minWidth: 0 }}>
-              <span className="truncate" style={toMetaStyle}>
-                {toLine}
-              </span>
-              {isSelected && (
-                <Button
-                  variant="plain"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowDetailHeaders((v) => !v);
-                  }}
-                  style={detailBtnStyle}
-                >
-                  {t(
-                    showDetailHeaders
-                      ? "reader.hideDetails"
-                      : "reader.showDetails",
-                  )}
-                </Button>
-              )}
-            </div>
+            <ReaderRecipientSummaryRow
+              to={msg.recipients}
+              cc={msg.cc}
+              bcc={effectiveBcc}
+              canExpand={isExpanded}
+              alwaysAllowDetailToggle
+              expanded={showDetailHeaders}
+              onToggle={() => setShowDetailHeaders((v) => !v)}
+            />
           </div>
         </div>
 
@@ -141,22 +126,15 @@ export function ReaderThreadCard({
         </div>
       </div>
 
-      {isSelected && showDetailHeaders && (
-        <div className="thread-detail-headers">
-          <div className="truncate">
-            {t("reader.senderPrefix", {
-              name: msg.senderName,
-              email: msg.senderEmail,
-            })}
-          </div>
-          <div className="truncate">{toLine}</div>
-          {msg.cc && (
-            <div className="truncate">
-              {t("reader.ccPrefix", { cc: msg.cc })}
-            </div>
-          )}
-          <div className="truncate">{t("reader.tlsVerifiedRow")}</div>
-        </div>
+      {isExpanded && showDetailHeaders && (
+        <ReaderDetailHeaders
+          senderName={msg.senderName}
+          senderEmail={msg.senderEmail}
+          to={msg.recipients}
+          cc={msg.cc}
+          bcc={effectiveBcc}
+          showSenderAndSecurity
+        />
       )}
 
       {isExpanded && (

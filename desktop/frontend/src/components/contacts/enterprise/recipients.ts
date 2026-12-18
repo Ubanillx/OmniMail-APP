@@ -20,11 +20,6 @@ export function listDepartments(person: Member) {
   return person.department.split(" · ").filter(Boolean);
 }
 
-export function isValidEmailToken(raw: string) {
-  const email = parseMailAddressDisplay(raw).email;
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
 export function recipientValue(person: Recipient) {
   // 兼容发件端按逗号拆分收件人的逻辑，带地址分隔符的显示名只使用邮箱。
   const name = person.name.trim();

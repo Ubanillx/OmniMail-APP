@@ -20,6 +20,7 @@ import { mailImport } from "./zh/mailImport.ts";
 import { labelPopover } from "./zh/labelPopover.ts";
 import { jmap, jmapErrors } from "./zh/jmap.ts";
 import { mailList, reader, security } from "./zh/mailAndSecurity.ts";
+import { readerRecipients } from "./zh/readerRecipients.ts";
 import { mailListBackfill } from "./zh/mailListBackfill.ts";
 import { mcp, mcpErrors } from "./zh/mcp.ts";
 import { networkProxy } from "./zh/networkProxy.ts";
@@ -64,7 +65,10 @@ export const zhCN = {
     ...mailList,
     ...mailListBackfill,
   },
-  reader,
+  reader: {
+    ...reader,
+    ...readerRecipients,
+  },
   chat,
   security,
   externalLink,

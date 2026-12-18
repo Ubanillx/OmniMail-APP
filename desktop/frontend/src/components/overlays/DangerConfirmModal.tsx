@@ -80,7 +80,7 @@ export function DangerConfirmModal({
         mailStore.permanentDelete(targetId.split(","));
         notify("warning", t("toasts.permDeletedMails"));
       } else if (kind === "discard-draft") {
-        composeStore.discardDraft();
+        await composeStore.discardDraft();
         void mailStore.reloadMessages();
         notify("info", t("toasts.draftDeleted"));
       } else if (kind === "delete-label" && targetId) {

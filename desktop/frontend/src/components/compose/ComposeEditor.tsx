@@ -42,19 +42,13 @@ export function ComposeEditor({ popup }: { popup: boolean }) {
       editorHandleRef.current?.insertInlineImage(url, cid, name),
     [],
   );
-  const { dragging, shiftInline, uploadInlineImageFile, dragHandlers } =
-    useComposeDropZone({
-      draft,
-      updateDraft: composeStore.updateDraft,
-      pushToast: toastStore.pushToast,
-      onInsertInlineImage: handleInsertInlineImage,
-    });
-
-  const handleEditorChange = useCallback(
-    (body: string, bodyHtml: string) =>
-      composeStore.updateDraft({ body, bodyHtml }),
-    [composeStore],
-  );
+  const drop = useComposeDropZone({
+    draft: activeDraft,
+    aiBusy,
+    appendAttachments: composeStore.appendDraftAttachments,
+    pushToast: toastStore.pushToast,
+    onInsertInlineImage: handleInsertInlineImage,
+  });
 
   if (!draft || (!popup && closing)) return null;
   const receiveOnly =
@@ -90,7 +84,10 @@ export function ComposeEditor({ popup }: { popup: boolean }) {
 
   const content = (
     <>
-      <ComposeDropOverlay visible={dragging} inlineMode={shiftInline} />
+      <ComposeDropOverlay
+        visible={drop.dragging}
+        inlineMode={drop.shiftInline}
+      />
 
       <div className="compose-top-fixed">
         <ComposeHeader
@@ -135,11 +132,14 @@ export function ComposeEditor({ popup }: { popup: boolean }) {
           ariaLabel={t("compose.bodyAria")}
           placeholder={t("compose.bodyPlaceholder")}
           editorHandleRef={editorHandleRef}
-          onChange={handleEditorChange}
+          onChange={(body, bodyHtml) =>
+            composeStore.updateDraft({ body, bodyHtml })
+          }
           onActiveFormatsChange={setActiveFormats}
           onRequestSend={handleSend}
           onRequestLink={linkPopover.openPopover}
-          onPasteImageFile={uploadInlineImageFile}
+          onPasteImageFile={drop.uploadInlineImageFile}
+          onPasteAttachmentFiles={drop.uploadAttachmentFiles}
         />
         <ComposeAttachmentsBar />
       </FadeScroll>
@@ -174,7 +174,7 @@ export function ComposeEditor({ popup }: { popup: boolean }) {
       <section
         className="panel-card compose-pane"
         aria-label={label}
-        {...dragHandlers}
+        {...drop.dropZoneProps}
       >
         {content}
       </section>
@@ -186,7 +186,7 @@ export function ComposeEditor({ popup }: { popup: boolean }) {
         <DialogContent
           className="compose-modal-card"
           aria-label={label}
-          {...dragHandlers}
+          {...drop.dropZoneProps}
         >
           {content}
         </DialogContent>

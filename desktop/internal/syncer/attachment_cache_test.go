@@ -60,3 +60,34 @@ func TestClearArchiveCacheAndReopenAttachment(t *testing.T) {
 		t.Fatal("无恢复来源的文件被清理", n, err)
 	}
 }
+
+func TestAttachmentCacheProtectsFilesSharedWithDraft(t *testing.T) {
+	db := unreadFixture(t, 1)
+	blobs := storage.NewBlobStore(t.TempDir())
+	raw, err := blobs.PutRawEML([]byte("Subject: Archive\r\n\r\nBody"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sha, size, path, err := blobs.PutAttachment(strings.NewReader("shared"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustHistoryExec(t, db, `UPDATE messages SET raw_blob_sha256=? WHERE id='1'`, raw)
+	mustHistoryExec(t, db, `INSERT INTO attachments(id,message_id,filename,size_bytes,status,blob_sha256,local_path)
+		VALUES('shared','1','hello.bin',?,'ready',?,?)`, size, sha, path)
+	mustHistoryExec(t, db, `INSERT INTO drafts(id,account_id,attachments_json,updated_at)
+		SELECT 'draft', account_id, json_array(json_object('filePath', ?)), 1 FROM messages WHERE id='1'`, path)
+	if n, err := blobs.EnforceAttachmentLimit(db, 1); err != nil || n != 0 {
+		t.Fatal(n, err)
+	}
+	if n, err := blobs.ClearAllAttachmentCache(db); err != nil || n != 0 {
+		t.Fatal(n, err)
+	}
+	if got, err := os.ReadFile(path); err != nil || string(got) != "shared" {
+		t.Fatal("清理缓存后草稿附件应可用", err)
+	}
+	mustHistoryExec(t, db, `DELETE FROM drafts WHERE id='draft'`)
+	if n, err := blobs.ClearAllAttachmentCache(db); err != nil || n != size {
+		t.Fatal("删除草稿后应能清理原件可恢复的附件", n, err)
+	}
+}
