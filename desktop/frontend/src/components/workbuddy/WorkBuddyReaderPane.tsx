@@ -18,6 +18,7 @@ import {
 import { Icon } from "../common/Icon";
 import { ProviderIcon } from "../common/ProviderIcon";
 import { FadeScroll } from "../common/scroll-fade/FadeScroll";
+import { ZoomableReader } from "../mail/reader/zoom/ZoomableReader";
 import {
   WorkBuddyReaderFooter,
   WorkBuddyReaderToolbar,
@@ -93,7 +94,6 @@ export function WorkBuddyReaderPane(props: WorkBuddyReaderPaneProps) {
           <strong className="wb-empty-title">
             {t("workbuddy.selectMessageTitle")}
           </strong>
-          <p className="wb-empty-desc">{t("workbuddy.selectMessageDesc")}</p>
         </div>
         <WorkBuddyReaderFooter
           lastSyncedAt={lastSyncedAt}
@@ -137,7 +137,7 @@ export function WorkBuddyReaderPane(props: WorkBuddyReaderPaneProps) {
         onNavigate={onNavigate}
       />
 
-      <div className="reader-body">
+      <ZoomableReader className="reader-body">
         <FadeScroll
           key={detail.messageId}
           className="reader-scroll selectable"
@@ -179,7 +179,7 @@ export function WorkBuddyReaderPane(props: WorkBuddyReaderPaneProps) {
             onSaveAttachment={onSaveAttachment}
           />
         </FadeScroll>
-      </div>
+      </ZoomableReader>
 
       <WorkBuddyReaderFooter
         lastSyncedAt={lastSyncedAt}

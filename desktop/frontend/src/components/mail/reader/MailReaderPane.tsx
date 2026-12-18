@@ -19,6 +19,7 @@ import { ReaderSubjectSection } from "./ReaderSubjectSection";
 import { ReaderThread } from "./ReaderThread";
 import { ReaderAi } from "../../ai/reader/ReaderAi";
 import { ReaderToolbar } from "./ReaderToolbar";
+import { ZoomableReader } from "./zoom/ZoomableReader";
 
 const AT_TOP = { scrolled: false, showReturnTop: false };
 
@@ -115,7 +116,7 @@ export function MailReaderPane() {
       />
       <TranslationBanner />
 
-      <div className="reader-body" ref={setLayer}>
+      <ZoomableReader className="reader-body" ref={setLayer}>
         <FadeScroll
           className="reader-scroll selectable"
           data-return-pill={showReturnTop}
@@ -177,7 +178,7 @@ export function MailReaderPane() {
           label={tr("common.backToTop")}
           onClick={() => scrollViewportToTop(scrollRef.current)}
         />
-      </div>
+      </ZoomableReader>
 
       <QuickReplyBox mail={selectedMail} />
     </section>

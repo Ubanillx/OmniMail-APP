@@ -7,6 +7,7 @@
 @import "../mail-card.css";
 @import "../mail-card-badges.css";
 @import "../mail-reader.css";
+@import "../../components/mail/reader/zoom/reader-zoom.css";
 @import "../mail-security-banner.css";
 @import "../mail-translation.css";
 @import "../mark-all-read.css";

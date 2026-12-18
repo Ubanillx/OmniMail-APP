@@ -156,5 +156,5 @@ export function SafeMailHtmlView({
     renderTranslation.current?.(translation);
   }, [normalizedHtml, translation]);
 
-  return <div ref={hostRef} />;
+  return <div className="mail-html-view" ref={hostRef} />;
 }

@@ -69,6 +69,10 @@ export const reader = {
   ariaPane: "Mail reader",
   ariaBodyPane: "Email message reader",
   ariaBodyScroll: "Message body",
+  bodyZoom: "Message body zoom",
+  zoomOut: "Zoom out of message body",
+  zoomIn: "Zoom in on message body",
+  resetZoom: "Reset to 100%",
   noSelectionTitle: "No message selected",
   noSelectionDesc:
     "Select any email on the left to read its thread, files, and headers.",

@@ -10,6 +10,7 @@ import { Icon } from "../common/Icon";
 import { ProviderIcon } from "../common/ProviderIcon";
 import { Tooltip } from "../common/Tooltip";
 import { FadeScroll } from "../common/scroll-fade/FadeScroll";
+import { ZoomableReader } from "../mail/reader/zoom/ZoomableReader";
 import { MuseMessageCard } from "./MuseMessageCard";
 
 export function MuseThreadReaderPane({
@@ -123,7 +124,7 @@ export function MuseThreadReaderPane({
           </span>
         </div>
       ) : (
-        <div className="reader-body">
+        <ZoomableReader className="reader-body">
           <FadeScroll
             key={detail.id}
             className="reader-scroll selectable"
@@ -163,7 +164,7 @@ export function MuseThreadReaderPane({
               ))}
             </div>
           </FadeScroll>
-        </div>
+        </ZoomableReader>
       )}
 
       <footer className="wb-reader-footer">
