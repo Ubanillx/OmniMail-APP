@@ -31,7 +31,11 @@ func buildMessageWhere(q MailSearchQuery) (string, []any) {
 		effFolder = parsed.Folder
 	}
 	hasSearch := strings.TrimSpace(q.Keyword) != "" || q.From != "" || q.To != "" || q.DateFrom > 0 || q.DateTo > 0 || len(q.LabelIDs) > 0
-	if effFolder == "starred" || parsed.OnlyStarred || q.Tab == "starred" {
+	// 目录内的星标筛选仍受当前目录约束，全局星标入口单独排除垃圾邮件和回收站。
+	if q.Tab == "starred" && effFolder != "" && effFolder != "all" && effFolder != "starred" {
+		wheres = append(wheres, "m.is_starred=1", "m.folder = ?")
+		args = append(args, effFolder)
+	} else if effFolder == "starred" || parsed.OnlyStarred || q.Tab == "starred" {
 		wheres = append(wheres, "m.is_starred=1")
 		if !q.IncludeAllFolders {
 			wheres = append(wheres, "m.folder NOT IN ('trash','spam')")

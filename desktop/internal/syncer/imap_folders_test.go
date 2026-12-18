@@ -18,6 +18,15 @@ import (
 
 func folderServer(t *testing.T, move bool) *imapclient.Client {
 	t.Helper()
+	caps := imap.CapSet{imap.CapIMAP4rev1: {}, imap.CapUIDPlus: {}}
+	if move {
+		caps[imap.CapMove] = struct{}{}
+	}
+	return folderServerWithCaps(t, caps)
+}
+
+func folderServerWithCaps(t *testing.T, caps imap.CapSet) *imapclient.Client {
+	t.Helper()
 	mem := imapmemserver.New()
 	user := imapmemserver.NewUser("qq", "pass")
 	if err := user.Create("INBOX", nil); err != nil {
@@ -30,11 +39,10 @@ func folderServer(t *testing.T, move bool) *imapclient.Client {
 		}
 	}
 	mem.AddUser(user)
-	caps := imap.CapSet{imap.CapIMAP4rev1: {}, imap.CapUIDPlus: {}}
-	if move {
-		caps[imap.CapMove] = struct{}{}
-	}
 	server := imapserver.New(&imapserver.Options{Caps: caps, InsecureAuth: true, NewSession: func(*imapserver.Conn) (imapserver.Session, *imapserver.GreetingData, error) {
+		if !caps.Has(imap.CapUIDPlus) {
+			return legacyCopySession{mem.NewSession()}, nil, nil
+		}
 		return mem.NewSession(), nil, nil
 	}})
 	ln, err := net.Listen("tcp", "127.0.0.1:0")

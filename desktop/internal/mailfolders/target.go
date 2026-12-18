@@ -90,7 +90,7 @@ func validatePath(boxes []mailproto.DiscoveredMailbox, base, delimiter, name str
 			return "", invalid("此位置已存在同名文件夹")
 		}
 	}
-	if mailproto.FolderForJMAPRole("", path) != "custom" {
+	if mailproto.FolderForJMAPRole("", path) != "custom" || mailproto.IMAPRootAlias(path) != "" {
 		return "", invalid("名称与系统文件夹冲突，请更换名称")
 	}
 	return path, nil

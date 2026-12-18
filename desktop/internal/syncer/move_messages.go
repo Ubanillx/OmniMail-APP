@@ -21,7 +21,7 @@ func MoveMessagesTx(tx *sql.Tx, ids []string, target string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	rows, err := tx.Query(`SELECT account_id,COUNT(*),SUM(CASE WHEN remote_uid>0 AND remote_mailbox_id<>'' THEN 1 ELSE 0 END)
+	rows, err := tx.Query(`SELECT account_id,COUNT(*),SUM(CASE WHEN `+hasIMAPBinding+` THEN 1 ELSE 0 END)
  FROM messages WHERE id IN (SELECT value FROM json_each(?)) GROUP BY account_id`, string(raw))
 	if err != nil {
 		return nil, err

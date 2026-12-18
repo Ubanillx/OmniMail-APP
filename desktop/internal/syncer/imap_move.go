@@ -2,7 +2,6 @@ package syncer
 
 import (
 	"database/sql"
-	"errors"
 
 	"github.com/emersion/go-imap/v2"
 	"github.com/emersion/go-imap/v2/imapclient"
@@ -29,9 +28,6 @@ func moveUIDs(db *sql.DB, c *imapclient.Client, account string, batch []queuedOp
 			return false, err
 		}
 		return false, bindMovedUIDs(db, account, dest, batch, data.UIDValidity, data.SourceUIDs, data.DestUIDs, false)
-	}
-	if !c.Caps().Has(imap.CapUIDPlus) {
-		return false, errors.New("服务器不支持安全的区间移动")
 	}
 	data, err := c.Copy(set, dest).Wait()
 	if err != nil {
@@ -85,19 +81,12 @@ func bindMovedUIDs(db *sql.DB, account, dest string, batch []queuedOp, validity 
 		}
 	}
 	for _, o := range batch {
-		uid := mapping[o.uid]
-		// 没有 COPYUID 时先解除旧绑定，等待目标同步按邮件标识认领。
-		if _, err = tx.Exec(`UPDATE messages SET remote_mailbox_id=?,remote_uid=?
- WHERE id=(SELECT message_id FROM imap_op_queue WHERE id=?) AND account_id=? AND remote_mailbox_id=? AND remote_uid=?`,
-			key, uid, o.id, account, account+":"+o.mb, o.uid); err != nil {
-			return err
-		}
-		if _, err = tx.Exec(`UPDATE imap_op_queue SET remote_mailbox=?,remote_uid=? WHERE id>? AND account_id=? AND message_id=(SELECT message_id FROM imap_op_queue WHERE id=?) AND remote_mailbox=? AND remote_uid=?`, dest, uid, o.id, account, o.id, o.mb, o.uid); err != nil {
+		if err := rebindMovedMessage(tx, account, dest, o, mapping[o.uid]); err != nil {
 			return err
 		}
 	}
 	if copied {
-		_, err = tx.Exec(`UPDATE imap_op_queue SET op_type='delete_perm' WHERE id IN(SELECT value FROM json_each(?))`, queueIDs(batch))
+		_, err = tx.Exec(`UPDATE imap_op_queue SET op_type='move_cleanup', retry_count=0, last_error='' WHERE id IN(SELECT value FROM json_each(?))`, queueIDs(batch))
 	} else {
 		_, err = tx.Exec(`DELETE FROM imap_op_queue WHERE id IN(SELECT value FROM json_each(?))`, queueIDs(batch))
 	}
@@ -105,4 +94,17 @@ func bindMovedUIDs(db *sql.DB, account, dest string, batch []queuedOp, validity 
 		return err
 	}
 	return tx.Commit()
+}
+
+// 没有 COPYUID 时先解除旧绑定，等待目标同步按邮件标识认领。
+func rebindMovedMessage(tx *sql.Tx, account, dest string, o queuedOp, uid imap.UID) error {
+	if _, err := tx.Exec(`UPDATE messages SET remote_mailbox_id=?,remote_uid=?
+ WHERE id=(SELECT message_id FROM imap_op_queue WHERE id=?) AND account_id=? AND remote_mailbox_id=? AND remote_uid=?`,
+		account+":"+dest, uid, o.id, account, account+":"+o.mb, o.uid); err != nil {
+		return err
+	}
+	_, err := tx.Exec(`UPDATE imap_op_queue SET remote_mailbox=?,remote_uid=? WHERE id>? AND account_id=?
+ AND message_id=(SELECT message_id FROM imap_op_queue WHERE id=?) AND remote_mailbox=? AND remote_uid=?`,
+		dest, uid, o.id, account, o.id, o.mb, o.uid)
+	return err
 }

@@ -71,7 +71,27 @@ func DiscoverMailboxes(client *imapclient.Client) ([]DiscoveredMailbox, error) {
 			out[i].LocalFolder = fallback
 		}
 	}
+	// 部分邮箱使用“垃圾箱”和“已删除”。只用顶层别名补缺，不能覆盖明确的 Junk 或用户子目录。
+	for i, box := range out {
+		if box.NoSelect || box.LocalFolder != "custom" || matchByAttr(box.RemoteName, box.Attrs) != "custom" {
+			continue
+		}
+		if alias := IMAPRootAlias(box.RemoteName); alias != "" && !assigned[alias] {
+			out[i].LocalFolder = alias
+			assigned[alias] = true
+		}
+	}
 	return out, nil
+}
+
+func IMAPRootAlias(name string) string {
+	switch strings.TrimSpace(name) {
+	case "垃圾箱":
+		return "spam"
+	case "回收站", "已删除邮件":
+		return "trash"
+	}
+	return ""
 }
 
 func matchByAttr(name string, attrs []imap.MailboxAttr) string {

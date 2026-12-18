@@ -41,15 +41,14 @@ func findExistingIngestedMessage(db *sql.DB, in IngestInput, rfcClean string) (s
 		}
 	}
 	// 本地已发送记录和服务器未返回 COPYUID 的移动记录在首次发现目标 UID 时复用原邮件。
-	if rfcClean != "" && in.RemoteUID > 0 {
-		if id, err := bindPendingPST(db, in, rfcClean); err != nil || id != "" {
-			return id, err
+	if in.RemoteUID > 0 && in.RemoteMailboxID != "" {
+		if rfcClean != "" {
+			if id, err := bindPendingPST(db, in, rfcClean); err != nil || id != "" {
+				return id, err
+			}
 		}
-		var boundID string
-		err := db.QueryRow(`SELECT id FROM messages WHERE account_id=? AND rfc_message_id=? AND remote_uid=0
- AND (remote_mailbox_id=? OR (folder='sent' AND ?='sent' AND remote_mailbox_id='')) LIMIT 1`,
-			in.AccountID, rfcClean, in.RemoteMailboxID, in.Folder).Scan(&boundID)
-		if err != nil && err != sql.ErrNoRows {
+		boundID, err := pendingIMAPMessage(db, in, rfcClean)
+		if err != nil {
 			return "", err
 		}
 		if boundID != "" {
@@ -69,8 +68,11 @@ func findExistingIngestedMessage(db *sql.DB, in IngestInput, rfcClean string) (s
 				return "", err
 			}
 			n, err := res.RowsAffected()
-			if err != nil || n != 1 {
+			if err != nil {
 				return "", err
+			}
+			if n != 1 {
+				return "", errBackfillMailboxChanged
 			}
 			if _, err = tx.Exec(`UPDATE imap_op_queue SET remote_uid=? WHERE message_id=? AND remote_uid=0`, in.RemoteUID, boundID); err != nil {
 				return "", err

@@ -18,7 +18,8 @@
 - PST 通过 `internal/mailimport/outlook` 只读遍历用户目录，按 MAPI 属性和传输头重建 MIME，复用本地批量导入、内容寻址存储与搜索。SQLite v33 用 `pst_folders` 保存本地树，用 `pst_messages` 关联内容指纹、批次及待确认的目标。显式上传时 `syncer.UploadPST` 复用账户代理和登录，先建目录，再逐封 APPEND。根据 UIDVALIDITY、UID 或目标目录的 Message-ID 查重并绑定，普通收信优先认领待确认记录。[PST 同步语义](../product/OUTLOOK_PST.md)
 
 - SQLite v28 在 `imap_folders` 记录 IMAP 目录层级分隔符、可选性、子目录能力、可用状态和发现时间。`internal/mailfolders` 将完整 `LIST` 结果映射到按账户区分的稳定标识。客户端内重命名保留标识，并按服务器实际目录迁移邮件及排队操作。
-- `MailService` 复用账户连接和代理进行目录操作。移动时事务内复核账户和目标，更新位置并写入 `imap_op_queue`。优先使用 `UID MOVE`，仅在支持 UIDPLUS 时使用复制及定向清除。移动成功后按 UID 映射重绑后续操作，缺失映射时等待目标同步按邮件标识认领。
+- `MailService` 复用账户连接和代理进行目录操作。移动时事务内复核账户和目标，更新位置并写入 `imap_op_queue`。优先使用 `UID MOVE`。基础 IMAP 在 `UID COPY` 确认后单独排队给源 UID 添加 `\Deleted`，支持 UIDPLUS 时再执行 `UID EXPUNGE`。同步跳过待删除原件，避免全目录清除影响其他邮件。
+- 移动成功后按 COPYUID 重绑后续操作。缺失映射时，目标目录按邮件标识认领原记录，缺少 Message-ID 时使用原件指纹。源 UID 消失且目标已先同步时，按同一邮箱、目标、邮件标识和原件指纹核对副本。
 - `internal/rules` 对增量来信使用显式移动规则。邮件、命中记录和队列同事务提交。手动运行与预览共用当前工作空间已同步收件箱的匹配逻辑，按账号作用域过滤。重试耗尽后回退位置并通过 `MailDelta` 更新列表和未读数。详见[操作与视觉规范](../product/INBOX_FOLDERS.md)。
 
 - SQLite v29 的 `smart_filing` 按账户保存收发开关和发信启用时间。`internal/mailfolders.Match` 在本机对目录名、主题和去引用后的正文片段做 NFKC 归一化匹配。智能归类复用检索预览、IMAP 操作队列与冲突回退。本机发送镜像绑定服务器 UID 时与入队一起提交。

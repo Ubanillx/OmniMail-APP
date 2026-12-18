@@ -7,6 +7,7 @@ import (
 
 	"github.com/emersion/go-imap/v2/imapclient"
 
+	"omnimail/internal/events"
 	"omnimail/internal/mailfolders"
 	"omnimail/internal/mailproto"
 )
@@ -108,9 +109,11 @@ func (w *SyncWorker) resolveCycleMailboxes(
 	if err != nil {
 		return nil, err
 	}
-	if err := mailfolders.Reconcile(ctx, w.sess.DB, w.accountID, boxes, started); err != nil {
+	updated, err := mailfolders.ReconcileWithUpdates(ctx, w.sess.DB, w.accountID, boxes, started)
+	if err != nil {
 		return nil, err
 	}
+	emitSyncMailDelta(w.bus, w.sess.DB, events.MailDeltaPayload{AccountID: w.accountID, UpdatedIDs: updated})
 	w.pruneIMAPBodyFailures(boxes)
 	sort.SliceStable(boxes, func(i, j int) bool {
 		return folderPriority(boxes[i].LocalFolder) < folderPriority(boxes[j].LocalFolder)

@@ -64,6 +64,19 @@ func List(db *sql.DB) ([]Folder, error) {
 
 // Reconcile 只接受完整 LIST 结果。旧请求迟到时保留刚创建的目录与已有邮件。
 func Reconcile(ctx context.Context, db *sql.DB, account string, boxes []mailproto.DiscoveredMailbox, started time.Time) error {
+	return reconcile(ctx, db, account, boxes, started, nil)
+}
+
+// ReconcileWithUpdates 仅在目录变更事务提交后返回需要刷新的邮件。
+func ReconcileWithUpdates(ctx context.Context, db *sql.DB, account string, boxes []mailproto.DiscoveredMailbox, started time.Time) ([]string, error) {
+	var updated []string
+	if err := reconcile(ctx, db, account, boxes, started, &updated); err != nil {
+		return nil, err
+	}
+	return updated, nil
+}
+
+func reconcile(ctx context.Context, db *sql.DB, account string, boxes []mailproto.DiscoveredMailbox, started time.Time, updated *[]string) error {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -80,6 +93,12 @@ func Reconcile(ctx context.Context, db *sql.DB, account string, boxes []mailprot
 	}
 	for i, box := range boxes {
 		if box.LocalFolder != "custom" {
+			old := byName[box.RemoteName]
+			if old != "" && (box.LocalFolder == "spam" || box.LocalFolder == "trash") {
+				if err := promoteSpecialFolder(tx, account, box, old, stamp, updated); err != nil {
+					return err
+				}
+			}
 			continue
 		}
 		folder := byName[box.RemoteName]

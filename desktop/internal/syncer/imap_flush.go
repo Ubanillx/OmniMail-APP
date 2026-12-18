@@ -17,6 +17,7 @@ type queuedOp struct {
 	id             int64
 	mb, op, target string
 	uid            imap.UID
+	retry          bool
 }
 
 func FlushOpQueue(db *sql.DB, client *imapclient.Client, accountID string) {
@@ -34,7 +35,7 @@ func flushIMAPOps(ctx context.Context, db *sql.DB, client *imapclient.Client, ac
 		emitSyncMailDelta(bus, db, events.MailDeltaPayload{AccountID: accountID, UpdatedIDs: restored})
 		return n
 	}
-	rows, err := db.Query(`SELECT id,remote_mailbox,remote_uid,op_type,target_folder FROM imap_op_queue q WHERE account_id=? AND remote_uid>0
+	rows, err := db.Query(`SELECT id,remote_mailbox,remote_uid,op_type,target_folder,retry_count>0 FROM imap_op_queue q WHERE account_id=? AND remote_uid>0
  AND NOT EXISTS (SELECT 1 FROM imap_op_queue p WHERE p.account_id=q.account_id AND p.message_id=q.message_id AND p.op_type='move' AND p.id<q.id) ORDER BY id LIMIT 500`, accountID)
 	if err != nil {
 		return
@@ -43,7 +44,7 @@ func flushIMAPOps(ctx context.Context, db *sql.DB, client *imapclient.Client, ac
 	var order []string
 	for rows.Next() {
 		var o queuedOp
-		if err := rows.Scan(&o.id, &o.mb, &o.uid, &o.op, &o.target); err != nil {
+		if err := rows.Scan(&o.id, &o.mb, &o.uid, &o.op, &o.target, &o.retry); err != nil {
 			rows.Close()
 			return
 		}
@@ -84,12 +85,21 @@ func flushIMAPOps(ctx context.Context, db *sql.DB, client *imapclient.Client, ac
 		}
 		for _, group := range groupMailboxOps(ops) {
 			for batch := range slices.Chunk(group, 200) {
-				uids := make([]imap.UID, len(batch))
-				for i, o := range batch {
-					uids[i] = o.uid
+				if batch[0].op == "move" && slices.ContainsFunc(batch, func(o queuedOp) bool { return o.retry }) {
+					pending, removed, retryErr := checkMoveRetry(ctx, db, client, accountID, batch)
+					if retryErr != nil {
+						err = retryErr
+						break
+					}
+					emitSyncMailDelta(bus, db, events.MailDeltaPayload{AccountID: accountID, RemovedIDs: removed})
+					confirmed += int64(len(batch) - len(pending))
+					batch = pending
+					if len(batch) == 0 {
+						continue
+					}
 				}
 				err = runIMAPActionWithTimeout(ctx, client, imapFlushCmdTimeout, "FLUSH "+batch[0].op, func() error {
-					return executeUIDGroup(db, client, accountID, batch, buildCompactUIDSet(uids))
+					return executeUIDGroup(db, client, accountID, batch, queuedUIDs(batch))
 				})
 				n := finish(batch, err)
 				if err == nil && n == 0 && batch[0].op == "move" {
@@ -159,12 +169,17 @@ func executeUIDGroup(db *sql.DB, c *imapclient.Client, account string, batch []q
 			return err
 		}
 		fallthrough
-	case "delete_perm":
-		if !c.Caps().Has(imap.CapUIDPlus) && !c.Caps().Has(imap.CapIMAP4rev2) {
+	case "move_cleanup", "delete_perm":
+		canExpunge := c.Caps().Has(imap.CapUIDPlus) || c.Caps().Has(imap.CapIMAP4rev2)
+		if !canExpunge && o.op == "delete_perm" {
 			return errors.New("服务器不支持按 UID 安全清除邮件")
 		}
 		if err := store(imap.FlagDeleted, imap.StoreFlagsAdd); err != nil {
 			return err
+		}
+		// 基础 IMAP 只能按 UID 标记删除。普通 EXPUNGE 和 CLOSE 会误清别的客户端标记的邮件。
+		if !canExpunge {
+			return nil
 		}
 		return c.UIDExpunge(set).Close()
 	}
