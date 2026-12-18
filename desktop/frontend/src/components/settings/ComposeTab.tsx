@@ -14,6 +14,7 @@ import { CustomSelect } from "../common/CustomSelect";
 import { ToggleSwitch } from "../common/ModalShell";
 import { ProviderIcon } from "../common/ProviderIcon";
 import { SignatureEditor } from "./SignatureEditor";
+import { SettingDescription } from "./SettingDescription";
 import { SwitchRow } from "./SwitchRow";
 
 function ComposeSignatureCard({ activeAcc }: { activeAcc: EmailAccount }) {
@@ -50,8 +51,8 @@ function ComposeSignatureCard({ activeAcc }: { activeAcc: EmailAccount }) {
 
   return (
     <div className="settings-card compose-signature-card">
-      <div className="row-between">
-        <strong style={{ fontSize: 14 }}>
+      <div className="settings-row">
+        <strong className="settings-section-title">
           {t("settings.defaultAccountSignatureHeading", {
             tag: resolveSidebarAccountTitle(activeAcc, lang),
           })}
@@ -73,7 +74,7 @@ function ComposeSignatureCard({ activeAcc }: { activeAcc: EmailAccount }) {
           if (saveStatus !== "idle") setSaveStatus("idle");
         }}
       />
-      <div style={{ alignSelf: "flex-end" }}>
+      <div className="settings-actions settings-save-bar">
         <AsyncActionButton
           size="sm"
           status={saveStatus}
@@ -98,7 +99,7 @@ export function ComposeTab() {
     workspace.accounts[0];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+    <>
       <div className="settings-card">
         <SettingsChoice
           title={t("settings.composeDisplayMode")}
@@ -111,24 +112,19 @@ export function ComposeTab() {
         />
       </div>
       <div className="settings-card">
-        <strong style={{ fontSize: 14 }}>
+        <strong className="settings-section-title">
           {t("settings.composeSafetyHeading")}
         </strong>
         <div className="settings-row">
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>
-              {t("settings.defaultSendAccountTitle")}
-            </div>
-            <div className="text-xs text-muted">
-              {t("settings.defaultSendAccountDesc")}
-            </div>
-          </div>
+          <SettingDescription
+            heading={t("settings.defaultSendAccountTitle")}
+            desc={t("settings.defaultSendAccountDesc")}
+          />
           <CustomSelect
             showSublabelInTrigger
             value={s.defaultSendAccountId}
             ariaLabel={t("settings.defaultSendAccountTitle")}
             minMenuWidth={280}
-            style={{ maxWidth: 360 }}
             options={workspace.accounts
               .filter((acc) => acc.sendMode !== "receive-only")
               .map((acc) => ({
@@ -149,14 +145,10 @@ export function ComposeTab() {
         />
 
         <div className="settings-row">
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>
-              {t("settings.undoWindowTitle")}
-            </div>
-            <div className="text-xs text-muted">
-              {t("settings.undoWindowDesc")}
-            </div>
-          </div>
+          <SettingDescription
+            heading={t("settings.undoWindowTitle")}
+            desc={t("settings.undoWindowDesc")}
+          />
           <CustomSelect
             value={s.undoSendSeconds}
             ariaLabel={t("settings.undoWindowTitle")}
@@ -190,6 +182,6 @@ export function ComposeTab() {
           />
         </SettingsGroup>
       )}
-    </div>
+    </>
   );
 }

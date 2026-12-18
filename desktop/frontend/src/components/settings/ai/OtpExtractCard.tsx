@@ -52,8 +52,8 @@ export function OtpExtractCard() {
       aria-labelledby="otp-settings-title"
       id="otp-settings"
     >
-      <div className="otp-card-head">
-        <strong id="otp-settings-title" style={{ fontSize: 14 }}>
+      <div className="settings-row">
+        <strong id="otp-settings-title" className="settings-section-title">
           {t("otp.title")}
         </strong>
         {cloud && !settings.otpCloudflareEndpoint && (
@@ -73,7 +73,7 @@ export function OtpExtractCard() {
       />
       <div className="otp-engine-block">
         <div
-          className="otp-engine-segment"
+          className="settings-choice"
           role="group"
           aria-label={t("otp.title")}
         >
@@ -81,7 +81,7 @@ export function OtpExtractCard() {
             <Button
               variant="plain"
               key={engine}
-              className={`otp-seg-btn${settings.otpEngine === engine ? " is-active" : ""}`}
+              className="settings-choice-item"
               aria-pressed={settings.otpEngine === engine}
               disabled={busy || !!consent}
               onClick={() => {
@@ -107,7 +107,7 @@ export function OtpExtractCard() {
           )}
         </p>
         {consent && (
-          <div className="otp-actions">
+          <div className="settings-actions">
             <Button
               size="sm"
               disabled={busy}

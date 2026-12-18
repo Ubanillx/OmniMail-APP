@@ -1,3 +1,4 @@
+import { SettingDescription } from "./SettingDescription";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
@@ -51,50 +52,60 @@ export function AccountIdentityFields({
   const isLocalArchive = isLocalArchiveAccount(detail);
   return (
     <>
-      <div className="adv-identity-grid">
-        <Label className="text-xs text-muted">
-          <span>{t("settings.accountDisplayNameLabel")}</span>
-          <Input
-            style={{ marginTop: 4 }}
-            maxLength={ACCOUNT_NAME_MAX_LEN}
-            value={displayName}
-            onChange={(e) =>
-              onDisplayNameChange(e.target.value.slice(0, ACCOUNT_NAME_MAX_LEN))
-            }
-            placeholder={conciseFallback}
-          />
-          <span className="adv-field-hint">
-            {t("settings.accountDisplayNameHint")}
-          </span>
-        </Label>
-        <Label className="text-xs text-muted">
-          <span>{t("settings.senderDisplayName")}</span>
-          <Input
-            style={{ marginTop: 4 }}
-            value={senderName}
-            placeholder={t("settings.senderPlaceholder")}
-            onChange={(e) => onSenderNameChange(e.target.value)}
-          />
-          <span className="adv-field-hint">
-            {t("settings.senderDisplayNameHint")}
-          </span>
-        </Label>
-        <Label className="text-xs text-muted">
-          <span>{t("settings.defaultReplyTo")}</span>
-          <Input
-            style={{ marginTop: 4 }}
-            value={replyTo}
-            onChange={(e) => onReplyToChange(e.target.value)}
-            placeholder={detail.email}
-          />
-          <span className="adv-field-hint">
-            {t("settings.defaultReplyToHint")}
-          </span>
-        </Label>
+      <div className="settings-row">
+        <SettingDescription
+          heading={
+            <Label htmlFor="account-display-name">
+              {t("settings.accountDisplayNameLabel")}
+            </Label>
+          }
+          desc={t("settings.accountDisplayNameHint")}
+        />
+        <Input
+          id="account-display-name"
+          maxLength={ACCOUNT_NAME_MAX_LEN}
+          value={displayName}
+          onChange={(e) =>
+            onDisplayNameChange(e.target.value.slice(0, ACCOUNT_NAME_MAX_LEN))
+          }
+          placeholder={conciseFallback}
+        />
+      </div>
+      <div className="settings-row">
+        <SettingDescription
+          heading={
+            <Label htmlFor="account-sender-name">
+              {t("settings.senderDisplayName")}
+            </Label>
+          }
+          desc={t("settings.senderDisplayNameHint")}
+        />
+        <Input
+          id="account-sender-name"
+          value={senderName}
+          placeholder={t("settings.senderPlaceholder")}
+          onChange={(e) => onSenderNameChange(e.target.value)}
+        />
+      </div>
+      <div className="settings-row">
+        <SettingDescription
+          heading={
+            <Label htmlFor="account-reply-to">
+              {t("settings.defaultReplyTo")}
+            </Label>
+          }
+          desc={t("settings.defaultReplyToHint")}
+        />
+        <Input
+          id="account-reply-to"
+          value={replyTo}
+          onChange={(e) => onReplyToChange(e.target.value)}
+          placeholder={detail.email}
+        />
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <span className="text-xs text-muted">
+      <div className="settings-field">
+        <span className="settings-field-title">
           {t("settings.signatureTemplate")}
         </span>
         <SignatureEditor
@@ -106,9 +117,9 @@ export function AccountIdentityFields({
         />
       </div>
 
-      <div className="row-between" style={{ flexWrap: "wrap", gap: 8 }}>
+      <div className="settings-row settings-save-bar">
         <div className="text-xs text-muted">{t("settings.renameQuickTip")}</div>
-        <div className="row" style={{ gap: 8 }}>
+        <div className="settings-actions">
           {!isLocalArchive &&
             (detail.authMode === "oauth" ? (
               <Button

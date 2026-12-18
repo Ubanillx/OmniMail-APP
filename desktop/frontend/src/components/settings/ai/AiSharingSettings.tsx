@@ -6,7 +6,6 @@ import {
   type SharedField,
 } from "../../ai/aiPrivacyScope";
 import { Checkbox } from "../../common/Checkbox";
-import { Icon } from "../../common/Icon";
 import { SettingDescription } from "../SettingDescription";
 import { SwitchRow } from "../SwitchRow";
 import "./ai-sharing.css";
@@ -38,30 +37,31 @@ export function AiSharingSettings({
   };
   return (
     <section
-      className="settings-card ai-sharing"
+      className="settings-card"
       aria-label={t("settings.aiSharingTitle")}
     >
-      <div className="ai-sharing-heading">
-        <Icon name="shield" size={17} />
-        <SettingDescription
-          heading={t("settings.aiSharingTitle")}
-          desc={t("settings.aiSharingHint")}
-        />
-      </div>
+      <SettingDescription
+        heading={t("settings.aiSharingTitle")}
+        desc={t("settings.aiSharingHint")}
+      />
       <div
-        className="ai-sharing-fields"
+        className="settings-checks"
         role="group"
         aria-label={t("settings.aiSharingNames")}
       >
-        <strong>{t("settings.aiSharingNames")}</strong>
+        <span className="settings-field-title">
+          {t("settings.aiSharingNames")}
+        </span>
         {nameFields.map(field)}
       </div>
       <div
-        className="ai-sharing-fields"
+        className="settings-checks"
         role="group"
         aria-label={t("settings.aiSharingHeaders")}
       >
-        <strong>{t("settings.aiSharingHeaders")}</strong>
+        <span className="settings-field-title">
+          {t("settings.aiSharingHeaders")}
+        </span>
         {headerFields.map(field)}
       </div>
       <SwitchRow

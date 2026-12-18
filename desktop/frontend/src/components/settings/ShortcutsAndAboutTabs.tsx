@@ -1,3 +1,4 @@
+import { SettingsChoice } from "./SettingsChoice";
 import { SettingDescription } from "./SettingDescription";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -22,13 +23,13 @@ export function ShortcutsTab() {
   const groups = getShortcutGroups(lang);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <>
       {groups.map((group) => (
         <div key={group.group} className="settings-card">
-          <strong style={{ fontSize: 14 }}>{group.group}</strong>
+          <strong className="settings-section-title">{group.group}</strong>
           {group.items.map((item) => (
             <div key={item.desc} className="settings-row">
-              <span style={{ fontSize: 13 }}>{item.desc}</span>
+              <span className="settings-field-title">{item.desc}</span>
               <span className="row" style={{ gap: 4 }}>
                 {adaptShortcutKeys(item.keys, isMac).map((k) => (
                   <Kbd key={k}>{k}</Kbd>
@@ -38,7 +39,7 @@ export function ShortcutsTab() {
           ))}
         </div>
       ))}
-    </div>
+    </>
   );
 }
 
@@ -56,11 +57,11 @@ export function AboutTab() {
     checkResult?.releaseUrl || DEFAULT_GITHUB_RELEASES_URL;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+    <>
       <AboutVersionCard />
 
       <div className="settings-card">
-        <strong style={{ fontSize: 14 }}>
+        <strong className="settings-section-title">
           {t("updater.aboutPrefsCardTitle")}
         </strong>
 
@@ -71,52 +72,21 @@ export function AboutTab() {
           onChange={(v) => void updateStore.setAutoCheck(v)}
         />
 
+        <SettingsChoice
+          title={t("updater.aboutChannelTitle")}
+          desc={t("updater.aboutChannelDesc")}
+          value={activeChannel}
+          choices={[
+            { value: "stable", label: t("updater.aboutChannelStable") },
+            { value: "beta", label: t("updater.aboutChannelBeta") },
+          ]}
+          onChange={(channel) => void updateStore.setChannel(channel)}
+        />
         <div className="settings-row">
           <SettingDescription
-            heading={t("updater.aboutChannelTitle")}
-            desc={t("updater.aboutChannelDesc")}
+            heading={t("updater.aboutSecurityTitle")}
+            desc={t(platformCopy.aboutSecurityDescKey)}
           />
-
-          <div
-            className="about-channel-seg"
-            role="group"
-            aria-label={t("updater.aboutChannelTitle")}
-          >
-            <Button
-              variant="plain"
-              className={`about-channel-seg-btn${activeChannel === "stable" ? " active" : ""}`}
-              onClick={() => void updateStore.setChannel("stable")}
-            >
-              {t("updater.aboutChannelStable")}
-            </Button>
-            <Button
-              variant="plain"
-              className={`about-channel-seg-btn${activeChannel === "beta" ? " active" : ""}`}
-              onClick={() => void updateStore.setChannel("beta")}
-            >
-              {t("updater.aboutChannelBeta")}
-            </Button>
-          </div>
-        </div>
-
-        <div className="settings-row">
-          <div>
-            <div
-              style={{
-                fontSize: 13,
-                fontWeight: 600,
-                color: "var(--text-ink)",
-              }}
-            >
-              {t("updater.aboutSecurityTitle")}
-            </div>
-            <div
-              className="text-xs text-muted"
-              style={{ marginTop: 2, lineHeight: 1.5 }}
-            >
-              {t(platformCopy.aboutSecurityDescKey)}
-            </div>
-          </div>
           <Badge variant="success" style={{ flexShrink: 0 }}>
             <Icon name="shield" size={13} />
             <span>{t("updater.aboutSecurityBadge")}</span>
@@ -125,10 +95,10 @@ export function AboutTab() {
       </div>
 
       <div className="settings-card">
-        <strong style={{ fontSize: 14 }}>
+        <strong className="settings-section-title">
           {t("updater.aboutLinksCardTitle")}
         </strong>
-        <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+        <div className="settings-actions">
           <Button
             variant="secondary"
             size="sm"
@@ -177,6 +147,6 @@ export function AboutTab() {
           </Button>
         </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -1,37 +1,6 @@
-.filing-panel.settings-card {
+.filing-panel {
   container-type: inline-size;
-  display: block;
-  padding-block: 0;
 }
-.filing-panel summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  cursor: pointer;
-  padding: 14px 0;
-}
-.filing-panel summary::-webkit-details-marker {
-  display: none;
-}
-.filing-panel summary > span {
-  display: grid;
-  gap: 4px;
-}
-.filing-panel summary strong {
-  font-size: var(--ui-text-lg);
-}
-.filing-panel summary svg {
-  color: var(--text-secondary);
-  flex-shrink: 0;
-}
-.filing-panel summary:hover strong {
-  color: var(--brand-accent);
-}
-.filing-panel[open] summary svg {
-  transform: rotate(180deg);
-}
-.filing-panel summary span span,
 .filing-panel p {
   margin: 0;
   color: var(--text-secondary);

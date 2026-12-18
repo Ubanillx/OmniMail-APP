@@ -19,10 +19,12 @@ const LABEL_KEYS: Record<
 export function AccountProxyMode({
   value,
   disabled,
+  inSettings,
   onChange,
 }: {
   value: Mode;
   disabled?: boolean;
+  inSettings?: boolean;
   onChange: (value: Mode) => void;
 }) {
   const { t } = useI18n();
@@ -54,10 +56,10 @@ export function AccountProxyMode({
     group.current?.querySelectorAll("button")[next]?.focus();
   }
 
-  return (
+  const choices = (
     <div
       ref={group}
-      className="network-proxy-modes"
+      className={inSettings ? "settings-choice" : "network-proxy-modes"}
       role="radiogroup"
       aria-label={t("networkProxy.mode")}
       onKeyDown={keyboard}
@@ -66,6 +68,7 @@ export function AccountProxyMode({
         <Button
           variant="plain"
           key={mode}
+          className={inSettings ? "settings-choice-item" : undefined}
           role="radio"
           value={mode}
           disabled={disabled}
@@ -77,5 +80,13 @@ export function AccountProxyMode({
         </Button>
       ))}
     </div>
+  );
+  return inSettings ? (
+    <div className="settings-row">
+      <span className="settings-field-title">{t("networkProxy.mode")}</span>
+      {choices}
+    </div>
+  ) : (
+    choices
   );
 }

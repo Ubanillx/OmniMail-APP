@@ -1,3 +1,4 @@
+import { SettingDescription } from "../SettingDescription";
 import { SettingsGroup } from "../SettingsGroup";
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
@@ -64,11 +65,7 @@ export function TranslationEngineFields({
       aria-label={t("settings.transEngineSection")}
     >
       <div className="settings-row">
-        <div className="translation-row-copy">
-          <div className="translation-row-title">
-            {t("settings.transProviderTitle")}
-          </div>
-        </div>
+        <SettingDescription heading={t("settings.transProviderTitle")} />
         <CustomSelect
           ariaLabel={t("settings.transProviderTitle")}
           disabled={saving}
@@ -110,7 +107,7 @@ export function TranslationEngineFields({
                 });
             }}
           >
-            <div className="row-between">
+            <div className="settings-row">
               <Label htmlFor="translation-endpoint">
                 {t("settings.transEndpointUrl")}
               </Label>
@@ -144,7 +141,7 @@ export function TranslationEngineFields({
             <p className="text-xs text-muted translation-setting-note">
               {t("settings.transEndpointHelp")}
             </p>
-            <Label className="row-between">
+            <Label className="settings-row">
               <span>{t("settings.transTimeoutLabel")}</span>
               <span className="row">
                 <Input

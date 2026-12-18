@@ -53,7 +53,7 @@ export function AiSettingsTab({
   };
 
   return (
-    <div className="settings-stack">
+    <>
       <div className="settings-card">
         <SwitchRow
           heading={t("settings.aiEnableTitle")}
@@ -66,16 +66,15 @@ export function AiSettingsTab({
           <>
             <SwitchRow
               heading={t("settings.aiAutoSummarizeTitle")}
-              desc={t("settings.aiAutoSummarizeDesc")}
+              desc={
+                s.aiAutoSummarizeOnOpen
+                  ? `${t("settings.aiAutoSummarizeDesc")} ${t("settings.aiAutoSummarizeFootnote")}`
+                  : t("settings.aiAutoSummarizeDesc")
+              }
               checked={s.aiAutoSummarizeOnOpen}
               disabled={saving || !s.aiEnabled}
               onChange={(v) => void savePrivacy({ aiAutoSummarizeOnOpen: v })}
             />
-            {s.aiAutoSummarizeOnOpen && (
-              <div className="text-xs text-muted">
-                {t("settings.aiAutoSummarizeFootnote")}
-              </div>
-            )}
             <SwitchRow
               heading={t("settings.aiConfirmEachTimeTitle")}
               desc={t("settings.aiConfirmEachTimeDesc")}
@@ -116,6 +115,6 @@ export function AiSettingsTab({
       >
         <OtpExtractCard key={workspace.activeProfileId} />
       </SettingsGroup>
-    </div>
+    </>
   );
 }

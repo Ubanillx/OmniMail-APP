@@ -3,7 +3,7 @@ import type { settingsAdvanced as zhSettingsAdvanced } from "../zh/settingsAdvan
 export const settingsAdvanced = {
   transEndpointHelp: "Use a compatible service URL. HTTPS is recommended.",
   advancedConnection: "Advanced connection settings",
-  savedKeyPlaceholder: "Leave blank to use your saved key",
+  savedKeyPlaceholder: "Leave blank to keep the saved key",
   aiModeDisabled: "Disabled",
   aiModeAutoSummarize: "Auto-summarize on open",
   aiModeOnDemand: "On demand",
@@ -19,7 +19,7 @@ export const settingsAdvanced = {
     "Review the message content and chat history before sending.",
   aiSharingTitle: "What Omni AI can use",
   aiSharingHint:
-    "Omni AI uses the current email body. Your choices are saved automatically for this workspace.",
+    "Omni AI uses the message body by default. Your selections are saved in this workspace.",
   aiSharingNames: "Contact names",
   aiSharingHeaders: "Message headers",
   aiSharingNameHint:
@@ -50,8 +50,7 @@ export const settingsAdvanced = {
   aiFooterPresetHint: "Choose Custom service to enter your own URL.",
   aiFooterOllamaHint:
     "Make sure Ollama is running with models pulled. API key is optional locally.",
-  aiFooterCustomHint:
-    "Compatible with OneAPI, vLLM, LM Studio, and OpenAI-compatible gateways.",
+  aiFooterCustomHint: "Use a service compatible with the OpenAI API.",
   aiProviderLabel: "Provider",
   aiProviderPresetDesc: "Enter your API key to see available models.",
   aiProviderCustomDesc: "Enter the service URL, then select or enter a model.",
@@ -69,26 +68,25 @@ export const settingsAdvanced = {
   aiCustomBaseUrlLabel: "Service URL",
   aiCustomBaseUrlRequired: " (Required)",
   aiHttpsRequiredHint:
-    "Supports HTTP and HTTPS (e.g. LAN gateways); HTTPS is recommended over public networks.",
+    "HTTP and HTTPS are supported. Use HTTPS for public services.",
   aiApiKeyLabel: "API key ({optional}{mask})",
   aiOptionalPrefix: "Optional · ",
   aiNotSet: "Not set",
-  aiOfficialEndpointPrefix: "Official host: {host}",
+  aiOfficialEndpointPrefix: "Service URL: {host}",
   aiApiKeyAria: "AI API key",
   aiApiKeyPresetPlaceholder: "Enter your {provider} API key",
   aiApiKeyCustomPlaceholder: "Leave blank if the service needs no key",
   aiClearSavedKey: "Clear saved key",
-  aiModelsLoadedDesc:
-    "Loaded {count, plural, one {# model} other {# models}} via {provider} API Key",
+  aiModelsLoadedDesc: "Fetched {count} models from {provider}",
   aiNoModelsReturnedDesc:
-    "No models returned by the endpoint — check account permissions",
+    "No models available. Check your account permissions.",
   aiKeyReadyFetchDesc: "Get models to choose one.",
   aiEnterKeyFirstDesc: "Enter an API key to choose a model.",
   aiSearchModelLabel: "Search models",
   aiManualModelLabel: "{label} (manual entry supported)",
-  aiManualModelPlaceholder: "e.g. qwen2.5:7b",
+  aiManualModelPlaceholder: "Enter a model name",
   aiPickFetchedModel: "Choose from available models",
-  aiNoModelsManualHint: "No models discovered — enter a model ID manually.",
+  aiNoModelsManualHint: "No models found. Enter a model name.",
   aiTestConnIdle: "Test connection",
   aiTestConnLoading: "Testing…",
   aiSaveConfigIdle: "Save model settings",
@@ -128,19 +126,19 @@ export const settingsAdvanced = {
   transTestingConnection: "Testing…",
   transConnOkLatency: "Connected · {ms} ms",
   privacySection: "Reading Privacy & Anti-Phishing",
-  privacyBlockRemoteTitle: "Block remote images & tracking pixels by default",
+  privacyBlockRemoteTitle: "Block remote images and tracking pixels by default",
   privacyBlockRemoteDesc:
-    "When off, remote images load automatically except on high-risk phishing mail",
+    "When off, remote images load automatically except in high-risk messages.",
   privacyPhishingTitle: "Check for phishing",
   privacyPhishingDesc:
     "Warn about high-risk messages and block AI access to them.",
-  privacyEncryptionTitle: "Encrypt local cache & credential vault",
+  privacyEncryptionTitle: "Protect sign-in details on this device",
   privacyEncryptionDesc:
-    "Protects message index and OAuth / app-password tokens with per-user OS keys",
+    "Authorization codes and sign-in tokens are encrypted on this device.",
   privacySaveImageFailed: "Unable to save remote image policy",
-  privacyWipeTitle: "Wipe all local data & reset app",
+  privacyWipeTitle: "Clear local data for this workspace",
   privacyWipeDesc:
-    "Irreversibly clears local cache, rules, contacts, and account configs (server mail untouched)",
+    "This permanently removes all accounts and cached mail from this workspace. Messages stay on the server.",
   privacyWipeBtn: "Wipe local data",
   storageDirTitle: "Local data folder",
   storageBootstrapSub: "{free} available",

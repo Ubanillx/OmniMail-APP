@@ -1,3 +1,4 @@
+import { SettingDescription } from "./SettingDescription";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { parseBackendError, profileApi } from "../../services/backendClient";
@@ -71,7 +72,7 @@ export function TranslationSettingsTab({ onOpenAi }: { onOpenAi: () => void }) {
     }
   };
   return (
-    <div className="translation-settings">
+    <>
       <div className="settings-card">
         <SwitchRow
           heading={t("settings.transEnableTitle")}
@@ -95,11 +96,9 @@ export function TranslationSettingsTab({ onOpenAi }: { onOpenAi: () => void }) {
           onOpenAi={onOpenAi}
         >
           <div className="settings-row">
-            <div className="translation-row-copy">
-              <div className="translation-row-title">
-                {t("settings.transDefaultTargetTitle")}
-              </div>
-            </div>
+            <SettingDescription
+              heading={t("settings.transDefaultTargetTitle")}
+            />
             <CustomSelect
               ariaLabel={t("settings.transDefaultTargetTitle")}
               searchLabel={t("settings.transSearchLangLabel")}
@@ -114,13 +113,11 @@ export function TranslationSettingsTab({ onOpenAi }: { onOpenAi: () => void }) {
           </div>
         </TranslationEngineFields>
         <div className="settings-card">
-          <strong>{t("settings.transLayoutBehaviorSection")}</strong>
+          <strong className="settings-section-title">
+            {t("settings.transLayoutBehaviorSection")}
+          </strong>
           <div className="settings-row">
-            <div className="translation-row-copy">
-              <div className="translation-row-title">
-                {t("settings.transDefaultModeTitle")}
-              </div>
-            </div>
+            <SettingDescription heading={t("settings.transDefaultModeTitle")} />
             <CustomSelect
               ariaLabel={t("settings.transDefaultModeTitle")}
               minMenuWidth={248}
@@ -145,10 +142,10 @@ export function TranslationSettingsTab({ onOpenAi }: { onOpenAi: () => void }) {
         </div>
       </div>
       {error && (
-        <p className="text-xs" role="alert">
+        <p className="settings-form-error" role="alert">
           {error}
         </p>
       )}
-    </div>
+    </>
   );
 }

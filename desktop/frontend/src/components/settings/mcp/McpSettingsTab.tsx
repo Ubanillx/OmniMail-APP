@@ -19,12 +19,12 @@ export function McpSettingsTab() {
   }, [refreshAll]);
 
   return (
-    <div className="mcp-settings-stage">
+    <>
       <QuickConnect key={workspace.activeProfileId} />
       <McpStatusCard />
       <McpClientsCard />
       <McpAuditLogCard />
       <McpKeyModal />
-    </div>
+    </>
   );
 }

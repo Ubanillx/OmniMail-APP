@@ -1,3 +1,4 @@
+import { SettingDescription } from "./SettingDescription";
 import { Button } from "../ui/button";
 import { useEffect, useState } from "react";
 import { useI18n } from "../../i18n";
@@ -60,22 +61,16 @@ export function StorageTab() {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+    <>
       <div className="settings-card">
-        <div className="row-between">
-          <div style={{ minWidth: 0 }}>
-            <strong style={{ fontSize: 14 }}>
-              {t("settings.storageDirTitle")}
-            </strong>
-            <div className="text-xs text-muted">
-              {t("settings.storageBootstrapSub", {
-                free: formatBytes(
-                  breakdown?.diskFreeBytes ?? storage.freeBytes,
-                ),
-              })}
-            </div>
-          </div>
-          <div className="row" style={{ flexShrink: 0 }}>
+        <div className="settings-row">
+          <SettingDescription
+            heading={t("settings.storageDirTitle")}
+            desc={t("settings.storageBootstrapSub", {
+              free: formatBytes(breakdown?.diskFreeBytes ?? storage.freeBytes),
+            })}
+          />
+          <div className="settings-actions">
             <Button
               variant="secondary"
               size="sm"
@@ -100,16 +95,12 @@ export function StorageTab() {
       <StorageImportCard />
 
       <div className="settings-card">
-        <div className="row-between">
-          <div>
-            <strong style={{ fontSize: 14 }}>
-              {t("settings.storageCasTitle")}
-            </strong>
-            <div className="text-xs text-muted">
-              {t("mailWorkflow.storage")}
-            </div>
-          </div>
-          <div className="row" style={{ gap: 8 }}>
+        <div className="settings-row">
+          <SettingDescription
+            heading={t("settings.storageCasTitle")}
+            desc={t("mailWorkflow.storage")}
+          />
+          <div className="settings-actions">
             <strong style={{ whiteSpace: "nowrap" }}>
               {formatBytes(totalBytes)}
             </strong>
@@ -124,16 +115,16 @@ export function StorageTab() {
 
       <div className="settings-card">
         <div className="settings-row">
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>
-              {t("settings.storageQuotaTitle")}
-            </div>
-            <div className="text-xs text-muted">
-              {t("mailWorkflow.cacheScope")}{" "}
-              {workspace.settings.attachmentCacheLimitGb > 0 &&
-                t("settings.storageQuotaDesc")}
-            </div>
-          </div>
+          <SettingDescription
+            heading={t("settings.storageQuotaTitle")}
+            desc={
+              <>
+                {t("mailWorkflow.cacheScope")}{" "}
+                {workspace.settings.attachmentCacheLimitGb > 0 &&
+                  t("settings.storageQuotaDesc")}
+              </>
+            }
+          />
           <CustomSelect
             value={workspace.settings.attachmentCacheLimitGb}
             ariaLabel={t("settings.storageQuotaAria")}
@@ -152,14 +143,10 @@ export function StorageTab() {
         </div>
 
         <div className="settings-row">
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>
-              {t("settings.storageBackupTitle")}
-            </div>
-            <div className="text-xs text-muted">
-              {t("settings.storageBackupDesc")}
-            </div>
-          </div>
+          <SettingDescription
+            heading={t("settings.storageBackupTitle")}
+            desc={t("settings.storageBackupDesc")}
+          />
           <Button
             variant="secondary"
             size="sm"
@@ -169,6 +156,6 @@ export function StorageTab() {
           </Button>
         </div>
       </div>
-    </div>
+    </>
   );
 }

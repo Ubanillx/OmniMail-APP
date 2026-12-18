@@ -27,7 +27,7 @@ export function AppearanceCard() {
   );
   return (
     <>
-      <div className="settings-card settings-appearance">
+      <div className="settings-card">
         <SettingsChoice
           title={t("settings.languageTitle")}
           value={s.language}

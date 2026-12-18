@@ -2,7 +2,6 @@ import { Button } from "../ui/button";
 import { useEffect, useId, useRef } from "react";
 import { useI18n } from "../../i18n";
 import { HandshakeSteps } from "../common/HandshakeSteps";
-import { Icon } from "../common/Icon";
 import { AccountProxyFields } from "./AccountProxyFields";
 import {
   useAccountProxyCardState,
@@ -50,12 +49,9 @@ export function AccountProxyCard({
       data-highlight={focus || undefined}
     >
       <div className="network-proxy-head">
-        <div className="row" style={{ gap: 8 }}>
-          <Icon name="globe" size={18} />
-          <h3 id={titleId} tabIndex={-1} ref={headingRef}>
-            {t("networkProxy.accountTitle")}
-          </h3>
-        </div>
+        <h3 id={titleId} tabIndex={-1} ref={headingRef}>
+          {t("networkProxy.accountTitle")}
+        </h3>
         <span
           className="network-proxy-chip"
           data-tone={
@@ -72,6 +68,7 @@ export function AccountProxyCard({
       <p className="text-xs text-muted">{t("networkProxy.accountScope")}</p>
 
       <AccountProxyFields
+        inSettings
         value={s.draft}
         excludeAccountId={account.id}
         disabled={Boolean(s.busy)}

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useI18n } from "../../../i18n";
 import { parseBackendError } from "../../../services/backendClient";
 import { useApp } from "../../../state/AppContext";
+import { SettingDescription } from "../SettingDescription";
 import { SwitchRow } from "../SwitchRow";
 
 export function McpStatusCard() {
@@ -71,14 +72,11 @@ export function McpStatusCard() {
         onChange={(next) => void handleToggle(next)}
       />
 
-      <div className="settings-row mcp-endpoint-row">
-        <div style={{ minWidth: 0 }}>
-          <div className="mcp-row-heading">{t("mcp.endpointRowTitle")}</div>
-          <div className="text-xs text-muted mcp-row-desc">
-            {t("mcp.endpointRowDesc")}
-          </div>
-        </div>
-
+      <div className="settings-row">
+        <SettingDescription
+          heading={t("mcp.endpointRowTitle")}
+          desc={t("mcp.endpointRowDesc")}
+        />
         <div className="mcp-endpoint-controls">
           <div className="mcp-endpoint-pill">
             <code className="mcp-endpoint-url">{st.endpointUrl}</code>

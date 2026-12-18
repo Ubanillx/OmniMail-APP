@@ -46,9 +46,9 @@ export function McpAuditLogCard() {
 
   return (
     <div className="settings-card mcp-audit-card">
-      <div className="mcp-card-head">
+      <div className="settings-row">
         <div className="mcp-audit-head-left">
-          <strong className="mcp-card-title">
+          <strong className="settings-section-title">
             {t("mcp.auditSectionTitle")}
           </strong>
           <span className="mcp-audit-inline-stats">
@@ -62,7 +62,7 @@ export function McpAuditLogCard() {
         <div className="mcp-audit-filters">
           {expanded && (
             <>
-              <div className="mcp-filter-group">
+              <div className="settings-choice">
                 {(
                   [
                     ["all", t("mcp.filterAll")],
@@ -81,7 +81,8 @@ export function McpAuditLogCard() {
                   <Button
                     variant="plain"
                     key={id}
-                    className={`mcp-filter-item ${mcpStore.auditFilter === id ? "is-active" : ""}`}
+                    className="settings-choice-item"
+                    aria-pressed={mcpStore.auditFilter === id}
                     onClick={() => void mcpStore.changeAuditFilter(id)}
                   >
                     {label}

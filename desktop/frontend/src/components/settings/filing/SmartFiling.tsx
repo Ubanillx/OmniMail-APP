@@ -17,6 +17,7 @@ import { ProviderIcon } from "../../common/ProviderIcon";
 import { Button } from "../../ui/button";
 import { Switch } from "../../ui/switch";
 import { Icon } from "../../common/Icon";
+import { SettingsGroup } from "../SettingsGroup";
 import { FilingPreview } from "./FilingPreview";
 import "./filing.css";
 
@@ -57,40 +58,39 @@ export function SmartFiling() {
     };
   }, [profile, attempt, workspace.accounts, workspace.folders]);
   return (
-    <details className="settings-card filing-panel">
-      <summary>
-        <span>
-          <strong>{t("mailWorkflow.filing")}</strong>
-          <span>{t("mailWorkflow.filingDesc")}</span>
-        </span>
-        <Icon name="chevronDown" size={16} />
-      </summary>
-      <p>{t("mailWorkflow.filingScope")}</p>
-      {error && (
-        <div role="alert">
-          {error}{" "}
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setAttempt((a) => a + 1)}
-          >
-            {t("common.retry")}
-          </Button>
-        </div>
-      )}
-      {prefs?.length === 0 && <p>{t("mailWorkflow.noImap")}</p>}
-      {prefs?.map((item) => (
-        <FilingAccount
-          key={item.accountId}
-          item={item}
-          onChange={(value) =>
-            setPrefs((prev) =>
-              prev?.map((p) => (p.accountId === value.accountId ? value : p)),
-            )
-          }
-        />
-      ))}
-    </details>
+    <SettingsGroup
+      title={t("mailWorkflow.filing")}
+      summary={t("mailWorkflow.filingDesc")}
+      icon="folder"
+    >
+      <div className="filing-panel">
+        <p>{t("mailWorkflow.filingScope")}</p>
+        {error && (
+          <div role="alert">
+            {error}{" "}
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setAttempt((a) => a + 1)}
+            >
+              {t("common.retry")}
+            </Button>
+          </div>
+        )}
+        {prefs?.length === 0 && <p>{t("mailWorkflow.noImap")}</p>}
+        {prefs?.map((item) => (
+          <FilingAccount
+            key={item.accountId}
+            item={item}
+            onChange={(value) =>
+              setPrefs((prev) =>
+                prev?.map((p) => (p.accountId === value.accountId ? value : p)),
+              )
+            }
+          />
+        ))}
+      </div>
+    </SettingsGroup>
   );
 }
 

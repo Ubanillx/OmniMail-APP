@@ -5,6 +5,7 @@ import { useApp } from "../../state/AppContext";
 import { isWailsDesktop } from "../../state/storageHelpers";
 import { AppearanceCard } from "./AppearanceCard";
 import { SettingsGroup } from "./SettingsGroup";
+import { SettingDescription } from "./SettingDescription";
 import { SwitchRow } from "./SwitchRow";
 
 export function GeneralTab() {
@@ -13,7 +14,7 @@ export function GeneralTab() {
   const s = workspace.settings;
 
   return (
-    <div className="settings-stack">
+    <>
       <AppearanceCard />
 
       <SettingsGroup
@@ -60,12 +61,8 @@ export function GeneralTab() {
           }
         />
         <div className="settings-row">
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>
-              {t("settings.trayAndOnboardingTitle")}
-            </div>
-          </div>
-          <div className="settings-reset">
+          <SettingDescription heading={t("settings.trayAndOnboardingTitle")} />
+          <div className="settings-actions">
             <Button
               variant="secondary"
               size="sm"
@@ -88,6 +85,6 @@ export function GeneralTab() {
           </div>
         </div>
       </SettingsGroup>
-    </div>
+    </>
   );
 }

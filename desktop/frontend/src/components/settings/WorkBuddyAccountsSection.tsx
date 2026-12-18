@@ -16,12 +16,12 @@ export function WorkBuddyAccountsSection() {
     <>
       {workBuddyStore.accounts.map((acc) => (
         <div key={acc.accountId} className="settings-card">
-          <div className="row-between">
-            <div className="row" style={{ gap: 12 }}>
-              <ProviderIcon provider="workbuddy" size={30} />
+          <div className="settings-row">
+            <div className="row settings-copy">
+              <ProviderIcon provider="workbuddy" size={26} />
               <div>
-                <div className="row" style={{ gap: 6 }}>
-                  <strong style={{ fontSize: 14 }}>
+                <div className="settings-item-title">
+                  <strong className="settings-field-title">
                     {acc.accountName || t("workbuddy.providerName")}
                   </strong>
                   <Badge variant="accent">
@@ -33,7 +33,7 @@ export function WorkBuddyAccountsSection() {
                 </div>
               </div>
             </div>
-            <div className="row" style={{ gap: 8 }}>
+            <div className="settings-actions">
               <Button
                 variant="secondary"
                 size="sm"

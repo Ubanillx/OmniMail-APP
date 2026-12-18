@@ -6,7 +6,7 @@ import { isWailsDesktop } from "../../../state/storageHelpers";
 import type { McpCreateKeyResult, McpScope } from "../../../types/mcp";
 import { QuickScopes } from "./QuickScopes";
 import { CustomSelect } from "../../common/CustomSelect";
-import { Icon } from "../../common/Icon";
+import { SettingDescription } from "../SettingDescription";
 import { Button } from "../../ui/button";
 import { isEligibleMcpAccount } from "./McpKeyAccountFields";
 import {
@@ -92,53 +92,56 @@ export function QuickConnect() {
         : t("codexUi.setup");
   return (
     <section className="settings-card quick-connect">
-      <div className="quick-connect-title">
-        <Icon name="plug" size={16} />
-        <strong>{t("codexUi.fast")}</strong>
-      </div>
+      <strong className="settings-section-title">{t("codexUi.fast")}</strong>
       {result ? (
         <PluginResult result={result} onDone={reset} />
       ) : (
         <>
-          <div
-            className="quick-connect-client"
-            role="group"
-            aria-label={t("codexUi.select")}
-          >
-            {clients.map(([id, label]) => (
-              <Button
-                key={id}
-                variant="plain"
-                aria-pressed={id === target}
-                disabled={
-                  busy ||
-                  (!!pending &&
-                    id !== "generic" &&
-                    id !== pending.client.preset)
-                }
-                onClick={() => {
-                  setTarget(id);
-                  setError("");
-                }}
-              >
-                {label}
-              </Button>
-            ))}
+          <div className="settings-row">
+            <SettingDescription heading={t("codexUi.select")} />
+            <div
+              className="settings-choice"
+              role="group"
+              aria-label={t("codexUi.select")}
+            >
+              {clients.map(([id, label]) => (
+                <Button
+                  key={id}
+                  className="settings-choice-item"
+                  variant="plain"
+                  aria-pressed={id === target}
+                  disabled={
+                    busy ||
+                    (!!pending &&
+                      id !== "generic" &&
+                      id !== pending.client.preset)
+                  }
+                  onClick={() => {
+                    setTarget(id);
+                    setError("");
+                  }}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
           </div>
-          <CustomSelect
-            fullWidth
-            ariaLabel={t("codexUi.scope")}
-            value={mailbox}
-            disabled={locked}
-            onChange={setMailbox}
-            options={[
-              { value: "", label: t("codexUi.scope") },
-              ...accounts.map((acc) => ({ value: acc.id, label: acc.email })),
-            ]}
-          />
+          <div className="settings-row">
+            <SettingDescription heading={t("codexUi.scope")} />
+            <CustomSelect
+              ariaLabel={t("codexUi.scope")}
+              value={mailbox}
+              disabled={locked}
+              onChange={setMailbox}
+              options={[
+                { value: "", label: t("codexUi.scope") },
+                ...accounts.map((acc) => ({ value: acc.id, label: acc.email })),
+              ]}
+            />
+          </div>
           <QuickScopes scopes={scopes} setScopes={setScopes} locked={locked} />
-          <div className="quick-connect-footer">
-            <span>
+          <div className="settings-row">
+            <span className="text-xs text-muted">
               {status.paused
                 ? t("codexUi.paused")
                 : !accounts.length
@@ -147,30 +150,33 @@ export function QuickConnect() {
                     ? t("codexUi.approve")
                     : t("codexUi.secure")}
             </span>
-            {pending && !busy && (
+            <div className="settings-actions">
+              {pending && !busy && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    mcpStore.setKeyModalMode({ open: true, created: pending });
+                    reset();
+                  }}
+                >
+                  {t("codexUi.manual")}
+                </Button>
+              )}
               <Button
-                variant="secondary"
                 size="sm"
-                onClick={() => {
-                  mcpStore.setKeyModalMode({ open: true, created: pending });
-                  reset();
-                }}
+                disabled={
+                  !selected || busy || status.paused || status.profileLocked
+                }
+                onClick={() => void install()}
               >
-                {t("codexUi.manual")}
+                {busy
+                  ? t("codexUi.installing")
+                  : !status.enabled
+                    ? t("codexUi.enable")
+                    : action}
               </Button>
-            )}
-            <Button
-              disabled={
-                !selected || busy || status.paused || status.profileLocked
-              }
-              onClick={() => void install()}
-            >
-              {busy
-                ? t("codexUi.installing")
-                : !status.enabled
-                  ? t("codexUi.enable")
-                  : action}
-            </Button>
+            </div>
           </div>
           {error && (
             <div role="alert" className="quick-error">

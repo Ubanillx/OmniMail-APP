@@ -25,8 +25,8 @@ export function JmapAccountCard({ account }: { account: EmailAccount }) {
   }
   return (
     <section className="settings-card jmap-account-card">
-      <div className="row-between">
-        <strong>{t("jmap.title")}</strong>
+      <div className="settings-row">
+        <strong className="settings-section-title">{t("jmap.title")}</strong>
         <Button
           variant="secondary"
           size="sm"
@@ -50,8 +50,8 @@ export function JmapAccountCard({ account }: { account: EmailAccount }) {
             : "jmap.submission",
         )}
       </div>
-      <div className="row-between">
-        <span>{t("jmap.pushToggle")}</span>
+      <div className="settings-row">
+        <span className="settings-field-title">{t("jmap.pushToggle")}</span>
         <ToggleSwitch
           checked={account.imapIdle}
           ariaLabel={t("jmap.pushToggle")}

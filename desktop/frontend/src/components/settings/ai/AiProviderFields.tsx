@@ -112,7 +112,7 @@ export function AiProviderFields({
         )}
       </div>
       {preset ? (
-        <div className="ai-provider-row">
+        <div className="settings-row">
           <div className="ai-provider-caption">
             <strong>{modelLabel}</strong>
             <span className="text-xs text-muted">{presetDesc}</span>

@@ -11,7 +11,6 @@ import {
   resolveSidebarAccountTitle,
 } from "../../utils/accountDisplay";
 import type { AsyncActionStatus } from "../common/AsyncActionButton";
-import { Icon } from "../common/Icon";
 import { ProviderIcon } from "../common/ProviderIcon";
 import {
   AccountConnectionSummary,
@@ -27,11 +26,9 @@ import { StorageImportCard } from "./StorageImportCard";
 export function AccountDetailView({
   accountId,
   focusProxy,
-  onBack,
 }: {
   accountId: string;
   focusProxy?: boolean;
-  onBack: () => void;
 }) {
   const { workspace, toastStore } = useApp();
   const { lang, t } = useI18n();
@@ -105,32 +102,28 @@ export function AccountDetailView({
   const headerTitle = resolveSidebarAccountTitle(detail, lang);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div className="row-between">
-        <Button variant="ghost" size="sm" onClick={onBack}>
-          <Icon name="arrowLeft" size={14} /> {t("settings.backToAccountsList")}
-        </Button>
-        {!isDefault && detail.sendMode !== "receive-only" && (
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => void makeDefault()}
-          >
-            {t("settings.setAsDefaultSender")}
-          </Button>
-        )}
-      </div>
-
+    <>
       <div className="settings-card">
-        <div className="row-between">
-          <div className="row" style={{ gap: 12 }}>
-            <ProviderIcon provider={detail.provider} size={36} />
+        <div className="settings-row">
+          <div className="row settings-copy">
+            <ProviderIcon provider={detail.provider} size={26} />
             <div>
-              <div style={{ fontSize: 16, fontWeight: 700 }}>{headerTitle}</div>
+              <div className="settings-section-title">{headerTitle}</div>
               <AccountConnectionSummary account={detail} />
             </div>
           </div>
-          <AccountStatusPill account={detail} />
+          <div className="settings-actions">
+            <AccountStatusPill account={detail} />
+            {!isDefault && detail.sendMode !== "receive-only" && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => void makeDefault()}
+              >
+                {t("settings.setAsDefaultSender")}
+              </Button>
+            )}
+          </div>
         </div>
 
         <AccountIdentityFields
@@ -186,6 +179,6 @@ export function AccountDetailView({
           })
         }
       />
-    </div>
+    </>
   );
 }

@@ -28,7 +28,7 @@ export function AutoReplyTab() {
     resetStatus,
   } = useReplySettings();
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+    <>
       <div className="settings-card">
         <SwitchRow
           heading={t("settings.autoReplyEnableTitle")}
@@ -57,88 +57,71 @@ export function AutoReplyTab() {
         }
       >
         <fieldset className="reply-fields" disabled={saveStatus === "loading"}>
-          <div className="settings-reply-grid">
-            <div>
-              <Label className="text-xs text-muted">
-                {t("settings.autoReplyAccountLabel")}
-              </Label>
-              <CustomSelect
-                fullWidth
-                showSublabelInTrigger
-                minMenuWidth={280}
-                style={{ marginTop: 4 }}
-                value={ar.accountId || "all"}
-                ariaLabel={t("settings.autoReplyAccountAria")}
-                options={[
-                  { value: "all", label: t("settings.allMailboxes") },
-                  ...(ar.accountId &&
-                  ar.accountId !== "all" &&
-                  !workspace.accounts.some((a) => a.id === ar.accountId)
-                    ? [
-                        {
-                          value: ar.accountId,
-                          label: t("topbar.autoReplyMissingAccount"),
-                        },
-                      ]
-                    : []),
-                  ...workspace.accounts.map((acc) => ({
-                    value: acc.id,
-                    label: resolveSidebarAccountTitle(acc, lang),
-                    sublabel: acc.email,
-                    icon: <ProviderIcon provider={acc.provider} size={18} />,
-                  })),
-                ]}
-                onChange={(val) => updateAutoReply({ accountId: val })}
-              />
-            </div>
-            <div>
-              <Label className="text-xs text-muted">
-                {t("settings.autoReplyCountLabel")}
-              </Label>
-              <div
-                className="input row"
-                style={{
-                  marginTop: 4,
-                  height: 36,
-                  background: "var(--bg-surface)",
-                }}
-              >
-                {t("settings.autoReplyCountText", { count: ar.repliedCount })}
-              </div>
-            </div>
+          <div className="settings-row">
+            <span className="settings-field-title">
+              {t("settings.autoReplyAccountLabel")}
+            </span>
+            <CustomSelect
+              showSublabelInTrigger
+              minMenuWidth={280}
+              value={ar.accountId || "all"}
+              ariaLabel={t("settings.autoReplyAccountAria")}
+              options={[
+                { value: "all", label: t("settings.allMailboxes") },
+                ...(ar.accountId &&
+                ar.accountId !== "all" &&
+                !workspace.accounts.some((a) => a.id === ar.accountId)
+                  ? [
+                      {
+                        value: ar.accountId,
+                        label: t("topbar.autoReplyMissingAccount"),
+                      },
+                    ]
+                  : []),
+                ...workspace.accounts.map((acc) => ({
+                  value: acc.id,
+                  label: resolveSidebarAccountTitle(acc, lang),
+                  sublabel: acc.email,
+                  icon: <ProviderIcon provider={acc.provider} size={18} />,
+                })),
+              ]}
+              onChange={(val) => updateAutoReply({ accountId: val })}
+            />
           </div>
-
-          <div className="settings-reply-grid">
-            <div>
-              <Label className="text-xs text-muted">
-                {t("settings.autoReplyStartLabel")}
-              </Label>
-              <DateTimePicker
-                style={{ marginTop: 4 }}
-                value={
-                  ar.startTime.length === 10
-                    ? ar.startTime + " 00:00"
-                    : ar.startTime
-                }
-                onChange={(val) => updateAutoReply({ startTime: val })}
-                ariaLabel={t("settings.autoReplyStartAria")}
-              />
-            </div>
-            <div>
-              <Label className="text-xs text-muted">
-                {t("settings.autoReplyEndLabel")}
-              </Label>
-              <DateTimePicker
-                style={{ marginTop: 4 }}
-                value={
-                  ar.endTime.length === 10 ? ar.endTime + " 23:59" : ar.endTime
-                }
-                onChange={(val) => updateAutoReply({ endTime: val })}
-                ariaLabel={t("settings.autoReplyEndAria")}
-              />
-            </div>
+          <div className="settings-row">
+            <span className="settings-field-title">
+              {t("settings.autoReplyCountLabel")}
+            </span>
+            <span className="text-sm text-muted">
+              {t("settings.autoReplyCountText", { count: ar.repliedCount })}
+            </span>
           </div>
-
+          <div className="settings-row">
+            <span className="settings-field-title">
+              {t("settings.autoReplyStartLabel")}
+            </span>
+            <DateTimePicker
+              value={
+                ar.startTime.length === 10
+                  ? ar.startTime + " 00:00"
+                  : ar.startTime
+              }
+              onChange={(val) => updateAutoReply({ startTime: val })}
+              ariaLabel={t("settings.autoReplyStartAria")}
+            />
+          </div>
+          <div className="settings-row">
+            <span className="settings-field-title">
+              {t("settings.autoReplyEndLabel")}
+            </span>
+            <DateTimePicker
+              value={
+                ar.endTime.length === 10 ? ar.endTime + " 23:59" : ar.endTime
+              }
+              onChange={(val) => updateAutoReply({ endTime: val })}
+              ariaLabel={t("settings.autoReplyEndAria")}
+            />
+          </div>
           <SettingsGroup title={t("settings.replyScope")} icon="shield">
             <SwitchRow
               heading={t("settings.autoReplyContactsOnlyTitle")}
@@ -155,42 +138,50 @@ export function AutoReplyTab() {
               onChange={(v) => updateAutoReply({ limitOncePer4Days: v })}
             />
           </SettingsGroup>
-          <Label className="text-xs text-muted" htmlFor="auto-reply-subject">
-            {t("settings.autoReplySubjectLabel")}
-          </Label>
-          <Input
-            id="auto-reply-subject"
-            value={ar.subject}
-            placeholder={t("settings.autoReplySubjectHint")}
-            onChange={(e) => updateAutoReply({ subject: e.target.value })}
-          />
-          <Label className="text-xs text-muted" htmlFor="auto-reply-body">
-            {t("settings.autoReplyBodyLabel")}
-          </Label>
-          <FadeTextarea
-            id="auto-reply-body"
-            aria-label={t("settings.autoReplyBodyLabel")}
-            className="textarea"
-            rows={4}
-            value={ar.body}
-            placeholder={t("settings.autoReplyBodyHint")}
-            onChange={(e) => updateAutoReply({ body: e.target.value })}
-          />
+          <div className="settings-field">
+            <Label
+              className="settings-field-title"
+              htmlFor="auto-reply-subject"
+            >
+              {t("settings.autoReplySubjectLabel")}
+            </Label>
+            <Input
+              id="auto-reply-subject"
+              value={ar.subject}
+              placeholder={t("settings.autoReplySubjectHint")}
+              onChange={(e) => updateAutoReply({ subject: e.target.value })}
+            />
+          </div>
+          <div className="settings-field">
+            <Label className="settings-field-title" htmlFor="auto-reply-body">
+              {t("settings.autoReplyBodyLabel")}
+            </Label>
+            <FadeTextarea
+              id="auto-reply-body"
+              aria-label={t("settings.autoReplyBodyLabel")}
+              className="textarea"
+              rows={4}
+              value={ar.body}
+              placeholder={t("settings.autoReplyBodyHint")}
+              onChange={(e) => updateAutoReply({ body: e.target.value })}
+            />
+          </div>
         </fieldset>
-        <AsyncActionButton
-          disabled={!dirty || saveStatus === "loading"}
-          size="sm"
-          status={saveStatus}
-          style={{ alignSelf: "flex-end" }}
-          idleLabel={t("settings.autoReplySaveIdle")}
-          loadingLabel={t("settings.autoReplySaveLoading")}
-          successLabel={t("settings.autoReplySaveSuccess")}
-          errorLabel={t("settings.saveIdentityError")}
-          successHoldMs={900}
-          onSuccessHoldEnd={resetStatus}
-          onClick={() => void save()}
-        />
+        <div className="settings-actions settings-save-bar">
+          <AsyncActionButton
+            disabled={!dirty || saveStatus === "loading"}
+            size="sm"
+            status={saveStatus}
+            idleLabel={t("settings.autoReplySaveIdle")}
+            loadingLabel={t("settings.autoReplySaveLoading")}
+            successLabel={t("settings.autoReplySaveSuccess")}
+            errorLabel={t("settings.saveIdentityError")}
+            successHoldMs={900}
+            onSuccessHoldEnd={resetStatus}
+            onClick={() => void save()}
+          />
+        </div>
       </SettingsGroup>
-    </div>
+    </>
   );
 }

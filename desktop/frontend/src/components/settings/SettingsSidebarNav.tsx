@@ -44,7 +44,6 @@ export function SettingsSidebarNav({
         <div className="settings-nav-title">{t("settings.navTitle")}</div>
         <Input
           type="search"
-
           style={{ height: 32 }}
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
@@ -67,6 +66,7 @@ export function SettingsSidebarNav({
           <Button
             variant="plain"
             key={item.id}
+            aria-current={tab === item.id ? "page" : undefined}
             className={`nav-item${tab === item.id ? " active" : ""}`}
             onClick={() => onSelectTab(item.id)}
           >

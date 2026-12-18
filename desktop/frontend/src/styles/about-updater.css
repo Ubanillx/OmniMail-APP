@@ -51,9 +51,13 @@
   color: var(--status-warning);
 }
 
+.about-identity > :first-child {
+  flex-shrink: 0;
+}
+
 .about-product-title {
-  font-size: 17px;
-  font-weight: 800;
+  font-size: var(--ui-text-lg);
+  font-weight: 600;
   color: var(--text-ink);
   letter-spacing: -0.015em;
 }
@@ -104,35 +108,6 @@
   line-height: 1.45;
   flex: 1;
   min-width: 200px;
-}
-
-.about-channel-seg {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px;
-  gap: 3px;
-  border-radius: var(--corner-9);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  flex-shrink: 0;
-}
-
-.about-channel-seg-btn {
-  height: 28px;
-  padding: 0 11px;
-  border-radius: var(--corner-6);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  transition:
-    background var(--dur-fast) var(--ease-standard),
-    color var(--dur-fast) var(--ease-standard);
-}
-
-.about-channel-seg-btn.active {
-  background: var(--bg-card);
-  color: var(--text-ink);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
 .ufm-error-box {
@@ -188,9 +163,4 @@
   font-size: 12px;
   line-height: 1.55;
   color: var(--text-secondary);
-}
-@media (prefers-reduced-motion: reduce) {
-  .about-channel-seg-btn {
-    transition: none;
-  }
 }

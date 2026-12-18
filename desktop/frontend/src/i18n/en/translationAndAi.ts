@@ -23,7 +23,7 @@ export const translation = {
   refresh: "Retranslate",
   localBadge: "Cached locally",
   localHint:
-    "Saved on this device. No retranslation is needed after restarting.",
+    "Translations are saved on this device and available after restart.",
   segmentTotal: "{total} segments",
   translate: "Translate",
   translating: "Translating…",
@@ -55,12 +55,10 @@ export const translation = {
   bannerSettingsShort: "Translation settings",
   startTranslate: "Translate",
   bannerBatchProgress: " ({done}/{total} batches)",
-  bannerTranslating: "Translating{progress} — keep reading seamlessly",
+  bannerTranslating: "Translating{progress}. You can keep reading.",
   bannerPartialFailed:
     "Partially translated{progress}; completed segments are kept. {error}",
   bannerShowingOriginal: "Original",
-  bannerInlineRendered: "Inline replace",
-  bannerBilingualRendered: "Bilingual",
   bannerModesAria: "Display mode",
   retryTranslate: "Retry",
   disabledInSettings:
@@ -72,7 +70,7 @@ export const translation = {
   desktopOnlyError: "Please translate emails in the OmniMail desktop app",
   invalidResultError: "Invalid translation response — please retry",
   failedCheckSettings:
-    "Translation incomplete. Check endpoint or switch engine in Settings → Mail Translation.",
+    "Translation incomplete. Check the service URL or switch engines in Settings → Mail Translation.",
   uninitializedError: "Translation context is not initialized",
   langZhCN: "Simplified Chinese",
   langZhTW: "Traditional Chinese",
@@ -108,15 +106,15 @@ export const ai = {
   scrollLabel: "Chat about this email",
   retryCurrentAction: "Retry action",
   freeQuestionLabel: "Ask question",
-  askForeignPlaceholder: "Ask in English about the original…",
-  askPlaceholder: "Ask anything about this email…",
+  askForeignPlaceholder: "Ask about this email in English",
+  askPlaceholder: "Ask about this email",
   sendBtn: "Send",
   scopeNotShared:
     "Raw headers, contact email addresses, Bcc, attachments and filenames",
   emailSummary: "Email Summary",
   keyDatesAndTasks: "Key Dates & Tasks",
   summaryIntro:
-    "Extract core takeaways, key dates, and action items in your display language.",
+    "Summarize key points, dates and tasks in your display language.",
   summarizeEmail: "Summarize email",
   smartReplyDraft: "Smart Reply Draft",
   draftLanguageGroupAria: "Draft language",
@@ -141,11 +139,10 @@ export const ai = {
   processingPrivacyHint: "Attachment contents and file names are excluded.",
   dismissBtn: "Dismiss",
   errFailedTitle: "AI request incomplete",
-  errFailedDetail:
-    "The request could not be completed. Check your model service and retry.",
+  errFailedDetail: "Check that the model service is available and try again.",
   errInvalidKeyTitle: "Invalid or expired API key",
   errInvalidKeyDetail:
-    "Check your endpoint and API key in Settings → AI Assistant.",
+    "Check the service URL and API key in Settings → AI Assistant.",
   errInvalidKeyAction: "Open AI Settings",
   errQuotaTitle: "Model quota exceeded",
   errQuotaDetail:
@@ -153,13 +150,13 @@ export const ai = {
   errQuotaAction: "Switch model",
   errUnavailableTitle: "AI service unavailable",
   errUnavailableDetail:
-    "Offline or remote service under maintenance. Local mail features remain active.",
+    "The AI service is unavailable. You can still read mail saved on this device.",
   errUnavailableAction: "Dismiss status",
   errSensitiveTitle: "Blocked for sensitive email",
   errSensitiveDetail:
     "Spam, Trash, and phishing-risk emails never send content to AI.",
   errSensitiveAction: "Privacy settings",
-  consentHeading: "Confirm Omni AI Data Scope",
+  consentHeading: "Review what you share with Omni AI",
   consentSubtitle: "{action}",
   consentGoSettings: "AI Settings",
   consentConfirmBtn: "Confirm & send to AI",

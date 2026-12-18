@@ -19,35 +19,6 @@
   flex-wrap: wrap;
 }
 
-.mcp-filter-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px 4px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-card);
-  border: 1px solid var(--border-default);
-}
-
-.mcp-filter-item {
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.mcp-filter-item:hover {
-  color: var(--text-ink);
-}
-.mcp-filter-item.is-active {
-  background: var(--bg-subtle);
-  color: var(--text-ink);
-  font-weight: 700;
-}
-
 .mcp-audit-toggle-btn {
   display: inline-flex;
   align-items: center;

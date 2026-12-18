@@ -37,7 +37,7 @@ export function LocalAgentEnginesCard() {
       className="settings-card"
       aria-labelledby="local-agent-engines-title"
     >
-      <div className="row-between" style={{ gap: 8 }}>
+      <div className="settings-row">
         <div className="row" style={{ gap: 8 }}>
           <strong id="local-agent-engines-title" style={{ fontSize: 14 }}>
             {t("agentCopilot.settingsCardTitle")}

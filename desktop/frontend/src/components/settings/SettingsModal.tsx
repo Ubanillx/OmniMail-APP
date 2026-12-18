@@ -1,16 +1,9 @@
-import {
-  DialogOverlay,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "../ui/dialog";
-import { Button } from "../ui/button";
+import { DialogOverlay, DialogContent } from "../ui/dialog";
+import { SettingsPage } from "./SettingsPage";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import type { SettingsTabId } from "../../types/settings";
-import { Icon } from "../common/Icon";
-import { FadeScroll } from "../common/scroll-fade/FadeScroll";
 import { AccountsTab } from "./AccountsTab";
 import { AiSettingsModeBadge, AiSettingsTab } from "./AiSettingsTab";
 import { AutoReplyTab } from "./AutoReplyTab";
@@ -59,6 +52,10 @@ export function SettingsModal({
   );
   const activeMeta = navItems.find((item) => item.id === tab) ?? navItems[0];
 
+  const accountSelected =
+    tab === "accounts" &&
+    workspace.accounts.some((account) => account.id === accountId);
+
   const renderTabBody = () => {
     switch (tab) {
       case "general":
@@ -67,9 +64,9 @@ export function SettingsModal({
       case "account-detail":
         return (
           <AccountsTab
-            selectedAccountId={accountId}
+            selectedAccountId={accountSelected ? accountId : undefined}
             focusProxy={focusProxy}
-            onSelectAccount={(id) => setAccountId(id)}
+            onSelectAccount={setAccountId}
           />
         );
       case "sync":
@@ -78,19 +75,6 @@ export function SettingsModal({
         return <ComposeTab />;
       case "rules":
         return <RulesTab />;
-      case "automation":
-        return (
-          <AutomationTab
-            key={workspace.activeProfileId}
-            sender={sender}
-            initialHistory={automationHistory}
-            accountId={initialAccountId}
-            onConnect={() => {
-              setSender(undefined);
-              setTab("mcp");
-            }}
-          />
-        );
       case "auto-reply":
         return <AutoReplyTab />;
       case "ai":
@@ -148,32 +132,34 @@ export function SettingsModal({
           }}
         />
 
-        <section className="settings-content">
-          <DialogHeader>
-            <div style={{ minWidth: 0 }}>
-              <div className="row" style={{ gap: 8 }}>
-                <DialogTitle className="truncate">
-                  {activeMeta.label}
-                </DialogTitle>
-                {tab === "ai" && <AiSettingsModeBadge />}
-                {tab === "mcp" && <McpHeaderStatusBadge />}
-              </div>
-            </div>
-            <div className="row" style={{ gap: 8, flexShrink: 0 }}>
-              <Button
-                variant="iconOutline"
-                style={{ width: 30, height: 30, flexShrink: 0 }}
-                aria-label={t("settings.closeSettingsAria")}
-                onClick={() => workspace.setOverlay({ type: "none" })}
-              >
-                <Icon name="x" size={14} />
-              </Button>
-            </div>
-          </DialogHeader>
-          <FadeScroll key={tab} className="modal-body" label={activeMeta.label}>
-            <div className="settings-tab-stage">{renderTabBody()}</div>
-          </FadeScroll>
-        </section>
+        {tab === "automation" ? (
+          <AutomationTab
+            key={workspace.activeProfileId}
+            sender={sender}
+            initialHistory={automationHistory}
+            accountId={initialAccountId}
+            onConnect={() => {
+              setSender(undefined);
+              setTab("mcp");
+            }}
+          />
+        ) : (
+          <SettingsPage
+            key={accountSelected ? `account-${accountId}` : tab}
+            title={activeMeta.label}
+            onBack={accountSelected ? () => setAccountId(undefined) : undefined}
+            backLabel={t("settings.backToAccountsList")}
+            badge={
+              tab === "ai" ? (
+                <AiSettingsModeBadge />
+              ) : tab === "mcp" ? (
+                <McpHeaderStatusBadge />
+              ) : undefined
+            }
+          >
+            {renderTabBody()}
+          </SettingsPage>
+        )}
       </DialogContent>
     </DialogOverlay>
   );

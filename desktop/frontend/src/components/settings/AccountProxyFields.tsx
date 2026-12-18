@@ -22,11 +22,13 @@ function dropCopyRef(next: AccountProxy): AccountProxy {
 export function AccountProxyFields({
   value,
   excludeAccountId,
+  inSettings,
   onChange,
   disabled,
 }: {
   value: AccountProxy;
   excludeAccountId?: string;
+  inSettings?: boolean;
   onChange: (next: AccountProxy) => void;
   disabled?: boolean;
 }) {
@@ -78,6 +80,7 @@ export function AccountProxyFields({
   return (
     <div className="account-proxy-body">
       <AccountProxyMode
+        inSettings={inSettings}
         value={mode}
         disabled={disabled}
         onChange={handleModeChange}

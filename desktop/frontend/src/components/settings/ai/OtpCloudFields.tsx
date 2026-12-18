@@ -45,42 +45,40 @@ export function OtpCloudFields({
 
   return (
     <fieldset className="otp-cloud-fields" disabled={busy}>
-      <div className="otp-cloud-grid">
-        <Label className="otp-field">
-          <span className="otp-field-label">{t("otp.account")}</span>
-          <Input
-            variant="plain"
-            className="field-input ai-provider-mono"
-            value={account}
-            placeholder={t("otp.accountHint")}
-            maxLength={32}
-            onChange={(e) => setAccount(e.target.value)}
-            spellCheck={false}
-          />
-        </Label>
-        <div className="otp-field">
-          <div className="otp-field-head">
-            <span className="otp-field-label">{t("otp.token")}</span>
-            {stored && (
-              <span className="text-xs text-muted">{t("otp.stored")}</span>
-            )}
-          </div>
-          <PasswordInput
-            value={token}
-            onChange={setToken}
-            disabled={busy}
-            maxLength={512}
-            ariaLabel={t("otp.token")}
-            placeholder={
-              stored ? t("settings.savedKeyPlaceholder") : t("otp.tokenHint")
-            }
-          />
+      <Label className="settings-row">
+        <span className="settings-field-title">{t("otp.account")}</span>
+        <Input
+          variant="plain"
+          className="field-input ai-provider-mono"
+          value={account}
+          placeholder={t("otp.accountHint")}
+          maxLength={32}
+          onChange={(e) => setAccount(e.target.value)}
+          spellCheck={false}
+        />
+      </Label>
+      <div className="settings-row">
+        <div className="otp-field-head">
+          <span className="settings-field-title">{t("otp.token")}</span>
+          {stored && (
+            <span className="text-xs text-muted">{t("otp.stored")}</span>
+          )}
         </div>
+        <PasswordInput
+          value={token}
+          onChange={setToken}
+          disabled={busy}
+          maxLength={512}
+          ariaLabel={t("otp.token")}
+          placeholder={
+            stored ? t("settings.savedKeyPlaceholder") : t("otp.tokenHint")
+          }
+        />
       </div>
 
       {showGateway && (
-        <Label className="otp-field">
-          <span className="otp-field-label">{t("otp.gateway")}</span>
+        <Label className="settings-row">
+          <span className="settings-field-title">{t("otp.gateway")}</span>
           <Input
             variant="plain"
             className="field-input ai-provider-mono"
@@ -105,7 +103,7 @@ export function OtpCloudFields({
           <span>{t("otp.gateway")}</span>
         </Button>
 
-        <div className="otp-actions">
+        <div className="settings-actions">
           {settings.otpCloudflareTokenMasked && (
             <Button
               variant="secondary"

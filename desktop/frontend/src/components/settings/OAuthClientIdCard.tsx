@@ -46,11 +46,10 @@ export function OAuthClientIdCard() {
     <div className="settings-card oauth-client-fields">
       <div className="text-xs text-muted">{t("settings.oauthByoDesc")}</div>
 
-      <div className="oauth-client-field">
+      <div className="settings-field">
         <Label
           htmlFor="oauth-outlook-client-id"
-          className="text-xs"
-          style={{ fontWeight: 600 }}
+          className="settings-field-title"
         >
           {t("settings.oauthOutlookIdLabel")}
         </Label>
@@ -69,11 +68,10 @@ export function OAuthClientIdCard() {
         </div>
       </div>
 
-      <div className="oauth-client-field">
+      <div className="settings-field">
         <Label
           htmlFor="oauth-google-client-id"
-          className="text-xs"
-          style={{ fontWeight: 600 }}
+          className="settings-field-title"
         >
           {t("settings.oauthGoogleIdLabel")}
         </Label>
@@ -91,9 +89,11 @@ export function OAuthClientIdCard() {
           {t("settings.oauthGoogleIdHint")}
         </div>
       </div>
-      <Button size="sm" disabled={saving} onClick={handleSave}>
-        {t("settings.oauthSaveBtn")}
-      </Button>
+      <div className="settings-actions">
+        <Button size="sm" disabled={saving} onClick={handleSave}>
+          {t("settings.oauthSaveBtn")}
+        </Button>
+      </div>
     </div>
   );
 }

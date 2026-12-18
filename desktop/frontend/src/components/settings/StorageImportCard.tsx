@@ -1,3 +1,4 @@
+import { SettingDescription } from "./SettingDescription";
 import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
@@ -9,18 +10,13 @@ export function StorageImportCard({ accountId }: { accountId?: string }) {
 
   return (
     <div className="settings-card">
-      <div className="row-between" style={{ gap: 12 }}>
-        <div style={{ minWidth: 0 }}>
-          <strong style={{ fontSize: 14 }}>
-            {t("mailImport.entryCardTitle")}
-          </strong>
-          <div className="text-xs text-muted">
-            {t("mailImport.entryCardDesc")}
-          </div>
-        </div>
+      <div className="settings-row">
+        <SettingDescription
+          heading={t("mailImport.entryCardTitle")}
+          desc={t("mailImport.entryCardDesc")}
+        />
         <Button
           size="sm"
-          style={{ flexShrink: 0 }}
           onClick={() =>
             workspace.setOverlay({
               type: "mail-import",

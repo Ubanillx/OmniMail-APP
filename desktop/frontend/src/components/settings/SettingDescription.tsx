@@ -8,7 +8,7 @@ export function SettingDescription({
   desc?: ReactNode;
 }) {
   return (
-    <div>
+    <div className="settings-copy">
       <div className="settings-field-title">{heading}</div>
       {desc && (
         <div className="text-xs text-muted settings-field-description">

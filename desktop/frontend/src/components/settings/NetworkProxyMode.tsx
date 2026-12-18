@@ -46,7 +46,7 @@ export function NetworkProxyMode({
   return (
     <div
       ref={group}
-      className="network-proxy-modes"
+      className="settings-choice"
       role="radiogroup"
       aria-label={t("networkProxy.mode")}
       onKeyDown={keyboard}
@@ -55,6 +55,7 @@ export function NetworkProxyMode({
         <Button
           variant="plain"
           key={mode}
+          className="settings-choice-item"
           role="radio"
           value={mode}
           disabled={disabled}

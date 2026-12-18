@@ -1,4 +1,5 @@
 import { SettingsGroup } from "./SettingsGroup";
+import { SettingDescription } from "./SettingDescription";
 import { Button } from "../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
@@ -52,10 +53,10 @@ export function SyncTab({ focusProxy }: { focusProxy?: boolean }) {
   };
 
   return (
-    <div className="settings-stack">
+    <>
       <div className="settings-card">
-        <div className="row-between">
-          <strong style={{ fontSize: 14 }}>
+        <div className="settings-row">
+          <strong className="settings-section-title">
             {t("settings.syncStrategyHeading")}
           </strong>
           <Button size="sm" onClick={triggerSyncAll}>
@@ -64,14 +65,10 @@ export function SyncTab({ focusProxy }: { focusProxy?: boolean }) {
         </div>
 
         <div className="settings-row">
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>
-              {t("settings.pollIntervalTitle")}
-            </div>
-            <div className="text-xs text-muted">
-              {t("settings.pollIntervalDesc")}
-            </div>
-          </div>
+          <SettingDescription
+            heading={t("settings.pollIntervalTitle")}
+            desc={t("settings.pollIntervalDesc")}
+          />
           <CustomSelect
             value={s.syncIntervalMinutes}
             ariaLabel={t("settings.pollIntervalTitle")}
@@ -92,14 +89,10 @@ export function SyncTab({ focusProxy }: { focusProxy?: boolean }) {
         </div>
 
         <div className="settings-row">
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>
-              {t("settings.offlineWindowTitle")}
-            </div>
-            <div className="text-xs text-muted">
-              {t("settings.offlineWindowDesc")}
-            </div>
-          </div>
+          <SettingDescription
+            heading={t("settings.offlineWindowTitle")}
+            desc={t("settings.offlineWindowDesc")}
+          />
           <CustomSelect
             value={s.offlineRetentionDays}
             ariaLabel={t("settings.offlineWindowTitle")}
@@ -147,19 +140,12 @@ export function SyncTab({ focusProxy }: { focusProxy?: boolean }) {
       </SettingsGroup>
 
       <div className="settings-card">
-        <div
-          className="settings-row"
-          style={{ borderTop: "none", paddingTop: 0 }}
-        >
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>
-              {t("settings.syncDiagHeading")}
-            </div>
-            <div className="text-xs text-muted">
-              {t("settings.syncDiagDesc")}
-            </div>
-          </div>
-          <div className="row" style={{ gap: 8, flexShrink: 0 }}>
+        <div className="settings-row">
+          <SettingDescription
+            heading={t("settings.syncDiagHeading")}
+            desc={t("settings.syncDiagDesc")}
+          />
+          <div className="settings-actions">
             <Button
               variant="secondary"
               size="sm"
@@ -181,6 +167,6 @@ export function SyncTab({ focusProxy }: { focusProxy?: boolean }) {
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

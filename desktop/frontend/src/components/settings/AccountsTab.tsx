@@ -1,3 +1,4 @@
+import { SettingDescription } from "./SettingDescription";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
@@ -19,56 +20,49 @@ export function AccountsTab({
 }: {
   selectedAccountId?: string;
   focusProxy?: boolean;
-  onSelectAccount: (id?: string) => void;
+  onSelectAccount: (id: string) => void;
 }) {
   const { workspace } = useApp();
   const { lang, t, formatTime } = useI18n();
 
-  if (
-    selectedAccountId &&
-    workspace.accounts.some((a) => a.id === selectedAccountId)
-  ) {
+  if (selectedAccountId) {
     return (
       <AccountDetailView
         accountId={selectedAccountId}
         focusProxy={focusProxy}
-        onBack={() => onSelectAccount(undefined)}
       />
     );
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <div className="row-between">
-        <div>
-          <strong style={{ fontSize: 15 }}>
-            {t("settings.accountsHeading", {
+    <>
+      <section className="settings-card">
+        <div className="settings-row">
+          <SettingDescription
+            heading={t("settings.accountsHeading", {
               count: workspace.accounts.length,
             })}
-          </strong>
-          <div className="text-xs text-muted">{t("settings.accountsDesc")}</div>
+            desc={t("settings.accountsDesc")}
+          />
+          <Button
+            size="sm"
+            onClick={() => workspace.setOverlay({ type: "add-account" })}
+          >
+            <Icon name="plus" size={14} /> {t("settings.addAccountBtn")}
+          </Button>
         </div>
-        <Button
-          size="sm"
-          onClick={() => workspace.setOverlay({ type: "add-account" })}
-        >
-          <Icon name="plus" size={14} /> {t("settings.addAccountBtn")}
-        </Button>
-      </div>
 
-      {workspace.accounts.map((acc) => (
-        <div
-          key={acc.id}
-          className="settings-card"
-          style={{ cursor: "pointer" }}
-          onClick={() => onSelectAccount(acc.id)}
-        >
-          <div className="row-between">
-            <div className="row" style={{ gap: 12 }}>
-              <ProviderIcon provider={acc.provider} size={30} />
-              <div>
-                <div className="row" style={{ gap: 6 }}>
-                  <strong style={{ fontSize: 14 }}>
+        {workspace.accounts.map((acc) => (
+          <div key={acc.id} className="settings-row settings-account-row">
+            <Button
+              variant="plain"
+              className="settings-account-open"
+              onClick={() => onSelectAccount(acc.id)}
+            >
+              <ProviderIcon provider={acc.provider} size={26} />
+              <span>
+                <span className="settings-item-title">
+                  <strong className="settings-field-title">
                     {resolveSidebarAccountTitle(acc, lang)}
                   </strong>
                   {isLocalArchiveAccount(acc) ? (
@@ -106,25 +100,24 @@ export function AccountsTab({
                       )}
                     </Badge>
                   )}
-                </div>
-                <div className="text-xs text-muted">
+                </span>
+                <span className="text-xs text-muted settings-field-description">
                   {t("settings.accountRowSub", {
                     email: acc.email,
                     lastSynced: formatTime(acc.lastSyncedAt),
                     size: acc.storageMb,
                   })}
-                </div>
-              </div>
-            </div>
-            <div className="row" style={{ gap: 6 }}>
+                </span>
+              </span>
+            </Button>
+            <div className="settings-actions">
               {acc.authMode === "oauth" &&
                 (acc.status === "auth-expired" ||
                   acc.sendMode === "receive-only" ||
                   acc.sendMode === "graph") && (
                   <Button
                     size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
+                    onClick={() => {
                       workspace.setOverlay({
                         type: "oauth-flow",
                         provider: acc.provider,
@@ -140,8 +133,7 @@ export function AccountsTab({
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
+                  onClick={() => {
                     workspace.setOverlay({
                       type: "diagnostics",
                       accountId: acc.id,
@@ -154,9 +146,8 @@ export function AccountsTab({
               <Icon name="chevronRight" size={15} />
             </div>
           </div>
-        </div>
-      ))}
-
+        ))}
+      </section>
       <WorkBuddyAccountsSection />
       <SettingsGroup title={t("settings.oauthByoTitle")} icon="shield">
         <OAuthClientIdCard
@@ -164,6 +155,6 @@ export function AccountsTab({
         />
       </SettingsGroup>
       <MuseAccountsSection />
-    </div>
+    </>
   );
 }

@@ -82,9 +82,9 @@ export function McpClientsCard() {
   };
   return (
     <div className="settings-card mcp-clients-card">
-      <div className="mcp-card-head">
+      <div className="settings-row">
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-          <strong className="mcp-card-title">
+          <strong className="settings-section-title">
             {t("mcp.clientsSectionTitle")}
           </strong>
           <span className="mcp-mono-pill">

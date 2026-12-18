@@ -97,11 +97,11 @@ export function AboutVersionCard() {
 
   return (
     <div className="settings-card about-hero-card">
-      <div className="row-between" style={{ gap: 12, alignItems: "center" }}>
-        <div className="row" style={{ gap: 12, flex: "1 1 auto", minWidth: 0 }}>
-          <BrandLogo size={42} showWordmark={false} />
+      <div className="settings-row">
+        <div className="row settings-copy about-identity">
+          <BrandLogo size={32} showWordmark={false} />
           <div style={{ minWidth: 0 }}>
-            <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <div className="settings-item-title">
               <span className="about-product-title">OmniMail Desktop</span>
               <Badge variant={channelVariant}>{channelBadgeLabel}</Badge>
               <Badge variant={statusVariant}>{statusPillLabel}</Badge>
@@ -141,7 +141,7 @@ export function AboutVersionCard() {
             <Icon name={bannerIcon} size={15} />
             <span>{bannerText}</span>
           </div>
-          <div className="row" style={{ gap: 8, flexShrink: 0 }}>
+          <div className="settings-actions">
             <Button
               variant="secondary"
               size="sm"

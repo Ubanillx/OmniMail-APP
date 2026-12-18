@@ -1,3 +1,4 @@
+import { SettingDescription } from "./SettingDescription";
 import { Button } from "../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
@@ -54,13 +55,15 @@ export function PrivacyTab({ openOtp }: { openOtp: () => void }) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+    <>
       <div className="settings-card">
-        <strong style={{ fontSize: 14 }}>{t("settings.privacySection")}</strong>
+        <strong className="settings-section-title">
+          {t("settings.privacySection")}
+        </strong>
         <div className="settings-row">
-          <strong>{t("otp.title")}</strong>
-          <Button variant="base" size="sm" onClick={openOtp}>
-            {t(`otp.${otpStatus}`)} →
+          <SettingDescription heading={t("otp.title")} />
+          <Button variant="secondary" size="sm" onClick={openOtp}>
+            {t(`otp.${otpStatus}`)}
           </Button>
         </div>
         <SwitchRow
@@ -87,27 +90,16 @@ export function PrivacyTab({ openOtp }: { openOtp: () => void }) {
           }
         />
         <div className="settings-row">
-          <div>
-            <div
-              style={{
-                fontSize: 13,
-                fontWeight: 600,
-                color: "var(--text-ink)",
-              }}
-            >
-              {t("externalLink.settingsTitle")}
-            </div>
-            <div
-              className="text-xs text-muted"
-              style={{ marginTop: 2, lineHeight: 1.5 }}
-            >
-              {trustedDomains.length > 0
+          <SettingDescription
+            heading={t("externalLink.settingsTitle")}
+            desc={
+              trustedDomains.length > 0
                 ? t("externalLink.settingsCountDesc", {
                     count: trustedDomains.length,
                   })
-                : t("externalLink.settingsEmptyDesc")}
-            </div>
-          </div>
+                : t("externalLink.settingsEmptyDesc")
+            }
+          />
           {trustedDomains.length > 0 && (
             <Button variant="secondary" size="sm" onClick={handleClearTrusted}>
               {t("externalLink.settingsClearBtn")}
@@ -117,15 +109,11 @@ export function PrivacyTab({ openOtp }: { openOtp: () => void }) {
       </div>
 
       <div className="settings-card">
-        <div className="row-between">
-          <div>
-            <strong style={{ fontSize: 14, color: "var(--status-danger)" }}>
-              {t("settings.privacyWipeTitle")}
-            </strong>
-            <div className="text-xs text-muted">
-              {t("settings.privacyWipeDesc")}
-            </div>
-          </div>
+        <div className="settings-row settings-danger">
+          <SettingDescription
+            heading={t("settings.privacyWipeTitle")}
+            desc={t("settings.privacyWipeDesc")}
+          />
           <Button
             variant="destructive"
             size="sm"
@@ -140,6 +128,6 @@ export function PrivacyTab({ openOtp }: { openOtp: () => void }) {
           </Button>
         </div>
       </div>
-    </div>
+    </>
   );
 }

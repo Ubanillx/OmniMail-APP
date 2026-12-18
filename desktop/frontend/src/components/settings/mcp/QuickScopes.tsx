@@ -14,10 +14,11 @@ export function QuickScopes({
   const { t } = useI18n();
   return (
     <div
-      className="quick-scopes"
+      className="settings-checks quick-scopes"
       role="group"
       aria-label={t("codexUi.permission")}
     >
+      <span className="settings-field-title">{t("codexUi.permission")}</span>
       {(
         [
           ["read_meta", "meta"],
