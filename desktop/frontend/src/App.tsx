@@ -118,15 +118,17 @@ function OmniMailShell() {
                 className="workspace-grid"
                 aria-label={t("common.mainWorkspace")}
               >
-                {activeRoute === "contacts" ? (
-                  <ContactsSidebar {...nav} collapsed={sidebar.collapsed} />
-                ) : (
-                  <Sidebar
-                    onContactView={nav.openView}
-                    collapsed={sidebar.collapsed}
-                    resize={sidebar.resize}
-                  />
-                )}
+                <div className="sidebar-frame">
+                  {activeRoute === "contacts" ? (
+                    <ContactsSidebar {...nav} collapsed={sidebar.collapsed} />
+                  ) : (
+                    <Sidebar
+                      onContactView={nav.openView}
+                      collapsed={sidebar.collapsed}
+                      resize={sidebar.resize}
+                    />
+                  )}
+                </div>
                 <WorkspaceStageSlot
                   activeRoute={activeRoute}
                   contactsNav={nav}

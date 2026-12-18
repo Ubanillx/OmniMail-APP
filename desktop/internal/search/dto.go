@@ -137,9 +137,10 @@ type MessageListPage struct {
 }
 
 type FolderCounts struct {
-	Counts map[string]int `json:"counts"`
-	Totals map[string]int `json:"totals"`
-	Labels map[string]int `json:"labels"`
+	Counts            map[string]int `json:"counts"`
+	Totals            map[string]int `json:"totals"`
+	Labels            map[string]int `json:"labels"`
+	OtherFolderUnread map[string]int `json:"otherFolderUnread,omitempty"`
 }
 
 type MarkAllReadScope struct {

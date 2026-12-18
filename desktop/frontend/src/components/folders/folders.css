@@ -7,7 +7,6 @@
 .folder-heading,
 .folder-row,
 .folder-tool,
-.folder-toggle,
 .folder-link,
 .folder-first,
 .folder-more,
@@ -22,18 +21,11 @@
   padding-inline: 5px 3px;
   color: var(--text-muted);
 }
-.folder-toggle,
 .folder-first,
 .folder-link {
   justify-content: flex-start;
   flex: 1;
   text-align: start;
-}
-.folder-toggle {
-  height: 28px;
-  gap: 5px;
-  font-size: var(--ui-text-sm);
-  font-weight: 600;
 }
 .folder-more,
 .folder-tool,
@@ -91,10 +83,10 @@
 }
 .folder-link {
   height: 100%;
-  gap: 7px;
+  gap: 5px;
+  padding-inline-start: 0;
   overflow: hidden;
 }
-.folder-link > svg,
 .folder-first > svg {
   flex-shrink: 0;
 }
@@ -103,10 +95,16 @@
   font-variant-numeric: tabular-nums;
 }
 .folder-expander,
-.folder-indent {
-  width: 18px;
+.folder-glyph {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  color: inherit;
   flex-shrink: 0;
   padding: 0;
+}
+.folder-expander {
+  margin-inline-end: 5px;
 }
 .folder-more {
   margin-inline: 3px;
@@ -116,8 +114,43 @@
   opacity: 1;
 }
 .folder-offline {
+  white-space: nowrap;
+  flex-shrink: 0;
   font-size: var(--ui-text-xs);
   color: var(--text-muted);
+}
+.folder-row.current .nav-count {
+  color: inherit;
+}
+.account-folders .folder-row {
+  --folder-step: clamp(8px, calc(12cqi - 12px), 12px);
+  height: 26px;
+  border-radius: var(--corner-6);
+  font-weight: 400;
+  font-size: var(--ui-text-sm);
+}
+.account-folders .folder-link {
+  container: folder-link / inline-size;
+}
+.account-folders
+  .folder-row:not(.current, .drop)
+  :is(.folder-glyph, .folder-expander) {
+  color: var(--text-secondary);
+}
+.account-folders .folder-row.current {
+  color: var(--nav-ink);
+  font-weight: 600;
+  border-color: transparent;
+  background: var(--nav-selected);
+}
+@container folder-link (width < 135px) {
+  .folder-offline {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 .folder-pending {
   height: 28px;
@@ -136,8 +169,5 @@
   }
   .folder-account {
     padding-block: 1px;
-  }
-  .folder-toggle {
-    height: 24px;
   }
 }

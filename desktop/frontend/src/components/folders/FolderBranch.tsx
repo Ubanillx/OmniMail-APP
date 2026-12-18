@@ -9,6 +9,7 @@ import {
 import { ActionMenu } from "../common/ActionMenu";
 import { Button } from "../ui/button";
 import { Icon } from "../common/Icon";
+import { Tooltip } from "../common/Tooltip";
 import { countForFolder } from "../shell/sidebarFolders";
 import { messageType } from "./messageDrag";
 import { useFiling } from "./useFiling";
@@ -28,16 +29,27 @@ export function FolderBranch({ node, depth, onNavigate }: BranchProps) {
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
   const name = folderName(f);
   const path = folderPath(f);
+  const offline =
+    !f.present && (!f.localOnly || depth === 0)
+      ? t(f.localOnly ? "mailImport.localArchiveBadge" : "folders.offline")
+      : "";
+  const hint = offline ? `${path} · ${offline}` : path;
+  const hasChildren = children.length > 0;
+  const toggle = t(expanded ? "folders.collapse" : "folders.expand", { name });
+  const shape = hasChildren && expanded ? "folderOpen" : "folder";
+  const glyph = f.present || f.localOnly ? shape : "wifiOff";
+  const icon = <Icon name={glyph} size={14} />;
   const active =
     workspace.screen === "mail" &&
     mailStore.activeFolder === f.id &&
     !mailStore.activeLabelId &&
     !mailStore.searchQuery;
   const unread = countForFolder(mailStore.mails, f.id, mailStore.folderCounts);
+  const canDrop = (event: DragEvent) =>
+    f.selectable && event.dataTransfer.types.includes(messageType);
   function drop(event: DragEvent) {
     setOver(false);
-    if (!f.selectable || !event.dataTransfer.types.includes(messageType))
-      return;
+    if (!canDrop(event)) return;
     event.preventDefault();
     const id = event.dataTransfer.getData(messageType);
     if (!mailStore.mails.some((m) => m.id === id)) return;
@@ -48,14 +60,16 @@ export function FolderBranch({ node, depth, onNavigate }: BranchProps) {
     <>
       <div
         className={`folder-row${active ? " current" : ""}${over ? " drop" : ""}`}
-        style={{ paddingInlineStart: Math.min(5, depth) * 12 }}
+        style={{
+          paddingInlineStart: `calc(${Math.min(5, depth)} * var(--folder-step, 12px))`,
+        }}
         onContextMenu={(e) => {
           if (f.localOnly) return;
           e.preventDefault();
           setAnchor({ x: e.clientX, y: e.clientY });
         }}
         onDragOver={(e) => {
-          if (f.selectable && e.dataTransfer.types.includes(messageType)) {
+          if (canDrop(e)) {
             e.preventDefault();
             e.dataTransfer.dropEffect = "move";
             setOver(true);
@@ -67,48 +81,36 @@ export function FolderBranch({ node, depth, onNavigate }: BranchProps) {
         }}
         onDrop={drop}
       >
-        {children.length > 0 ? (
+        {hasChildren && (
+          <Tooltip label={toggle} placement="right">
+            <Button
+              variant="plain"
+              className="folder-expander"
+              aria-expanded={expanded}
+              aria-label={toggle}
+              onClick={() => setExpanded(!expanded)}
+            >
+              {icon}
+            </Button>
+          </Tooltip>
+        )}
+        <Tooltip label={hint} placement="right">
           <Button
             variant="plain"
-            className="folder-expander"
-            aria-expanded={expanded}
-            aria-label={t(expanded ? "folders.collapse" : "folders.expand", {
-              name,
-            })}
-            onClick={() => setExpanded(!expanded)}
+            className="folder-link"
+            aria-current={active ? "page" : undefined}
+            disabled={f.present && !f.selectable}
+            onClick={() => {
+              openFolder(f);
+              onNavigate?.();
+            }}
           >
-            <Icon name={expanded ? "chevronDown" : "chevronRight"} size={12} />
+            {!hasChildren && <span className="folder-glyph">{icon}</span>}
+            <span className="truncate">{depth ? name : path}</span>
+            {offline && <span className="folder-offline">{offline}</span>}
+            {unread > 0 && <span className="nav-count">{unread}</span>}
           </Button>
-        ) : (
-          <span className="folder-indent" />
-        )}
-        <Button
-          variant="plain"
-          className="folder-link"
-          aria-current={active ? "page" : undefined}
-          title={path}
-          disabled={f.present && !f.selectable}
-          onClick={() => {
-            openFolder(f);
-            onNavigate?.();
-          }}
-        >
-          <Icon
-            name={f.present || f.localOnly ? "folder" : "wifiOff"}
-            size={15}
-          />
-          <span className="truncate">{depth ? name : path}</span>
-          {!f.present && (!f.localOnly || depth === 0) && (
-            <span className="folder-offline">
-              {t(
-                f.localOnly
-                  ? "mailImport.localArchiveBadge"
-                  : "folders.offline",
-              )}
-            </span>
-          )}
-          {unread > 0 && <span className="nav-count">{unread}</span>}
-        </Button>
+        </Tooltip>
         {!f.localOnly && (
           <Button
             variant="plain"
@@ -116,8 +118,8 @@ export function FolderBranch({ node, depth, onNavigate }: BranchProps) {
             aria-label={t("folders.more", { name })}
             aria-haspopup="menu"
             onClick={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              setAnchor({ x: r.left, y: r.bottom });
+              const { left, bottom } = e.currentTarget.getBoundingClientRect();
+              setAnchor({ x: left, y: bottom });
             }}
           >
             <Icon name="more" size={15} />
@@ -173,7 +175,7 @@ export function FolderBranch({ node, depth, onNavigate }: BranchProps) {
               icon: "trash",
               label: t("folders.remove"),
               danger: true,
-              disabled: !f.selectable || children.length > 0,
+              disabled: !f.selectable || hasChildren,
               onSelect: () =>
                 workspace.setOverlay({
                   type: "manage-folder",

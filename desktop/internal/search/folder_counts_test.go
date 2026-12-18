@@ -36,6 +36,28 @@ func TestFolderCountsReadSummaryOnly(t *testing.T) {
 	}
 }
 
+func TestSidebarKeepsOtherFoldersVisibleWhenFiltering(t *testing.T) {
+	db := newLabelCountsDB(t)
+	execLabelCountsSQL(t, db, `INSERT INTO messages(id,account_id,thread_id,folder,sent_at,received_at,is_unread,is_starred) VALUES
+		('a-1','acc-a','th-a','imap:a',100,100,1,0),
+		('b-1','acc-b','th-b','imap:b',100,100,1,0),
+		('b-2','acc-b','th-b','imap:b',101,101,1,1),
+		('b-3','acc-b','th-b','imap:b',102,102,0,1),
+		('b-4','acc-b','th-b','inbox',103,103,1,1)`)
+	scoped, err := GetScopedCounts(db, "acc-a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if scoped.Counts["imap:a"] != 1 || scoped.Counts["imap:b"] != 0 || scoped.Counts["starred"] != 0 ||
+		len(scoped.OtherFolderUnread) != 1 || scoped.OtherFolderUnread["imap:b"] != 2 {
+		t.Fatalf("账户筛选和跨账户目录未读数混淆：%+v", scoped)
+	}
+	all, err := GetScopedCounts(db, "")
+	if err != nil || all.Counts["imap:b"] != 2 || len(all.OtherFolderUnread) != 0 {
+		t.Fatalf("全部账户的目录计数有误：%+v %v", all, err)
+	}
+}
+
 func TestFolderCountsAccumulateAcrossAccounts(t *testing.T) {
 	db := newLabelCountsDB(t)
 	execLabelCountsSQL(t, db, `UPDATE messages SET is_starred = 1;

@@ -1,8 +1,10 @@
 export const sidebarAccounts = {
+  expandAccountFolders: "Expand folders for {name}",
+  collapseAccountFolders: "Collapse folders for {name}",
+  newAccountFolder: "Create a folder in {name}",
   collapseAccountsAria: "Collapse email accounts list",
   expandAccountsAria: "Expand email accounts list",
   accountsHasIssueAria: "Some accounts have connection or auth issues",
-  filteredAccount: "Only {name}",
   clearAccountFilterAria: "Clear account filter and view all accounts",
   settings: "Settings",
   workspaceAccounts: "{count} accounts",

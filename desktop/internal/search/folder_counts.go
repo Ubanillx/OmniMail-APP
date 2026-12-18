@@ -19,6 +19,26 @@ func messageCountSQL(q MailSearchQuery, where string) string {
 	return "SELECT COUNT(*) FROM messages m" + where
 }
 
+// 侧栏可同时展开多个邮箱。自定义目录 ID 已包含账户身份，单独返回其余邮箱的未读数。
+func otherFolderUnread(db *sql.DB, accountID string) (map[string]int, error) {
+	rows, err := db.Query(`SELECT folder, total FROM mail_folder_counts
+		WHERE account_id <> ? AND is_unread = 1 AND folder GLOB 'imap:*'`, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	counts := make(map[string]int)
+	for rows.Next() {
+		var folder string
+		var total int
+		if err := rows.Scan(&folder, &total); err != nil {
+			return nil, err
+		}
+		counts[folder] += total
+	}
+	return counts, rows.Err()
+}
+
 // GetFolderCounts 只统计文件夹，供同步事件和系统角标使用。
 func GetFolderCounts(db *sql.DB, accountID string) (FolderCounts, error) {
 	out := FolderCounts{Counts: make(map[string]int), Totals: make(map[string]int), Labels: make(map[string]int)}
