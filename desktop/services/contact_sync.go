@@ -39,6 +39,7 @@ func (s *AccountService) refreshDirectory(sess *profilemgr.Session, id string) {
 }
 
 func AttachDirectorySync(contacts *ContactService, mail *AccountService) {
+	contacts.tokenMgr = mail.tokenMgr
 	mail.directory = &contacts.directory
 	contacts.mgr.RegisterHook(&contacts.directory)
 }

@@ -4,16 +4,20 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"omnimail/internal/contacts"
 	"omnimail/internal/contacts/enterprise"
+	"omnimail/internal/oauth"
 	"omnimail/internal/profilemgr"
 )
 
 type ContactService struct {
+	backupMu  sync.Mutex
+	tokenMgr  *oauth.TokenManager
 	directory directorySync
 	mgr       *profilemgr.Manager
 	app       *application.App
@@ -21,7 +25,7 @@ type ContactService struct {
 }
 
 func NewContactService(mgr *profilemgr.Manager) *ContactService {
-	return &ContactService{mgr: mgr, directory: directorySync{
+	return &ContactService{mgr: mgr, tokenMgr: oauth.NewTokenManager(), directory: directorySync{
 		jobs: make(map[directoryKey]*directoryJob), fetch: enterprise.FetchEADirectory,
 	}}
 }
