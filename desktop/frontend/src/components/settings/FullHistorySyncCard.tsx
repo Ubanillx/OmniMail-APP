@@ -90,10 +90,7 @@ export function FullHistorySyncCard({ accountId }: { accountId?: string }) {
                 <ProviderIcon provider={acc.provider} size={20} />
                 <div className="truncate">
                   <div className="full-sync-account-name truncate">{title}</div>
-                  <div
-                    className="full-sync-account-sub truncate"
-                    data-state={status}
-                  >
+                  <div className="full-sync-account-sub" data-state={status}>
                     {formatFullSyncStatusText(st, t)}
                   </div>
                 </div>
@@ -124,9 +121,11 @@ export function FullHistorySyncCard({ accountId }: { accountId?: string }) {
                       void fullSyncStore.startFullSync(acc.id, includeJunk)
                     }
                   >
-                    {status === "paused" || status === "error"
-                      ? t("fullSync.resumeBtn")
-                      : t("fullSync.startBtn")}
+                    {status === "error"
+                      ? t("common.retry")
+                      : status === "paused"
+                        ? t("fullSync.resumeBtn")
+                        : t("fullSync.startBtn")}
                   </Button>
                 )}
               </div>

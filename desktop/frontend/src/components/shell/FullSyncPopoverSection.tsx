@@ -55,10 +55,14 @@ export function FullSyncPopoverSection() {
                         ))
                   }
                 >
-                  {isRunning ? t("fullSync.pauseBtn") : t("fullSync.resumeBtn")}
+                  {isRunning
+                    ? t("fullSync.pauseBtn")
+                    : state?.state === "error"
+                      ? t("common.retry")
+                      : t("fullSync.resumeBtn")}
                 </Button>
               </div>
-              <div className="ssp-full-sync-sub truncate">
+              <div className="ssp-full-sync-sub" data-state={state?.state}>
                 {formatFullSyncStatusText(state, t)}
               </div>
               <div className="full-sync-progress-track" aria-hidden="true">

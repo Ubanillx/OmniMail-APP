@@ -42,10 +42,13 @@
   color: var(--text-ink);
 }
 .full-sync-account-sub {
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-size: 11.5px;
   color: var(--text-muted);
   margin-top: 1px;
 }
+.ssp-full-sync-sub[data-state="error"],
 .full-sync-account-sub[data-state="error"] {
   color: var(--status-warning);
 }
@@ -142,6 +145,7 @@
   background: var(--bg-selected);
 }
 .ssp-full-sync-sub {
+  overflow-wrap: anywhere;
   font-size: 11px;
   color: var(--text-muted);
 }

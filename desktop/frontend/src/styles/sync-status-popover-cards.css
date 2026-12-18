@@ -128,20 +128,6 @@
   gap: 10px;
   flex-wrap: wrap;
 }
-.ssp-card-hint {
-  font-size: 11px;
-  color: #92400e;
-  flex: 1 1 160px;
-}
-.ssp-card-hint[data-status="auth-expired"] {
-  color: #991b1b;
-}
-[data-theme="dark"] .ssp-card-hint {
-  color: #fcd34d;
-}
-[data-theme="dark"] .ssp-card-hint[data-status="auth-expired"] {
-  color: #fca5a5;
-}
 .ssp-btn-group {
   display: inline-flex;
   align-items: center;
