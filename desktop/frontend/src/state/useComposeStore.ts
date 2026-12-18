@@ -131,9 +131,12 @@ export function useComposeStore(
         );
         return;
       }
-      applyActiveDraft(buildBrowserReplyDraft(mail, mode, lockOriginal));
+      const self = accounts.find((account) => account.id === mail.accountId);
+      applyActiveDraft(
+        buildBrowserReplyDraft(mail, mode, lockOriginal, self?.email),
+      );
     },
-    [applyActiveDraft, flushPreviousDraft],
+    [accounts, applyActiveDraft, flushPreviousDraft],
   );
 
   const openSavedDraft = useCallback(

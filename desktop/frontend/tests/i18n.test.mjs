@@ -166,6 +166,7 @@ test("日期格式化、单复数、后端错误码与安全告警双语切换�
 });
 
 test("英文读信工具栏在 1440px/1728px 完整展示且窄屏逐级折叠不溢出", () => {
+    "reply-all",
   const desktop1440 = getReaderToolbarLayout(856, "en-US");
   assert.deepEqual(desktop1440.actions, [
     "reply",

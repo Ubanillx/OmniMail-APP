@@ -62,6 +62,7 @@ export const reader = {
   noSelectionTitle: "未选择邮件",
   noSelectionDesc: "在左侧列表点击任意邮件以查看正文、附件与会话记录。",
   reply: "回复",
+  replyAll: "回复所有",
   forward: "转发",
   archive: "归档",
   snooze: "稍后",

@@ -83,6 +83,7 @@ export function ReaderToolbar({
               variant="secondary"
               size="sm"
               key={act.id}
+              data-action={act.id}
               ref={isLabel ? labelBtnRef : undefined}
               aria-expanded={isLabel ? isOpen : undefined}
               className={`reader-act-btn${isOpen ? " is-label-open" : ""}`}

@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { LanguageCode } from "../../../types/settings.ts";
 
 export type ReaderActionId =
-  "reply" | "forward" | "archive" | "snooze" | "label";
+  "reply" | "reply-all" | "forward" | "archive" | "snooze" | "label";
 
 export interface ReaderToolbarLayout {
   actions: readonly ReaderActionId[];
@@ -14,7 +14,7 @@ export interface ReaderToolbarLayout {
 interface ToolbarLocaleSlots {
   icon: number;
   action: number;
-  actionWidths?: Record<ReaderActionId, number>;
+  actionWidths?: Partial<Record<ReaderActionId, number>>;
   count: number;
   itemGap: number;
   groupGap: number;
@@ -24,6 +24,7 @@ interface ToolbarLocaleSlots {
 const zhSlots: ToolbarLocaleSlots = {
   icon: 30,
   action: 64,
+  actionWidths: { "reply-all": 88 },
   count: 84,
   itemGap: 6,
   groupGap: 8,
@@ -34,6 +35,7 @@ const enSlots: ToolbarLocaleSlots = {
   action: 86,
   actionWidths: {
     reply: 70,
+    "reply-all": 94,
     forward: 86,
     archive: 82,
     snooze: 82,
@@ -48,6 +50,8 @@ function buildSlotStyles(s: ToolbarLocaleSlots): CSSProperties {
   return {
     "--reader-icon-width": `${s.icon}px`,
     "--reader-action-width": `${s.action}px`,
+    "--reader-reply-all-width":
+      String(s.actionWidths?.["reply-all"] ?? s.action) + "px",
     "--reader-count-width": `${s.count}px`,
     "--reader-item-gap": `${s.itemGap}px`,
     "--reader-group-gap": `${s.groupGap}px`,
@@ -72,7 +76,7 @@ const fallback: ReaderToolbarLayout = {
   showDelete: false,
 };
 
-const essentials = ["reply", "label"] as const;
+const essentials = ["reply", "reply-all", "label"] as const;
 const compact: ReaderToolbarLayout = {
   ...fallback,
   actions: essentials,
@@ -81,11 +85,11 @@ const compact: ReaderToolbarLayout = {
 };
 const regular: ReaderToolbarLayout = {
   ...compact,
-  actions: ["reply", "forward", "label"],
+  actions: ["reply", "reply-all", "forward", "label"],
 };
 const expanded: ReaderToolbarLayout = {
   ...regular,
-  actions: ["reply", "forward", "archive", "label"],
+  actions: ["reply", "reply-all", "forward", "archive", "label"],
 };
 
 export function getReaderToolbarRequiredWidth(
@@ -111,18 +115,19 @@ export function getReaderToolbarRequiredWidth(
 const tiers: ReaderToolbarLayout[] = [
   {
     ...expanded,
-    actions: ["reply", "forward", "archive", "snooze", "label"],
+    actions: ["reply", "reply-all", "forward", "archive", "snooze", "label"],
     showCount: true,
   },
   {
     ...expanded,
-    actions: ["reply", "forward", "archive", "snooze", "label"],
+    actions: ["reply", "reply-all", "forward", "archive", "snooze", "label"],
   },
   expanded,
   regular,
   compact,
   { ...fallback, actions: essentials, showDelete: true },
   { ...fallback, actions: essentials },
+  { ...fallback, actions: ["reply", "reply-all"] },
   { ...fallback, actions: ["reply"] },
 ];
 

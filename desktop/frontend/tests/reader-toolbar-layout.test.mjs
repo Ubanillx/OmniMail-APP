@@ -8,7 +8,7 @@ import {
 test("翻译与 AI 移入正文后，阅读工具栏利用腾出的宽度显示常用操作", () => {
   const narrow = getReaderToolbarLayout(480 - 2 * 18);
   assert.equal(narrow.density, "labels");
-  assert.deepEqual(narrow.actions, ["reply", "forward", "archive", "label"]);
+  assert.deepEqual(narrow.actions, ["reply", "reply-all", "forward", "label"]);
   assert.equal(narrow.showDelete, true);
 
   const medium = getReaderToolbarLayout(600 - 2 * 18);
@@ -16,15 +16,16 @@ test("翻译与 AI 移入正文后，阅读工具栏利用腾出的宽度显示�
   assert.equal(medium.showCount, false);
   assert.deepEqual(medium.actions, [
     "reply",
+    "reply-all",
     "forward",
     "archive",
-    "snooze",
     "label",
   ]);
 
   const wide = getReaderToolbarLayout(820);
   assert.deepEqual(wide.actions, [
     "reply",
+    "reply-all",
     "forward",
     "archive",
     "snooze",
@@ -35,7 +36,7 @@ test("翻译与 AI 移入正文后，阅读工具栏利用腾出的宽度显示�
 });
 
 test("收纳断点只在固定占位全部放得下时升级", () => {
-  for (const threshold of [140, 176, 212, 280, 350, 420, 490, 580]) {
+  for (const threshold of [140, 176, 212, 248, 374, 444, 514, 584, 674]) {
     const smaller = getReaderToolbarLayout(threshold - 0.1);
     const larger = getReaderToolbarLayout(threshold);
     assert.notEqual(smaller, larger);

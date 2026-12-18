@@ -73,6 +73,7 @@ export const reader = {
   noSelectionDesc:
     "Select any email on the left to read its thread, files, and headers.",
   reply: "Reply",
+  replyAll: "Reply all",
   forward: "Forward",
   archive: "Archive",
   snooze: "Snooze",

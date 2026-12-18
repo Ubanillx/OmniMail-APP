@@ -120,21 +120,12 @@ func populateReplyOrForwardDraft(db *sql.DB, settings config.AppSettings, origMa
 		var origTo, origCc []mailproto.EmailAddress
 		_ = json.Unmarshal([]byte(toJ), &origTo)
 		_ = json.Unmarshal([]byte(ccJ), &origCc)
-		toSet := []string{replyTarget}
-		for _, a := range origTo {
-			if !strings.EqualFold(a.Email, selfEmail) && a.Email != "" {
-				toSet = appendUniqueRecipient(toSet, formatAddrDisplay(a.Name, a.Email))
-			}
+		targets := mailproto.ParseAddressHeader(replyTarget, "")
+		if len(targets) == 0 {
+			targets = []mailproto.EmailAddress{{Name: senderName, Email: senderEmail}}
 		}
-		var ccSet []string
-		for _, a := range origCc {
-			if !strings.EqualFold(a.Email, selfEmail) && a.Email != "" {
-				ccSet = appendUniqueRecipient(ccSet, formatAddrDisplay(a.Name, a.Email))
-			}
-		}
-		draft.To = toSet
-		draft.Cc = ccSet
-		draft.ShowCcBcc = len(ccSet) > 0
+		draft.To, draft.Cc = replyAllRecipients(selfEmail, append(targets, origTo...), origCc)
+		draft.ShowCcBcc = len(draft.Cc) > 0
 	} else if mode == "forward" {
 		srcText := strings.TrimSpace(bodyText)
 		if srcText == "" {
@@ -150,4 +141,21 @@ func populateReplyOrForwardDraft(db *sql.DB, settings config.AppSettings, origMa
 		draft.Attachments = copyReadyAttachments(db, origMailID)
 	}
 	return nil
+}
+
+func replyAllRecipients(self string, to, cc []mailproto.EmailAddress) ([]string, []string) {
+	seen := map[string]bool{strings.ToLower(strings.TrimSpace(self)): true}
+	collect := func(addresses []mailproto.EmailAddress) []string {
+		result := []string{}
+		for _, addr := range addresses {
+			key := strings.ToLower(strings.TrimSpace(addr.Email))
+			if key == "" || seen[key] {
+				continue
+			}
+			seen[key] = true
+			result = append(result, formatAddrDisplay(addr.Name, addr.Email))
+		}
+		return result
+	}
+	return collect(to), collect(cc)
 }

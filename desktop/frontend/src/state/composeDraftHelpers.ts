@@ -1,3 +1,4 @@
+import { parseMailAddressDisplay } from "../utils/agentMailFormat";
 import {
   useEffect,
   type Dispatch,
@@ -125,7 +126,25 @@ export function buildBrowserReplyDraft(
   mail: MailItem,
   mode: "reply" | "reply-all" | "forward",
   lockOriginal: boolean,
+  selfEmail = "",
 ): ComposeDraftState {
+  const sender = mail.senderName
+    ? `${mail.senderName} <${mail.senderEmail}>`
+    : mail.senderEmail;
+  const seen = new Set([selfEmail.trim().toLowerCase()]);
+  const unique = (value: string) => {
+    const email = parseMailAddressDisplay(value).email.toLowerCase();
+    if (!email || seen.has(email)) return false;
+    seen.add(email);
+    return true;
+  };
+  const split = (value = "") =>
+    value.split(/[,;，；]/).map((item) => item.trim());
+  const to =
+    mode === "reply-all"
+      ? [sender, ...split(mail.recipients)].filter(unique)
+      : [sender];
+  const cc = mode === "reply-all" ? split(mail.cc).filter(unique) : [];
   const prefix = mode === "forward" ? "Fwd: " : "Re: ";
   const cleanSub = mail.subject.replace(/^(Re|Fwd):\s*/i, "");
   const bodyLines =
@@ -148,13 +167,10 @@ export function buildBrowserReplyDraft(
     minimized: false,
     accountId: mail.accountId,
     lockedAccount: lockOriginal,
-    to: mode === "forward" ? [] : [`${mail.senderName} <${mail.senderEmail}>`],
-    cc:
-      mode === "reply-all" && mail.cc
-        ? mail.cc.split(",").map((s) => s.trim())
-        : [],
+    to: mode === "forward" ? [] : to,
+    cc,
     bcc: [],
-    showCcBcc: mode === "reply-all",
+    showCcBcc: cc.length > 0,
     subject: `${prefix}${cleanSub}`,
     body: mode === "forward" ? quoted : "",
     attachments: [],

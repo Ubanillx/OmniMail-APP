@@ -142,16 +142,6 @@ func formatAddrDisplay(name, email string) string {
 	return fmt.Sprintf("%s <%s>", name, email)
 }
 
-func appendUniqueRecipient(list []string, item string) []string {
-	low := strings.ToLower(item)
-	for _, x := range list {
-		if strings.ToLower(x) == low {
-			return list
-		}
-	}
-	return append(list, item)
-}
-
 func stringsToEmailAddrs(items []string) []mailproto.EmailAddress {
 	out := make([]mailproto.EmailAddress, 0, len(items))
 	for _, s := range items {
