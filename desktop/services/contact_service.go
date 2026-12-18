@@ -16,6 +16,7 @@ import (
 )
 
 type ContactService struct {
+	auto      contactAutoSync
 	backupMu  sync.Mutex
 	tokenMgr  *oauth.TokenManager
 	directory directorySync

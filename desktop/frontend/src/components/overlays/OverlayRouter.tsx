@@ -7,6 +7,7 @@ import type { OverlayModal } from "../../types/ui";
 import { AiConsentModal } from "../ai/AiConsentModal";
 import { ScheduleSendModal } from "../compose/ScheduleSendModal";
 import { ContactGroupsModal } from "../contacts/groups/ContactGroupsModal";
+import { ContactBackupModal } from "../contacts/backup/ContactBackupModal";
 import { EnterpriseDirectoryModal } from "../contacts/enterprise/EnterpriseDirectoryModal";
 import { ContactEditModal } from "../contacts/ContactEditModal";
 import { DuplicateModal } from "../contacts/duplicates/DuplicateModal";
@@ -40,10 +41,8 @@ import { SnoozeModal } from "./SnoozeModal";
 import { ReplyReminderModal } from "../mail/followup/ReplyReminderModal";
 import { UpdateFlowModal } from "./UpdateFlowModal";
 
-function renderModal(
-  ov: Exclude<OverlayModal, { type: "none" }>,
-  closing: boolean,
-) {
+type ActiveOverlay = Exclude<OverlayModal, { type: "none" }>;
+function renderModal(ov: ActiveOverlay, closing: boolean) {
   if (isConnectSuiteOverlay(ov)) {
     return <ConnectSuiteOverlay overlay={ov} />;
   }
@@ -142,11 +141,13 @@ function renderModal(
     case "data-dir-migrate":
       return <DataDirMigrateModal />;
     case "contact-edit":
-      return <ContactEditModal contactId={ov.contactId} group={ov.group} />;
+      return <ContactEditModal {...ov} />;
     case "contact-groups":
       return <ContactGroupsModal group={ov.group} />;
+    case "contact-backup":
+      return <ContactBackupModal />;
     case "enterprise-directory":
-      return <EnterpriseDirectoryModal draftId={ov.draftId} field={ov.field} />;
+      return <EnterpriseDirectoryModal {...ov} />;
     case "contact-duplicates":
       return <DuplicateModal key={ov.mode} mode={ov.mode} />;
     case "danger-confirm":
@@ -173,8 +174,7 @@ export function OverlayRouter() {
   if (!rendered) return null;
   const isConnectSuite = isConnectSuiteOverlay(rendered);
   const rootKey = isConnectSuite ? "connect-suite" : rendered.type;
-  const stageDir =
-    isConnectSuite && rendered.type === "add-account" ? "back" : "fwd";
+  const stageDir = rendered.type === "add-account" ? "back" : "fwd";
 
   return (
     <div

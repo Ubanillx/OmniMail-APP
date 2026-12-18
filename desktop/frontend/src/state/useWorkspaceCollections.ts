@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { useGroupDirectory } from "./useGroupDirectory";
+import { useContactSyncEvents } from "./useContactSyncEvents";
 import { useProfileGuard } from "./useProfileGuard";
 import { useCloudFolders } from "./useCloudFolders";
 import { INITIAL_ACCOUNTS } from "../data/accounts";
@@ -148,6 +149,12 @@ export function useWorkspaceCollections() {
   const directory = useGroupDirectory(
     activeProfileId,
     Boolean(activeProfile?.locked),
+  );
+  useContactSyncEvents(
+    activeProfileId,
+    Boolean(activeProfile?.locked),
+    setContacts,
+    directory,
   );
   return {
     ...useCloudFolders(activeProfileId, accounts),

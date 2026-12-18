@@ -132,6 +132,7 @@ export type OverlayModal =
   | { type: "data-dir-migrate" }
   | { type: "contact-edit"; contactId?: string; group?: string }
   | { type: "contact-groups"; group?: string }
+  | { type: "contact-backup" }
   | {
       type: "enterprise-directory";
       draftId?: string;
