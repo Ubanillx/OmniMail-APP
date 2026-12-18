@@ -15,6 +15,7 @@ import { enterprise } from "./en/enterprise.ts";
 import { externalLink } from "./en/externalLink.ts";
 import { fullSync } from "./en/fullSync.ts";
 import { imageLightbox } from "./en/imageLightbox.ts";
+import { documentPreview } from "./en/documentPreview.ts";
 import { mailImport } from "./en/mailImport.ts";
 import { labelPopover } from "./en/labelPopover.ts";
 import { jmap, jmapErrors } from "./en/jmap.ts";
@@ -69,6 +70,7 @@ export const enUS = {
   security,
   externalLink,
   imageLightbox,
+  documentPreview,
   labels: labelPopover,
   translation: {
     ...translation,

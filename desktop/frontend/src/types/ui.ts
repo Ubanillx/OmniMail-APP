@@ -102,6 +102,8 @@ export type OverlayModal =
   | {
       type: "attachment-preview";
       attachment: AttachmentItem;
+      attachments: AttachmentItem[];
+      profileId: string;
       mailSubject: string;
     }
   | {

@@ -6,7 +6,10 @@ import type { AttachmentItem } from "../../../types/mail";
 import { mergeMailLightboxGallery } from "../reader/mailImageGallery";
 import { cancelImagePeek } from "../reader/imagePeek";
 
-export function useChatAttachmentPreview(attachments: AttachmentItem[]) {
+export function useChatAttachmentPreview(
+  attachments: AttachmentItem[],
+  mailSubject = "",
+) {
   const { workspace, toastStore } = useApp();
   const { t } = useI18n();
   const [pending, setPending] = useState("");
@@ -19,13 +22,23 @@ export function useChatAttachmentPreview(attachments: AttachmentItem[]) {
   );
   async function preview(att: AttachmentItem) {
     cancelImagePeek();
-    if (att.kind !== "image") return mailApi.openAttachment(att.id);
+    if (pending === att.id) return;
+    const id = ++request.current;
+    setPending("");
     if (att.status === "oversized") {
       workspace.setOverlay({ type: "attachment-transfer", mode: "oversized" });
       return;
     }
-    if (pending === att.id) return;
-    const id = ++request.current;
+    if (att.kind !== "image") {
+      workspace.setOverlay({
+        type: "attachment-preview",
+        profileId: workspace.activeProfileId,
+        attachment: att,
+        attachments,
+        mailSubject,
+      });
+      return;
+    }
     try {
       let ready = att;
       if (att.status !== "ready") {

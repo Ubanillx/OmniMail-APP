@@ -12,7 +12,10 @@ import { resolveAttachmentVisual } from "./chatVisualHelpers";
 export function ChatBubbleAttachments({ bubble }: { bubble: ChatBubble }) {
   const { t } = useI18n();
   const { toastStore } = useApp();
-  const { preview, pending } = useChatAttachmentPreview(bubble.attachments);
+  const { preview, pending } = useChatAttachmentPreview(
+    bubble.attachments,
+    bubble.subject,
+  );
 
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
   if (bubble.attachments.length === 0) return null;

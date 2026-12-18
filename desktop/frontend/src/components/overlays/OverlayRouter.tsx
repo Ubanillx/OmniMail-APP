@@ -103,8 +103,8 @@ function renderModal(
     case "attachment-preview":
       return (
         <AttachmentPreviewModal
-          attachment={ov.attachment}
-          mailSubject={ov.mailSubject}
+          key={ov.profileId + ":" + ov.attachment.id}
+          {...ov}
         />
       );
     case "image-lightbox":

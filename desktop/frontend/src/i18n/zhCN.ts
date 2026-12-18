@@ -15,6 +15,7 @@ import { enterprise } from "./zh/enterprise.ts";
 import { externalLink } from "./zh/externalLink.ts";
 import { fullSync } from "./zh/fullSync.ts";
 import { imageLightbox } from "./zh/imageLightbox.ts";
+import { documentPreview } from "./zh/documentPreview.ts";
 import { mailImport } from "./zh/mailImport.ts";
 import { labelPopover } from "./zh/labelPopover.ts";
 import { jmap, jmapErrors } from "./zh/jmap.ts";
@@ -68,6 +69,7 @@ export const zhCN = {
   security,
   externalLink,
   imageLightbox,
+  documentPreview,
   labels: labelPopover,
   translation: {
     ...translation,

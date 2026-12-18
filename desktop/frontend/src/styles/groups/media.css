@@ -6,3 +6,8 @@
 @import "../image-lightbox-motion.css";
 @import "../handshake.css";
 @import "../image-peek.css";
+@import "../documents/shell.css";
+@import "../documents/controls.css";
+@import "../documents/paper.css";
+@import "../documents/grid.css";
+@import "../documents/pdf.css";
