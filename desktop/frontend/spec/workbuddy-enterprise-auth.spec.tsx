@@ -134,7 +134,7 @@ it("识别本机已装 WorkBuddy 桌面端时展示清晰引导，并支持切�
   ].find((el) => el.textContent?.includes("企业专属域名 / 私有化部署"))!;
   expect(selfHostedOption).toBeTruthy();
   await act(async () => selfHostedOption.click());
-  expect(mocks.updateSettings).toHaveBeenCalledWith({
+  expect(mocks.updateSettings).toHaveBeenCalledWith("work", {
     agentCodebuddyAuthMode: "selfhosted",
   });
 
@@ -159,7 +159,7 @@ it("识别本机已装 WorkBuddy 桌面端时展示清晰引导，并支持切�
   ].find((b) => b.textContent?.includes("安装并扫码授权"))!;
   await act(async () => loginBtn.click());
 
-  expect(mocks.updateSettings).toHaveBeenCalledWith({
+  expect(mocks.updateSettings).toHaveBeenCalledWith("work", {
     agentCodebuddyAuthMode: "selfhosted",
     agentCodebuddyEndpoint: "https://corp.sso.copilot.tencent.com",
   });

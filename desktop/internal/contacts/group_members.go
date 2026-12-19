@@ -4,24 +4,31 @@ import (
 	"database/sql"
 	"encoding/json"
 	"slices"
+	"strings"
 	"time"
 
 	"omnimail/internal/apperr"
 )
 
 func groupMemberIDs(tx *sql.Tx, name string) ([]string, error) {
-	rows, err := tx.Query(`SELECT id FROM contacts WHERE EXISTS(SELECT 1 FROM json_each(groups_json) WHERE value=?)`, name)
+	rows, err := tx.Query(`SELECT id, groups_json FROM contacts ORDER BY rowid`)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	var ids []string
 	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
+		var id, raw string
+		if err := rows.Scan(&id, &raw); err != nil {
 			return nil, err
 		}
-		ids = append(ids, id)
+		var groups []string
+		if err := json.Unmarshal([]byte(raw), &groups); err != nil {
+			continue
+		}
+		if containsStr(groups, name) {
+			ids = append(ids, id)
+		}
 	}
 	return ids, rows.Err()
 }
@@ -50,12 +57,14 @@ func updateMembers(tx *sql.Tx, ids []string, source, target string) error {
 			return err
 		}
 		if source != "" {
-			if !slices.Contains(groups, source) {
+			if !containsStr(groups, source) {
 				return apperr.New(apperr.CodeInvalidInput, "成员已移出该分组，请刷新后重试")
 			}
-			groups = slices.DeleteFunc(groups, func(group string) bool { return group == source })
+			groups = slices.DeleteFunc(groups, func(group string) bool {
+				return strings.EqualFold(group, source)
+			})
 		}
-		if target != "" && !slices.Contains(groups, target) {
+		if target != "" && !containsStr(groups, target) {
 			groups = append(groups, target)
 		}
 		encoded, err := json.Marshal(groups)

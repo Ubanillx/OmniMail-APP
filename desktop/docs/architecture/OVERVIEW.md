@@ -8,9 +8,18 @@
 
 ### 企业通讯录
 
-`ContactService` 校验工作空间和邮箱，后台任务跟随空间打开和关闭。已配置的 263 邮箱通过账户代理和凭据库，沿用 263EA 员工账号协议获取可见名单。同一邮箱的并发请求共用一次同步。
+263 企业目录的自动、手动和账户接入联网刷新已封停：协议无法验证目标身份且使用固定密钥，刷新入口在读取凭据或拨号前返回停用错误，不再包含可调用的 263EA 网络实现。
 
-`internal/contacts/enterprise` 校验完整名单、邮箱身份和目录版本，再用一个事务更新 SQLite 中的 `enterprise_directory` 和 `enterprise_members`。写信联想查询本地目录，选人结果按最新草稿去重。详见[企业通讯录](../development/ENTERPRISE_DIRECTORY.md)。
+`internal/contacts/enterprise` 仍保留 `enterprise_directory` 与 `enterprise_members` 缓存结构，按工作空间和邮箱校验后读取本地名单、版本与更新时间。写信联想查询本地缓存并过滤拦截项，选人结果按最新草稿去重。桌面端目录界面跳过自动刷新、隐藏刷新按钮并持续展示停用说明，保留缓存名单、本机通讯录与分组来源。普通邮箱登录、收发和独立的 IMAP 通讯录同步不受影响。详见[企业通讯录](../development/ENTERPRISE_DIRECTORY.md)。
+
+### 工作空间隔离与桌面体验
+
+- 设置延迟保存（220ms）与主题过渡绑定发起空间：前端在定时器、过渡收尾和系统主题回调中核对活动空间并取消旧过渡，异步设置响应在发起和应用时携带空间 ID，旧空间的回调不会修改新空间设置、语言或主题；`ProfileService.UpdateAppSettings(profileID, patch)` 与 `ProfileManager.UpdateAppSettingsForProfile` 在写入前校验活动空间，切换空间后迟到的请求返回“活动空间已切换，请重新打开设置”，不串写新空间设置、外观或待保存补丁。
+- 顶栏提供界面语言快捷切换、浅色/暗色主题分段切换和设置入口；工作空间头像按空间颜色与徽标显示。图片灯箱支持多图缩略条、棋盘格/浅灰/纯黑底板切换与透明图自动底板推荐，保留缩放、平移、旋转、复制与保存。联系人列表与分组成员列表按固定行高窗口化渲染，支持滚动、跨窗口选择与全选。
+
+### 通讯录分组、vCard 与备份同步
+
+`internal/groupname` 与 `internal/contactval` 统一分组和邮箱校验：新输入严格校验（分组 1 至 80 字符、邮箱格式与长度、联系人字段无控制字符且限长），历史数据保留超长分组、异常邮箱、NUL 备注与超长字段，避免个别旧记录导致整本通讯录无法备份或同步；实际发信仍经 `mailproto` 严格收件人校验。SQLite v37 合并已执行 v25/v36 空间中的分组大小写别名并保留旧长分组、空组和成员关系；v38 将备用邮箱表重建为完整地址主键，恢复与同步按完整地址小写身份查找/更新/删除联系人和别名，避免 NUL 截断比较导致误合并或误删。vCard 导入限量 10 MiB 并逐卡校验，异常卡片跳过；导出仅在用户明确选择目标后写入且不受列表 500 人分页限制。备份与增量同步按 Unicode 大小写折叠匹配分组和成员增删，旧异常数据可完整往返且不会静默丢失成员关系。详见[企业通讯录](../development/ENTERPRISE_DIRECTORY.md)。
 
 ### 账户网络与代理
 
@@ -74,7 +83,7 @@ React 19 工作台 (src/services/backendClient.ts)
 - **Outlook 发件回退**：收件依旧使用 Exchange IMAP。收到 SMTP `535 5.7.139` 且备用 SMTP 未通过时，用有效委托 `Mail.Send` 的独立 Microsoft Graph 令牌发件；不能取得 Graph 权限时保留仅收件。SQLite v7 记录发件路径，OAuth 令牌统一在工作区凭据盒内加密保存，串行处理 Exchange/Graph 刷新令牌轮换。Graph 仅向微软官方端点提交出站 MIME；密送头仅在 Graph HTTPS 请求中生成，基础 MIME 和 SMTP 投递保持不变。请求体上限 4 MiB；提交结果不确定时不自动重发。
 - **空间级代理与 Gmail 发件回退**：`ProfileService` 校验并持久化三模式配置；`internal/sysproxy` 在切空间或保存后更新 IMAP、SMTP、OAuth 令牌请求、JMAP、AI、翻译和更新器的路由。自定义端点不接受明文账号密码，外部连接只经自定义代理，回环地址例外；未知邮箱域只预填服务器地址，不通过系统 DNS 执行 MX/SRV 发现。外部浏览器授权页遵循浏览器自己的网络设置。Gmail 的 HTTPS 兜底不绕过代理，也不因 SMTP 认证或证书错误降级；连接失败且尚未交付邮件时才换通道。SQLite v11 扩展 `accounts.send_mode`，保留 JMAP v10 数据与外键。Gmail API 上传现有 MIME 的副本，密送头仅加入出站请求，已发送副本由 Gmail 自动归档；上传后若未收到响应，不自动重发。
 - **JMAP**：`internal/jmap` 处理 Session、成批 RPC、Blob、Submission 和 SSE，复用系统代理与 TLS 指纹校验。`internal/accounts` 将 JMAP 凭据存入独立的加密槽，并绑定远端账户 ID；SQLite v10 为账户和邮件新增协议字段，保留 v8/v9 的 MCP 迁移。SSE 只触发同步，游标在入库成功后提交；过期时重新查询离线窗口并核对已缓存的旧邮件。不支持 SSE 的账户继续轮询。复用发件队列和 MIME，提交结果不明确时停止自动重发。
-- **日历与待办联动**：SQLite v24 为每个空间的 calendar_events 增加 completed_at。日历和待办共用时间区间查询与变更事件。完成和恢复以当前空间、账户 ID、日程 UID 定位，独立于邀请答复状态。详见[日历与待办](../product/calendar.md)。
+- **日历与待办联动**：SQLite v24 为每个空间的 calendar_events 增加 completed_at。日历和待办共用时间区间查询与变更事件。完成和恢复以当前空间、账户 ID、日程 UID 定位，独立于邀请答复状态。普通与重复日程完成后均不领取提醒，恢复后按原规则在到期窗口提醒；相同 UID 跨邮箱跳转按账户 ID 与 UID 精确匹配。详见[日历与待办](../product/calendar.md)。
 - **重复邀请与提醒**。SQLite v32 为 `calendar_events` 增加 `schedule_json`，保存日级及以上的重复规则和相对开始时间的显示提醒。桌面日历按窗口展开，全天日期用 UTC 零点存储，提醒按本机时区计算。`pending_invite_repairs` 登记升级前的候选邮件，后台分批或读信时从原件恢复，事务中复核账户、原件和邮件状态，复用邀请版本及组织者校验。
 - **本地日历与邀请**：SQLite v19 扩展 `calendar_events`、草稿邀请字段及范围索引，回填旧事件的原邮件关联，并兼容本地 Alpha 31 使用的早期日历 v18。IMAP/JMAP 共用 iCalendar 解析；同步先写邮件，提交后按 `(UID, account_id)` 应用版本更新、取消或受限回执。写信邀请的 MIME、发件任务和本地日程复用同一发件事务；AI 提取复用当前空间的隐私守卫及 BYOK 网关，候选与日历持久化分离。
 - **窗口与开屏**：先恢复普通窗口的位置和尺寸，再在 WebView 运行时就绪后恢复上次的最大化状态。`GetBootstrapState` 仅做 O(1) 卷可用空间探测（全目录体积递归统计延迟至显式调用 `GetStorageInfo`），配合 SQLite v21 `idx_msg_acc_size_cover` / `idx_att_msg_ready_size` 覆盖索引单次 `GROUP BY` 聚合与单账号按主键查询消除冷启动正文溢出页扫描；普通冷启动等待页面可见后播放开屏，并在满足最小品牌时长与首屏空间/账户/主列表真实水合就绪（含 4s 安全上限与未注水态骨架屏防误闪）后同步揭幕；显式静默启动和已运行窗口的托盘唤醒不重播。NSIS 全新安装时将组件页勾选的开机自启、静默驻留托盘及向导语言写入目标数据目录的初始 `preferences.json`（已有配置不覆盖），冷启动同步从 Windows `Run` 注册表识别 `--silent-tray` 参数；首次启动精简欢迎首屏仅确认外观主题、界面语言与单行协议留痕，避免与安装向导重复询问。

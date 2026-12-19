@@ -1,7 +1,7 @@
 package services
 
 import (
-	"context"
+	"errors"
 	"testing"
 
 	"omnimail/internal/apperr"
@@ -11,18 +11,16 @@ import (
 	"omnimail/internal/profilemgr"
 )
 
-func TestEnterpriseSyncAndDraft(t *testing.T) {
+func TestEnterpriseCachedDirectoryAndDraft(t *testing.T) {
 	svc, sess := directoryFixture(t)
 	mgr := svc.mgr
 	profile := sess.Meta.ID
-	svc.directory.fetch = func(context.Context, string, string, string) (enterprise.Snapshot, error) {
-		return directorySample(), nil
+	seedDirectory(t, sess, "business")
+	if _, err := svc.SyncEnterpriseDirectory("stale", "business", true); !errors.Is(err, enterprise.ErrChanged) {
+		t.Fatalf("允许向其他空间写入：%v", err)
 	}
-	if _, err := svc.SyncEnterpriseDirectory("stale", "business", true); err == nil {
-		t.Fatal("允许向其他空间写入")
-	}
-	if _, err := svc.SyncEnterpriseDirectory(profile, "business", false); err != nil {
-		t.Fatal(err)
+	if _, err := svc.SyncEnterpriseDirectory(profile, "business", false); !errors.Is(err, enterprise.ErrDirectoryDisabled) {
+		t.Fatalf("联网同步未封停：%v", err)
 	}
 	hits, err := svc.SuggestEnterpriseRecipients(profile, "business", "wm")
 	if err != nil || len(hits) != 1 {

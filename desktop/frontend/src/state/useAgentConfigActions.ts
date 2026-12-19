@@ -17,7 +17,10 @@ import type {
 export interface AgentConfigDeps {
   activeProfileId: string;
   settings: AppSettings;
-  applySettingsFromBackend: (patch: Partial<AppSettings>) => void;
+  applySettingsFromBackend: (
+    patch: Partial<AppSettings>,
+    profileId?: string,
+  ) => void;
   pushToast: (n: {
     tone: "info" | "success" | "warning" | "danger";
     title: string;
@@ -53,9 +56,9 @@ export function useAgentConfigActions(deps: AgentStoreDeps) {
 
   const persistPatch = useCallback(
     async (patch: Partial<AppSettings>, reprobe = false) => {
-      deps.applySettingsFromBackend(patch);
+      deps.applySettingsFromBackend(patch, deps.activeProfileId);
       try {
-        await profileApi.updateAppSettings(patch);
+        await profileApi.updateAppSettings(deps.activeProfileId, patch);
         if (reprobe) await refreshProbe();
         return true;
       } catch (err) {
@@ -92,10 +95,11 @@ export function useAgentConfigActions(deps: AgentStoreDeps) {
   );
 
   const pickKnowledgeDir = useCallback(async () => {
+    const profileId = deps.activeProfileId;
     try {
       const next = await agentApi.pickKnowledgeDirectory();
       setKbScan(next);
-      deps.applySettingsFromBackend({ agentKnowledgeDir: next.dir });
+      deps.applySettingsFromBackend({ agentKnowledgeDir: next.dir }, profileId);
     } catch (err) {
       warnErr(err);
     }

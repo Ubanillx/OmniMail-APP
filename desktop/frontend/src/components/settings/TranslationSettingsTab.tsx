@@ -57,14 +57,15 @@ export function TranslationSettingsTab({ onOpenAi }: { onOpenAi: () => void }) {
     );
 
   const save = async (patch: TranslationSettingsPatch) => {
+    const profileId = workspace.activeProfileId;
     setSaving(true);
     setError("");
     try {
-      const next = await profileApi.updateAppSettings(patch);
+      const next = await profileApi.updateAppSettings(profileId, patch);
       const persisted: TranslationSettingsPatch = { ...patch };
       if (patch.translationEndpoint !== undefined)
         persisted.translationEndpoint = next.translationEndpoint;
-      workspace.applySettingsFromBackend(persisted);
+      workspace.applySettingsFromBackend(persisted, profileId);
     } catch (err) {
       setError(parseBackendError(err).message || t("settings.transSaveFailed"));
     } finally {

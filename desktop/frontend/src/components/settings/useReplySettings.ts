@@ -31,6 +31,7 @@ export function useReplySettings() {
   };
   const save = async (next: AutoReplyConfig = ar) => {
     if (saveStatus === "loading") return;
+    const profileId = workspace.activeProfileId;
     const validAccount =
       next.accountId === "all" ||
       !next.accountId ||
@@ -49,7 +50,7 @@ export function useReplySettings() {
     setSaveStatus("loading");
     try {
       const result = await ruleApi.saveAutoReplyConfig(next);
-      workspace.applySettingsFromBackend({ autoReply: result });
+      workspace.applySettingsFromBackend({ autoReply: result }, profileId);
       if (saved.enabled !== result.enabled)
         workspace.setBannerMode(result.enabled ? "auto-reply" : "none");
       setDraft(undefined);

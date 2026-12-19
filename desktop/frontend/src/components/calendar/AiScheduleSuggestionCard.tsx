@@ -14,6 +14,7 @@ import { useAiScheduleController } from "./useAiScheduleController";
 
 export function AiScheduleSuggestionCard(props: {
   mailId: string;
+  accountId?: string;
   showIdleTrigger?: boolean;
 }) {
   const { workspace } = useApp();
@@ -27,13 +28,15 @@ export function AiScheduleSuggestionCard(props: {
 
 function ScheduleSuggestion({
   mailId,
+  accountId,
   showIdleTrigger = true,
 }: {
   mailId: string;
+  accountId?: string;
   showIdleTrigger?: boolean;
 }) {
   const { t } = useI18n();
-  const ctrl = useAiScheduleController(mailId);
+  const ctrl = useAiScheduleController(mailId, accountId);
   if (!ctrl.enabled) return null;
 
   const { suggestion, event, extracting, acting, editing, conflict } = ctrl;

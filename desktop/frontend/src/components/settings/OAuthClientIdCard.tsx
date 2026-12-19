@@ -18,16 +18,20 @@ export function OAuthClientIdCard() {
   const [saving, setSaving] = useState(false);
 
   const handleSave = async () => {
+    const profileId = workspace.activeProfileId;
     setSaving(true);
     try {
-      const next = await profileApi.updateAppSettings({
+      const next = await profileApi.updateAppSettings(profileId, {
         oauthOutlookClientId: outlookClientId.trim(),
         oauthGoogleClientId: googleClientId.trim(),
       });
-      workspace.updateSettings({
-        oauthOutlookClientId: next.oauthOutlookClientId ?? "",
-        oauthGoogleClientId: next.oauthGoogleClientId ?? "",
-      });
+      workspace.updateSettings(
+        {
+          oauthOutlookClientId: next.oauthOutlookClientId ?? "",
+          oauthGoogleClientId: next.oauthGoogleClientId ?? "",
+        },
+        profileId,
+      );
       toastStore.pushToast({
         tone: "success",
         title: t("settings.oauthSavedToast"),

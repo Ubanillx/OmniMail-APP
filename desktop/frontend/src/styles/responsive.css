@@ -4,6 +4,10 @@
     grid-template-columns: auto minmax(180px, 1fr) auto;
   }
 
+  .topbar-lang-btn {
+    display: none;
+  }
+
   .mail-list-pane {
     width: 248px;
     min-width: 248px;

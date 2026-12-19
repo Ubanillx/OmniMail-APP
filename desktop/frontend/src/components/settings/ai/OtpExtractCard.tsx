@@ -42,7 +42,8 @@ export function OtpExtractCard() {
   };
   const save = (patch: Partial<OtpSettings> & { apiToken?: string }) =>
     run(async () => {
-      workspace.applySettingsFromBackend(await otpApi.save(patch));
+      const profileId = workspace.activeProfileId;
+      workspace.applySettingsFromBackend(await otpApi.save(patch), profileId);
       return t("otp.saved");
     });
 
@@ -152,7 +153,11 @@ export function OtpExtractCard() {
           }}
           onClear={() =>
             run(async () => {
-              workspace.applySettingsFromBackend(await otpApi.clear());
+              const profileId = workspace.activeProfileId;
+              workspace.applySettingsFromBackend(
+                await otpApi.clear(),
+                profileId,
+              );
               return t("otp.saved");
             })
           }

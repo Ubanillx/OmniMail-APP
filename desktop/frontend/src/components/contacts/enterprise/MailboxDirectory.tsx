@@ -100,6 +100,7 @@ export function MailboxDirectory({
       )}
       <DirectoryToolbar
         local={source !== "enterprise"}
+        disabled={remote.disabled}
         query={query}
         setQuery={setQuery}
         busy={remote.busy}

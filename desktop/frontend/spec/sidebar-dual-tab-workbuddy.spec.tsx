@@ -121,7 +121,7 @@ it("旧空间的 Omni 配置直接打开首选智能体，设置页切换后实�
   expect(sidebar.querySelector("[role=combobox]")?.textContent).toBe(
     "WorkBuddy",
   );
-  expect(mocks.updateSettings).toHaveBeenCalledWith({
+  expect(mocks.updateSettings).toHaveBeenCalledWith("work", {
     agentActiveEngine: "codebuddy",
     agentDefaultCliEngine: "codebuddy",
   });

@@ -4,15 +4,14 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
-	"net/mail"
 	"strings"
-	"unicode"
-	"unicode/utf8"
 
 	"omnimail/internal/apperr"
+	"omnimail/internal/contactval"
+	"omnimail/internal/groupname"
 )
 
-const MaxBytes = 8 << 20
+const MaxBytes = contactval.MaxStoredBytes
 
 var invalid = apperr.New(apperr.CodeInvalidInput, "通讯录备份格式有误或已损坏")
 var tooLarge = apperr.New(apperr.CodeInvalidInput, "通讯录备份超过 8 MB 或人数过多")
@@ -43,12 +42,9 @@ type Summary struct {
 	Added    int `json:"added"`
 }
 
+// validAddress 兼容旧版本已写入的异常地址，避免整本通讯录无法备份或同步。
 func validAddress(s string) bool {
-	if len(s) > 254 || s != strings.ToLower(s) || strings.ContainsAny(s, "<>;，；,\"\\\r\n\t ") {
-		return false
-	}
-	addr, err := mail.ParseAddress(s)
-	return err == nil && addr.Name == "" && addr.Address == s
+	return contactval.ValidStoredAddress(s)
 }
 
 func (s snapshot) check() error {
@@ -58,20 +54,22 @@ func (s snapshot) check() error {
 	if len(s.Groups) > 10000 || len(s.People) > 50000 {
 		return tooLarge
 	}
-	groups := make(map[string]bool)
+	groups := make([]string, 0, len(s.Groups))
+	seenGroup := make(map[string]bool, len(s.Groups))
 	for _, name := range s.Groups {
-		if strings.TrimSpace(name) == "" || utf8.RuneCountInString(name) > 80 || strings.IndexFunc(name, unicode.IsControl) >= 0 || groups[name] {
+		if !groupname.ValidStored(name) || seenGroup[name] {
 			return invalid
 		}
-		groups[name] = true
+		seenGroup[name] = true
+		groups = append(groups, name)
 	}
 	seen := make(map[string]bool)
 	for _, p := range s.People {
-		if len(p.Note) > 1<<20 || len(p.Groups) > len(groups) || len(p.Aliases) > 10000 {
+		if !contactval.ValidStoredText(p.Note) || len(p.Groups) > 10000 || len(p.Aliases) > 10000 {
 			return invalid
 		}
 		for _, v := range []string{p.Name, p.Company, p.Title, p.Phone} {
-			if len(v) > 8192 || strings.ContainsRune(v, 0) {
+			if !contactval.ValidStoredText(v) {
 				return invalid
 			}
 		}
@@ -82,7 +80,7 @@ func (s snapshot) check() error {
 			seen[addr] = true
 		}
 		for _, g := range p.Groups {
-			if !groups[g] {
+			if groupname.Index(groups, g) < 0 {
 				return invalid
 			}
 		}
@@ -106,7 +104,7 @@ func readSnapshot(ctx context.Context, db *sql.DB) (snapshot, error) {
 
 func snapshotInTx(ctx context.Context, tx *sql.Tx) (snapshot, error) {
 	s := snapshot{Version: 1}
-	known := map[string]bool{}
+	existing := []string{}
 	groups, err := tx.QueryContext(ctx, "SELECT name FROM contact_groups ORDER BY rowid")
 	if err != nil {
 		return s, err
@@ -117,19 +115,20 @@ func snapshotInTx(ctx context.Context, tx *sql.Tx) (snapshot, error) {
 		if err = groups.Scan(&name); err != nil {
 			return s, err
 		}
-		known[name] = true
-		s.Groups = append(s.Groups, name)
+		existing = append(existing, name)
 	}
 	if err = groups.Err(); err != nil {
 		return s, err
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT name,lower(email),company,title,phone,note,is_vip,is_blocked,groups_json,user_edited=0,
- (SELECT json_group_array(lower(a.email)) FROM contact_aliases a WHERE a.contact_id=c.id)
+	rows, err := tx.QueryContext(ctx, `SELECT name,email,company,title,phone,note,is_vip,is_blocked,groups_json,user_edited=0,
+ (SELECT json_group_array(a.email) FROM contact_aliases a WHERE a.contact_id=c.id)
  FROM contacts c ORDER BY c.id LIMIT 50001`)
 	if err != nil {
 		return s, err
 	}
 	defer rows.Close()
+	all := append([]string{}, existing...)
+	people := []person{}
 	total := 0
 	for rows.Next() {
 		var p person
@@ -141,19 +140,43 @@ func snapshotInTx(ctx context.Context, tx *sql.Tx) (snapshot, error) {
 		if total > MaxBytes {
 			return s, tooLarge
 		}
-		if json.Unmarshal([]byte(names), &p.Groups) != nil || json.Unmarshal([]byte(aliases), &p.Aliases) != nil {
+		if json.Unmarshal([]byte(names), &p.Groups) != nil {
+			p.Groups = nil
+		}
+		if json.Unmarshal([]byte(aliases), &p.Aliases) != nil {
 			return s, invalid
 		}
-		for _, name := range p.Groups {
-			if !known[name] {
-				known[name] = true
-				s.Groups = append(s.Groups, name)
-			}
+		p.Email = strings.ToLower(p.Email)
+		for i := range p.Aliases {
+			p.Aliases[i] = strings.ToLower(p.Aliases[i])
 		}
-		s.People = append(s.People, p)
+		all = append(all, p.Groups...)
+		people = append(people, p)
 	}
 	if err = rows.Err(); err != nil {
 		return s, err
 	}
+	canonical := groupname.Dedupe(all)
+	s.Groups = canonical
+	for _, p := range people {
+		next := []string{}
+		for _, raw := range p.Groups {
+			name, ok := groupname.Resolve(canonical, raw)
+			if !ok || groupname.Index(next, name) >= 0 {
+				continue
+			}
+			next = append(next, name)
+		}
+		p.Groups = next
+		s.People = append(s.People, p)
+	}
 	return s, nil
+}
+
+func decodeStoredGroups(raw string) []string {
+	var groups []string
+	if err := json.Unmarshal([]byte(raw), &groups); err != nil {
+		return nil
+	}
+	return groups
 }

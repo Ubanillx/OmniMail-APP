@@ -37,13 +37,17 @@ export function PrivacyTab({ openOtp }: { openOtp: () => void }) {
   };
 
   async function saveImagePolicy(blockRemoteImages: boolean) {
+    const profileId = workspace.activeProfileId;
     setSavingImagePolicy(true);
     try {
       // 先持久化再刷新阅读器，否则正文可能按旧策略从后端取回。
-      const saved = await profileApi.updateAppSettings({ blockRemoteImages });
-      workspace.applySettingsFromBackend({
-        blockRemoteImages: saved.blockRemoteImages,
+      const saved = await profileApi.updateAppSettings(profileId, {
+        blockRemoteImages,
       });
+      workspace.applySettingsFromBackend(
+        { blockRemoteImages: saved.blockRemoteImages },
+        profileId,
+      );
     } catch {
       toastStore.pushToast({
         tone: "danger",

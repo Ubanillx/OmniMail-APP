@@ -3,7 +3,8 @@ package backup
 import (
 	"maps"
 	"slices"
-	"strings"
+
+	"omnimail/internal/groupname"
 )
 
 // 按主邮箱与分组名跨设备匹配。本地数据库的行标识、邮件计数与来源账号不参与同步。
@@ -24,11 +25,21 @@ func (b book) clone() book {
 
 func index(s snapshot) book {
 	b := emptyBook()
-	for _, g := range s.Groups {
+	for _, g := range groupname.Dedupe(s.Groups) {
 		b.Groups[g] = true
 	}
 	for _, p := range s.People {
-		p.Groups = sorted(p.Groups)
+		groups := []string{}
+		for _, name := range p.Groups {
+			g := matchingName(b.Groups, name)
+			if g == "" {
+				g = groupname.Canonical(name)
+			}
+			if groupname.Index(groups, g) < 0 {
+				groups = append(groups, g)
+			}
+		}
+		p.Groups = sorted(groups)
 		p.Aliases = sorted(p.Aliases)
 		b.People[p.Email] = p
 	}
@@ -103,16 +114,4 @@ func (b book) check() error {
 		s.People = append(s.People, p)
 	}
 	return s.check()
-}
-
-func matchingName(groups map[string]bool, name string) string {
-	if groups[name] {
-		return name
-	}
-	for g := range groups {
-		if strings.EqualFold(name, g) {
-			return g
-		}
-	}
-	return ""
 }

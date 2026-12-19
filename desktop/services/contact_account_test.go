@@ -1,13 +1,11 @@
 package services
 
 import (
-	"context"
 	"errors"
-	"sync/atomic"
 	"testing"
-	"time"
 
 	"omnimail/internal/accounts"
+	"omnimail/internal/config"
 	"omnimail/internal/contacts/enterprise"
 	"omnimail/internal/events"
 	"omnimail/internal/profilemgr"
@@ -38,95 +36,78 @@ func directorySample() enterprise.Snapshot {
 	return enterprise.Snapshot{Members: []enterprise.Member{{Name: "王明", Email: "designer@example.test", Department: "公司 / 设计部"}}}
 }
 
-func TestExistingMailboxAutomaticDirectory(t *testing.T) {
-	svc, sess := directoryFixture(t)
-	var calls atomic.Int32
-	svc.directory.fetch = func(ctx context.Context, addr, email, secret string) (enterprise.Snapshot, error) {
-		calls.Add(1)
-		if addr != "ea.263.net:443" || email != "business@example.test" || secret != "fixture-business" {
-			return enterprise.Snapshot{}, enterprise.ErrEAAuth
-		}
-		return directorySample(), nil
+func seedDirectory(t *testing.T, sess *profilemgr.Session, id string) {
+	t.Helper()
+	mailbox, err := enterprise.LookupMailbox(sess.Ctx, sess.DB, id)
+	if err != nil {
+		t.Fatal(err)
 	}
+	if err := enterprise.Replace(sess.Ctx, sess.DB, mailbox, directorySample()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestDirectorySyncDisabledKeepsCacheAndDoesNotReadCredentials(t *testing.T) {
+	svc, sess := directoryFixture(t)
+	seedDirectory(t, sess, "business")
+	profile := sess.Meta.ID
 	if _, err := sess.DB.Exec(`UPDATE accounts SET imap_host='imap.263.net.example.test' WHERE id='first'`); err != nil {
 		t.Fatal(err)
 	}
-	svc.mgr.RegisterHook(&svc.directory)
-	profile := sess.Meta.ID
-	deadline := time.Now().Add(5 * time.Second)
-	for {
-		state, err := svc.GetEnterpriseDirectory(profile, "business")
-		if err != nil {
-			t.Fatal(err)
+	// 凭据库置空后调用所有入口：若读取凭据会直接 panic。
+	vault := sess.Vault
+	sess.Vault = nil
+	defer func() { sess.Vault = vault }()
+	svc.directory.OnSessionOpened(sess)
+	svc.directory.OnSettingsChanged(sess, config.AppSettings{})
+	for _, force := range []bool{false, true} {
+		if _, err := svc.SyncEnterpriseDirectory(profile, "business", force); !errors.Is(err, enterprise.ErrDirectoryDisabled) {
+			t.Fatalf("手动刷新未封停：%v", err)
 		}
-		if state.Revision == 1 && len(state.Members) == 1 {
-			break
-		}
-		if time.Now().After(deadline) {
-			t.Fatal("打开空间后未自动更新目录")
-		}
-		time.Sleep(10 * time.Millisecond)
 	}
-	if _, err := svc.SyncEnterpriseDirectory(profile, "business", false); err != nil {
-		t.Fatal(err)
-	}
+	mail := &AccountService{directory: &svc.directory}
+	mail.refreshDirectory(sess, "business")
 	for _, id := range []string{"first", "missing"} {
 		if _, err := svc.SyncEnterpriseDirectory(profile, id, true); !errors.Is(err, enterprise.ErrAccount) {
-			t.Fatal("访问了无效或非 263 邮箱", err)
+			t.Fatalf("无效邮箱未返回账户错误：%v", err)
 		}
 	}
-	if calls.Load() != 1 {
-		t.Fatal("重复请求或访问了其他邮箱")
-	}
-}
-
-func TestDirectoryRetainsCacheOnError(t *testing.T) {
-	svc, sess := directoryFixture(t)
-	attempts := 0
-	svc.directory.fetch = func(context.Context, string, string, string) (enterprise.Snapshot, error) {
-		attempts++
-		if attempts == 1 {
-			return directorySample(), nil
-		}
-		return enterprise.Snapshot{}, enterprise.ErrEAAuth
-	}
-	profile := sess.Meta.ID
-	if _, err := svc.SyncEnterpriseDirectory(profile, "business", false); err != nil {
-		t.Fatal(err)
-	}
-	for _, force := range []bool{true, false, false} {
-		if _, err := svc.SyncEnterpriseDirectory(profile, "business", force); !errors.Is(err, enterprise.ErrEAAuth) {
-			t.Fatal(err)
-		}
+	if _, err := svc.SyncEnterpriseDirectory("stale", "business", true); !errors.Is(err, enterprise.ErrChanged) {
+		t.Fatalf("跨空间刷新未拒绝：%v", err)
 	}
 	state, err := svc.GetEnterpriseDirectory(profile, "business")
-	if err != nil || state.Revision != 1 || len(state.Members) != 1 || attempts != 2 {
-		t.Fatal("失败后旧目录丢失或连续重试", err)
+	if err != nil || state.Revision != 1 || len(state.Members) != 1 || state.Members[0].Email != "designer@example.test" {
+		t.Fatalf("本地目录缓存丢失：%+v %v", state, err)
+	}
+	hits, err := svc.SuggestEnterpriseRecipients(profile, "business", "wm")
+	if err != nil || len(hits) != 1 || hits[0].Email != "designer@example.test" {
+		t.Fatalf("本地目录联想失效：%+v %v", hits, err)
 	}
 }
 
-func TestDirectoryCancelOnSwitch(t *testing.T) {
+func TestDirectoryAttachKeepsContactSyncAndMailLogin(t *testing.T) {
 	svc, sess := directoryFixture(t)
-	started := make(chan struct{})
-	stopped := make(chan error, 1)
-	svc.directory.fetch = func(ctx context.Context, addr, email, secret string) (enterprise.Snapshot, error) {
-		close(started)
-		<-ctx.Done()
-		return directorySample(), nil
+	mail := &AccountService{mgr: svc.mgr, tokenMgr: svc.tokenMgr}
+	AttachDirectorySync(svc, mail)
+	if mail.directory == nil || svc.auto.exchange == nil || svc.tokenMgr == nil {
+		t.Fatal("联系人同步或凭据管理器未接入")
 	}
-	go func() { _, err := svc.SyncEnterpriseDirectory(sess.Meta.ID, "business", false); stopped <- err }()
-	select {
-	case <-started:
-	case <-time.After(5 * time.Second):
-		t.Fatal("未启动刷新")
+	vault := sess.Vault
+	sess.Vault = nil
+	defer func() { sess.Vault = vault }()
+	mail.refreshDirectory(sess, "business")
+	svc.directory.OnSessionOpened(sess)
+	state, err := svc.GetEnterpriseDirectory(sess.Meta.ID, "business")
+	if err != nil || state.Revision != 0 || len(state.Members) != 0 {
+		t.Fatalf("账户接入刷新仍写入了目录：%+v %v", state, err)
 	}
-	svc.mgr.Close()
-	select {
-	case err := <-stopped:
-		if err == nil {
-			t.Fatal("关闭后写入目录")
-		}
-	case <-time.After(5 * time.Second):
-		t.Fatal("关闭后仍在等待响应")
+	// 普通邮箱账号仍保留，独立联系人同步状态可正常读取。
+	list, err := accounts.List(sess.DB, vault)
+	if err != nil || len(list) != 2 {
+		t.Fatalf("普通邮箱账号受影响：%d %v", len(list), err)
+	}
+	status, err := svc.GetContactSync(sess.Meta.ID)
+	if err != nil || status.AccountID != "" || status.Busy {
+		t.Fatalf("独立联系人同步状态异常：%+v %v", status, err)
 	}
 }

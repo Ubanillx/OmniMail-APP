@@ -1,34 +1,31 @@
 package services
 
 import (
-	"fmt"
+	"io"
 	"os"
-	"path/filepath"
 	"sync"
-	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
+	"omnimail/internal/apperr"
 	"omnimail/internal/contacts"
-	"omnimail/internal/contacts/enterprise"
 	"omnimail/internal/oauth"
 	"omnimail/internal/profilemgr"
 )
 
 type ContactService struct {
-	auto      contactAutoSync
-	backupMu  sync.Mutex
-	tokenMgr  *oauth.TokenManager
-	directory directorySync
-	mgr       *profilemgr.Manager
-	app       *application.App
-	win       *application.WebviewWindow
+	auto         contactAutoSync
+	backupMu     sync.Mutex
+	tokenMgr     *oauth.TokenManager
+	directory    directorySync
+	mgr          *profilemgr.Manager
+	app          *application.App
+	win          *application.WebviewWindow
+	exportTarget func(defaultName string) (string, error)
 }
 
 func NewContactService(mgr *profilemgr.Manager) *ContactService {
-	return &ContactService{mgr: mgr, tokenMgr: oauth.NewTokenManager(), directory: directorySync{
-		jobs: make(map[directoryKey]*directoryJob), fetch: enterprise.FetchEADirectory,
-	}}
+	return &ContactService{mgr: mgr, tokenMgr: oauth.NewTokenManager(), directory: directorySync{}}
 }
 
 func AttachContactRuntime(s *ContactService, app *application.App, win *application.WebviewWindow) {
@@ -107,7 +104,7 @@ func (s *ContactService) importContacts(profileID, group string) (contacts.VCard
 	if chosen == "" {
 		return contacts.VCardImportResult{}, nil
 	}
-	raw, rErr := os.ReadFile(chosen)
+	raw, rErr := readVCardFile(chosen)
 	if rErr != nil {
 		return contacts.VCardImportResult{}, rErr
 	}
@@ -122,33 +119,20 @@ func (s *ContactService) importContacts(profileID, group string) (contacts.VCard
 	return res, iErr
 }
 
-func (s *ContactService) ExportVCard(contactIDs []string) (string, error) {
-	sess, err := s.mgr.ActiveSession()
+func readVCardFile(path string) ([]byte, error) {
+	file, err := os.Open(path)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-	content, err := contacts.ExportVCardContent(sess.DB, contactIDs)
+	defer file.Close()
+	raw, err := io.ReadAll(io.LimitReader(file, contacts.MaxVCardImportBytes+1))
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-	defaultName := fmt.Sprintf("contacts-%s.vcf", time.Now().Format("20060102"))
-	var target string
-	if s.app != nil {
-		dlg := s.app.Dialog.SaveFile().SetFilename(defaultName).AddFilter("vCard 文件", "*.vcf")
-		if s.win != nil {
-			dlg.AttachToWindow(s.win)
-		}
-		target, _ = dlg.PromptForSingleSelection()
+	if len(raw) > contacts.MaxVCardImportBytes {
+		return nil, apperr.New(apperr.CodeInvalidInput, "vCard 文件过大，请拆分后导入")
 	}
-	if target == "" {
-		expDir := filepath.Join(sess.ProfileDir, "exports")
-		_ = os.MkdirAll(expDir, 0o700)
-		target = filepath.Join(expDir, defaultName)
-	}
-	if err := os.WriteFile(target, []byte(content), 0o600); err != nil {
-		return "", err
-	}
-	return target, nil
+	return raw, nil
 }
 
 func (s *ContactService) ListBlacklist() ([]contacts.BlacklistEntryDTO, error) {

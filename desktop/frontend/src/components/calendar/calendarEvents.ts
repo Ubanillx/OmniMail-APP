@@ -18,6 +18,38 @@ export function eventKey(
     : seriesKey(event);
 }
 
+// 目标同时带账户与 UID 时只匹配同一账户，避免相同 UID 跨账户误选。
+export function resolveCalendarActive(
+  matches: CalendarEvent[],
+  selectedKey: string,
+  target?: { uid: string; accountId?: string },
+  dayMatches?: CalendarEvent[],
+) {
+  if (selectedKey) {
+    const picked = matches.find((ev) => eventKey(ev) === selectedKey);
+    if (picked) return picked;
+  }
+  if (target?.uid) {
+    if (target.accountId) {
+      const inDay = dayMatches?.find(
+        (ev) => ev.accountId === target.accountId && ev.uid === target.uid,
+      );
+      return (
+        inDay ??
+        matches.find(
+          (ev) => ev.accountId === target.accountId && ev.uid === target.uid,
+        )
+      );
+    }
+    return (
+      dayMatches?.find((ev) => ev.uid === target.uid) ??
+      matches.find((ev) => ev.uid === target.uid) ??
+      matches[0]
+    );
+  }
+  return matches[0];
+}
+
 export function pendingInvites(items: CalendarEvent[]) {
   const seen = new Set<string>();
   return items.filter((event) => {

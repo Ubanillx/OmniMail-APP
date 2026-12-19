@@ -22,6 +22,8 @@ var (
 	ErrLimit   = errors.New("企业通讯录最多 8 MB、10000 条记录")
 	ErrChanged = errors.New("企业通讯录已更新，请重新打开后再试")
 	ErrAccount = errors.New("请选择当前工作空间的 263 邮箱")
+	// ErrDirectoryDisabled 表示 263 企业通讯录联网同步已封停，仅保留本地缓存查询。
+	ErrDirectoryDisabled = errors.New("为保护账号凭据，263 企业通讯录联网同步已停用；已缓存的本地目录仍可查看。")
 )
 
 type Member struct {

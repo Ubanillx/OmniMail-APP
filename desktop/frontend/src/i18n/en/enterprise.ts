@@ -71,6 +71,9 @@ export const enterprise = {
   newDraft: "Compose",
   stale: "The mailbox or draft changed. Reopen the directory.",
   failed: "Sync failed. Try again later.",
+  disabledNotice:
+    "Online 263 company directory sync is disabled to protect account credentials. Cached local entries remain available.",
+  disabledEmpty: "Online sync is disabled and no cached members are available",
   cached: "Showing the last saved directory.",
   writeFailed: "Couldn’t create a draft. Check the sending account.",
   already: "Already added",

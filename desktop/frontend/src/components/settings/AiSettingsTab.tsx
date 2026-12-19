@@ -37,11 +37,12 @@ export function AiSettingsTab({
   const [saving, setSaving] = useState(false);
 
   const savePrivacy = async (patch: Partial<AppSettings>) => {
+    const profileId = workspace.activeProfileId;
     setSaving(true);
     try {
       // 后端确认保存后再改变提示，避免开关与真正发送范围不一致。
-      await profileApi.updateAppSettings(patch);
-      workspace.applySettingsFromBackend(patch);
+      await profileApi.updateAppSettings(profileId, patch);
+      workspace.applySettingsFromBackend(patch, profileId);
     } catch {
       toastStore.pushToast({
         tone: "warning",

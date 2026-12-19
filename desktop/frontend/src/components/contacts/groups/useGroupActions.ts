@@ -8,6 +8,7 @@ import {
   type GroupChange,
 } from "../../../services/contactGroups";
 import { isWailsDesktop } from "../../../state/storageHelpers";
+import { sameGroup } from "../contactViews";
 
 export function useGroupActions() {
   const { workspace, toastStore } = useApp();
@@ -78,7 +79,9 @@ export function useGroupActions() {
       workspace.setContactGroupNames(data.names);
       if (
         (change.action === "rename" || change.action === "delete") &&
-        workspace.groupFilter === change.source
+        workspace.groupFilter &&
+        change.source &&
+        sameGroup(workspace.groupFilter, change.source)
       ) {
         workspace.setGroupFilter(change.target ?? null);
       }

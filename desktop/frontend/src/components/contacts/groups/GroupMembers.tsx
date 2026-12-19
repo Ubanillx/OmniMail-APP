@@ -1,5 +1,5 @@
 import { MemberList } from "./MemberList";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
 import { Checkbox } from "../../common/Checkbox";
@@ -7,6 +7,7 @@ import { CustomSelect } from "../../common/CustomSelect";
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
 import type { GroupChange } from "../../../services/contactGroups";
+import { sameGroup } from "../contactViews";
 
 interface Props {
   group: string;
@@ -31,19 +32,22 @@ export function GroupMembers({
   const [moving, setMoving] = useState(false);
   const [target, setTarget] = useState("");
   const search = query.trim().toLowerCase();
-  const candidates = workspace.contacts.filter(
-    (contact) => contact.groups.includes(group) !== adding,
-  );
-  const people = candidates.filter((contact) =>
-    [contact.name, contact.email, ...(contact.alternateEmails ?? [])].some(
-      (value) => value.toLowerCase().includes(search),
-    ),
-  );
+  const people = useMemo(() => {
+    const candidates = workspace.contacts.filter(
+      (contact) =>
+        contact.groups.some((name) => sameGroup(name, group)) !== adding,
+    );
+    if (!search) return candidates;
+    return candidates.filter((contact) =>
+      [contact.name, contact.email, ...(contact.alternateEmails ?? [])].some(
+        (value) => value.toLowerCase().includes(search),
+      ),
+    );
+  }, [workspace.contacts, group, adding, search]);
   const checked = new Set(selected);
-  const selectedVisible = people.filter((person) =>
-    checked.has(person.id),
-  ).length;
-  const destination = destinations.includes(target) ? target : destinations[0];
+  const selectedVisible = people.filter((p) => checked.has(p.id)).length;
+  const destination =
+    destinations.find((name) => sameGroup(name, target)) ?? destinations[0];
   const switchMode = (next: boolean) => {
     setAdding(next);
     setQuery("");

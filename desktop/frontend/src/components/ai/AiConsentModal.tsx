@@ -38,8 +38,8 @@ export function AiConsentModal({
     if (rememberChoice) {
       const patch = { aiRequireConfirmEachTime: false };
       void profileApi
-        .updateAppSettings(patch)
-        .then(() => workspace.applySettingsFromBackend(patch))
+        .updateAppSettings(profileId, patch)
+        .then(() => workspace.applySettingsFromBackend(patch, profileId))
         .catch(() =>
           toastStore.pushToast({
             tone: "warning",

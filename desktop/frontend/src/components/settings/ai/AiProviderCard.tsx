@@ -38,6 +38,7 @@ function AiProviderFormCard({
     provider,
     workspace.settings,
     workspace.applySettingsFromBackend,
+    workspace.activeProfileId,
   );
   const preset = provider.mode === "preset";
   const locked = Boolean(form.busy);

@@ -4,19 +4,42 @@ import { useApp } from "../../state/AppContext";
 import type { ContactItem } from "../../types/workspace";
 import type { IconName } from "../common/Icon";
 
+export function groupKey(name: string) {
+  return name.trim().toLowerCase();
+}
+
+export function sameGroup(a: string, b: string) {
+  return groupKey(a) === groupKey(b);
+}
+
 export function useContactGroups() {
   const { workspace } = useApp();
   const { contacts = [], contactGroupNames = [] } = workspace;
   return useMemo(() => {
-    const counts = new Map<string, number>(
-      contactGroupNames.map((name) => [name, 0]),
-    );
+    const canonical = new Map<string, string>();
+    for (const raw of contactGroupNames) {
+      const name = raw.trim();
+      const key = groupKey(name);
+      if (key && !canonical.has(key)) canonical.set(key, name);
+    }
+    const counts = new Map<string, { name: string; count: number }>();
+    for (const name of canonical.values()) {
+      counts.set(groupKey(name), { name, count: 0 });
+    }
     for (const contact of contacts) {
-      for (const name of new Set(contact.groups)) {
-        if (name.trim()) counts.set(name, (counts.get(name) ?? 0) + 1);
+      const seen = new Set<string>();
+      for (const raw of contact.groups) {
+        const key = groupKey(raw);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        const display = canonical.get(key) ?? raw.trim();
+        if (!canonical.has(key)) canonical.set(key, display);
+        const entry = counts.get(key) ?? { name: display, count: 0 };
+        entry.count += 1;
+        counts.set(key, entry);
       }
     }
-    return Array.from(counts, ([name, count]) => ({ name, count }));
+    return Array.from(counts.values());
   }, [contacts, contactGroupNames]);
 }
 
