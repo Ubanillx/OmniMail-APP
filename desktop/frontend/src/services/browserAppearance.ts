@@ -6,7 +6,7 @@ import {
   resolveThemeFromPref,
 } from "../state/storageHelpers";
 
-// 浏览器演示只在本机记录界面偏好与共享开关。桌面端由各工作空间的设置文件管理。
+// 浏览器演示按空间记录本机偏好。桌面端由各工作空间的设置文件管理。
 export function readBrowserAppearance(profile: string): Partial<AppSettings> {
   const language = readStoredLanguage();
   try {
@@ -65,6 +65,10 @@ export function saveBrowserAppearance(profile: string, settings: AppSettings) {
 
 function sharingPreferences(value: Partial<AppSettings>) {
   return {
+    aiPersonalMemory:
+      typeof value.aiPersonalMemory === "string"
+        ? value.aiPersonalMemory.slice(0, 2000).trim()
+        : "",
     aiIncludeSenderAndAttachments: value.aiIncludeSenderAndAttachments === true,
     aiIncludeSenderName: value.aiIncludeSenderName === true,
     aiIncludeRecipientNames: value.aiIncludeRecipientNames === true,

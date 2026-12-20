@@ -124,7 +124,7 @@ test("部分失败收敛：1 个账户转为 error、其余 connected 时，不�
     syncLabel: "正在同步…",
     lang: "zh-CN",
   });
-  assert.equal(reconciled.nextSyncLabel, "同步部分受阻");
+  assert.equal(reconciled.nextSyncLabel, "部分邮箱同步异常");
   assert.equal(canTriggerManualSync(errorList, false), true);
 
   const chip = buildSyncChipModel({

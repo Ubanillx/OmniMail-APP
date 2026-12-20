@@ -74,7 +74,7 @@ it("按当前语言格式化全量同步状态文案与文件夹名称，并统�
       localSynced: 146,
       remoteTotal: 272,
     }),
-  ).toBe("正在重试“收件箱”（连接超时）· 此邮箱 146 / 272 封");
+  ).toBe("正在重试同步“收件箱”（连接超时）· 此邮箱 146 / 272 封");
   expect(fmt({ state: "paused", localSynced: 180, remoteTotal: 500 })).toBe(
     "已暂停 · 此邮箱 180 / 500 封",
   );

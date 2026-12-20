@@ -109,11 +109,11 @@ test("专用凭据标签按个人与企业服务商精准分流，账户名称�
   );
   assert.equal(
     zhCN.onboarding[resolveSecretLabelKey("aliyun_exmail").split(".")[1]],
-    "三方客户端安全密码",
+    "第三方客户端安全密码",
   );
   assert.equal(
     zhCN.onboarding[resolveSecretLabelKey("mail263").split(".")[1]],
-    "三方客户端安全密码",
+    "第三方客户端安全密码",
   );
   assert.equal(
     zhCN.onboarding[resolveSecretLabelKey("zoho_exmail").split(".")[1]],
