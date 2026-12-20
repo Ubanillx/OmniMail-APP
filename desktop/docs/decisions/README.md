@@ -10,3 +10,6 @@
 - [ADR-006：桌面端采用 shadcn/ui 源码组件与现有主题变量](ADR-006-desktop-ui-components.md)
 - [ADR-007：Codex 原生会话与本机 MCP 插件接入](ADR-007-local-agent-plugins.md)
 - [ADR-008：通过 IMAP 加密同步本机通讯录](ADR-008-contact-sync.md)
+- [ADR-009：Omni AI 内置智能体、会话记忆与操作确认](ADR-009-omni-agent.md)
+- [ADR-010：Omni AI 采用 Eino ADK 调度单智能体](ADR-010-omni-eino-adk.md)
+- [ADR-011：Omni AI 侧栏执行模式与工作空间工具](ADR-011-omni-approval-modes.md)
