@@ -23,8 +23,8 @@ const (
 )
 
 var (
-	ErrEAAccount = errors.New("请在账户设置中更新邮箱授权。")
-	ErrEAAuth    = errors.New("同步失败，请在账户设置中检查邮箱授权。")
+	ErrEAAccount = errors.New("请在账号设置中更新邮箱授权。")
+	ErrEAAuth    = errors.New("同步失败，请在账号设置中检查邮箱授权。")
 	ErrEAService = errors.New("通讯录服务异常，请稍后重试。")
 )
 

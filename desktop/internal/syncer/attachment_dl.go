@@ -103,7 +103,7 @@ func DownloadAttachment(
 		fetched, fetchErr := cli.Fetch(uidSet, &imap.FetchOptions{UID: true, BodySection: []*imap.FetchItemBodySection{bodySec}}).Collect()
 		if fetchErr != nil || len(fetched) == 0 {
 			emitAttProgress(bus, attachmentID, "failed", 0, 0, sizeBytes)
-			return search.AttachmentDTO{}, apperr.New(apperr.CodeConnFailed, "从远端邮局拉取附件数据失败")
+			return search.AttachmentDTO{}, apperr.New(apperr.CodeConnFailed, "从邮件服务器下载附件失败")
 		}
 		rawEML = fetched[0].FindBodySection(bodySec)
 		if len(rawEML) > 0 && rawBlobSHA == "" {
