@@ -1,5 +1,8 @@
 /* 右下角 Agent 发信审批卡信封摘要、正文预览与操作按钮样式 */
 .mcp-approval-envelope {
+  max-height: 24vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -54,10 +57,11 @@
   font-size: 11px;
   line-height: 1.5;
   color: var(--text-body);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  white-space: pre-wrap;
+  max-height: 25vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  user-select: text;
 }
 .mcp-approval-safety-line {
   font-size: 10px;
