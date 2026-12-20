@@ -2,6 +2,9 @@ package ai
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"strings"
 	"time"
 
 	"omnimail/internal/apperr"
@@ -81,7 +84,17 @@ func (g *Gateway) TestTranslationConnection(ctx context.Context, sess *profilemg
 	_, _, err = engine.batch(testCtx, "en", "zh-CN", []string{"Hello, world."})
 	ms := time.Since(start).Milliseconds()
 	if err != nil {
-		return TestResult{Status: "error", LatencyMs: ms, Message: err.Error()}, nil
+		msg := "连接翻译服务失败，请检查网络或服务地址后重试"
+		var appErr *apperr.AppError
+		var pe *ProviderError
+		if errors.As(err, &appErr) && strings.TrimSpace(appErr.Message) != "" {
+			msg = appErr.Message
+		} else if errors.As(err, &pe) && strings.TrimSpace(pe.Message) != "" {
+			msg = pe.Message
+		} else if errors.Is(err, context.DeadlineExceeded) {
+			msg = "连接翻译服务超时，请检查网络或服务地址后重试"
+		}
+		return TestResult{Status: "error", LatencyMs: ms, Message: msg}, nil
 	}
-	return TestResult{OK: true, Status: "idle", LatencyMs: ms, Message: "接口连通正常"}, nil
+	return TestResult{OK: true, Status: "idle", LatencyMs: ms, Message: fmt.Sprintf("连接成功（耗时 %d 毫秒）", ms)}, nil
 }

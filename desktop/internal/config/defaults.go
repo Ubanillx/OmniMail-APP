@@ -41,8 +41,8 @@ func DefaultAppSettings() AppSettings {
 		AiProvider:                    "openai",
 		AiModel:                       "gpt-4.1-mini",
 		AiBaseURL:                     "https://api.openai.com/v1",
-		AiApiKeyMasked:                "",
 		AiIncludeSenderAndAttachments: false,
+		OmniMemory:                    true,
 		AiIncludeChatHistory:          true,
 		BlockRemoteImages:             true,
 		PhishingCheckEnabled:          true,
@@ -192,6 +192,9 @@ func ApplySettingsPatch(cur AppSettings, p AppSettingsPatch) AppSettings {
 	}
 	if p.OAuthOutlookClientID != nil {
 		out.OAuthOutlookClientID = *p.OAuthOutlookClientID
+	}
+	if omniScopeChanged(cur, out) {
+		out.OmniRevision++
 	}
 	return out
 }

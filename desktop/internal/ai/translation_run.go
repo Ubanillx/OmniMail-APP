@@ -68,7 +68,7 @@ func (g *Gateway) translatePending(ctx context.Context, db *sql.DB, k translatio
 			consecutiveFails++
 			if consecutiveFails >= 3 {
 				stopPool()
-				return markFatalEngine(translationServiceFailure("连续多条片段翻译失败，已触发熔断停止并保存当前进度"))
+				return markFatalEngine(translationServiceFailure("连续多条片段翻译失败，已停止翻译并保存当前进度"))
 			}
 			return nil
 		},
@@ -176,14 +176,12 @@ func (g *Gateway) translatePending(ctx context.Context, db *sql.DB, k translatio
 		return r, nil
 	}
 	if r.FailedSegments > 0 && r.CompletedSegments == 0 {
-		if lastSkipReason == "" {
-			lastSkipReason = "翻译服务未能完成此批请求"
-		}
-		r.FailureMessage = lastSkipReason
+		failure := ensureTranslationServiceFailure(lastSkipReason)
+		r.FailureMessage = extractTranslationFailureMessage(failure)
 		if err := save(); err != nil {
 			return MailTranslation{}, err
 		}
-		return MailTranslation{}, translationServiceFailure(lastSkipReason)
+		return MailTranslation{}, failure
 	}
 	return r, nil
 }
