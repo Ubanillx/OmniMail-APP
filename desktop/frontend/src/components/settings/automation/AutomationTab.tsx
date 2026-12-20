@@ -1,3 +1,5 @@
+import { AssistantEntry } from "./AssistantEntry";
+import type { Seed } from "./workflow";
 import { useState } from "react";
 import { useI18n } from "../../../i18n";
 import { Button } from "../../ui/button";
@@ -14,17 +16,20 @@ import "./automation.css";
 
 export function AutomationTab({
   sender,
+  seed,
   accountId,
   initialHistory,
   onConnect,
 }: {
+  seed?: Seed;
   sender?: string;
   initialHistory?: boolean;
   accountId?: string;
   onConnect: () => void;
 }) {
   const { t } = useI18n();
-  const controls = useAutomations(sender, accountId);
+
+  const controls = useAutomations(sender, accountId, seed);
   const {
     busy,
     state,
@@ -59,6 +64,10 @@ export function AutomationTab({
       >
         <TaskEditor
           key={editing.id}
+          choices={(state?.tasks ?? []).filter(
+            (t) => t.id !== (editing.edit?.id ?? editing.id) && !t.proposedBy,
+          )}
+          original={state?.tasks.find((task) => task.id === editing.edit?.id)}
           initial={editing}
           busy={busy}
           error={error}
@@ -154,6 +163,7 @@ export function AutomationTab({
       </section>
       {state && !history && (
         <div className="settings-card">
+          <AssistantEntry />
           <div className="settings-row">
             <SettingDescription
               heading={t("automation.plugin")}

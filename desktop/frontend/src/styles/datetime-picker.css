@@ -49,7 +49,7 @@
 }
 
 .dt-weekdays span {
-  font-size: 10px;
+  font-size: var(--ui-text-xs);
   color: var(--text-muted);
   padding: 2px 0;
 }
@@ -71,7 +71,6 @@
 
 .dt-day-btn.muted {
   color: var(--text-muted);
-  opacity: 0.48;
 }
 
 .dt-day-btn.today {
@@ -82,8 +81,8 @@
 }
 
 .dt-day-btn.selected {
-  background: var(--brand-accent);
-  color: #ffffff;
+  background: var(--brand-primary);
+  color: var(--brand-primary-ink);
   font-weight: 700;
 }
 
@@ -95,10 +94,16 @@
   border-top: 1px solid var(--border-default);
 }
 
+.dt-time-section > .row-between {
+  gap: 5px;
+  white-space: nowrap;
+}
+
 .dt-quick-chips {
-  display: flex;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 3px;
-  flex-wrap: wrap;
 }
 
 .dt-slot-grid {
@@ -114,12 +119,12 @@
 .dt-time-chip,
 .dt-slot-btn {
   height: 23px;
-  padding: 0 5px;
+  padding: 0 2px;
   border-radius: var(--corner-6);
   border: 1px solid var(--border-default);
   background: var(--bg-surface);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--ui-text-xs);
   color: var(--text-body);
 }
 
