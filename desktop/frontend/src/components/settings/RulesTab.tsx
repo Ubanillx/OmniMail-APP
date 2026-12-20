@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { RuleLinks } from "./automation/RuleLinks";
+import { useAutomations } from "./automation/useAutomations";
 import { SettingDescription } from "./SettingDescription";
 import { RuleSummary } from "../folders/RuleSummary";
 import { SmartFiling } from "./filing/SmartFiling";
@@ -17,7 +19,17 @@ import { ProviderIcon } from "../common/ProviderIcon";
 export function RulesTab() {
   const { workspace, toastStore } = useApp();
   const { lang, t } = useI18n();
-  const runner = useRuleRunner();
+  const tasks = useAutomations().state?.tasks;
+  const linked = new Set(
+    tasks?.flatMap((task) =>
+      task.enabled &&
+      task.workflow?.event === "rule_hit" &&
+      task.workflow.target
+        ? [task.workflow.target]
+        : [],
+    ),
+  );
+  const runner = useRuleRunner(linked);
   const review = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (runner.preview) review.current?.scrollIntoView?.({ block: "nearest" });
@@ -78,6 +90,21 @@ export function RulesTab() {
                   </div>
                   <div className="settings-actions">
                     <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={!rule.enabled || Boolean(runner.busy)}
+                      onClick={() =>
+                        workspace.setOverlay({
+                          type: "settings",
+                          tab: "automation",
+                          automationSeed: { ruleId: rule.id },
+                        })
+                      }
+                    >
+                      <Icon name="zap" size={14} />
+                      {t("workflow.ruleLink")}
+                    </Button>
+                    <Button
                       variant="secondary"
                       size="sm"
                       disabled={
@@ -115,6 +142,7 @@ export function RulesTab() {
                   </div>
                 </div>
                 <RuleSummary rule={rule} />
+                <RuleLinks tasks={tasks} ruleId={rule.id} />
                 {runner.preview?.rule === rule && (
                   <div
                     ref={review}
@@ -122,6 +150,11 @@ export function RulesTab() {
                     aria-live="polite"
                   >
                     <RulePreviewCard preview={runner.preview.data} />
+                    {rule.enabled && linked.has(rule.id) && (
+                      <p className="text-xs text-muted">
+                        {t("workflow.ruleRunNote")}
+                      </p>
+                    )}
                     <div className="folder-actions">
                       <Button
                         size="sm"
@@ -138,7 +171,7 @@ export function RulesTab() {
                           Boolean(runner.busy) || !runner.preview.data.hitCount
                         }
                       >
-                        {t("folders.runAction", {
+                        {t("workflow.ruleRun", {
                           count: runner.preview.data.hitCount,
                         })}
                       </Button>

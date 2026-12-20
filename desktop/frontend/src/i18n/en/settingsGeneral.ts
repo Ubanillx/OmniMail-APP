@@ -10,7 +10,7 @@ export const settingsGeneral = {
   sidebarBottom: "Bottom of sidebar",
   signatureGroup: "Signature",
   historyGroup: "Mail history",
-  agentGroup: "Agents and knowledge",
+  agentGroup: "Agents and Reference Library",
   otpGroup: "Verification codes",
   replyOff: "Off",
   replyOn: "On",
@@ -19,7 +19,6 @@ export const settingsGeneral = {
   replyInvalid:
     "Choose an account, enter a reply and set the end after the start.",
   unsavedSettings: "Unsaved changes",
-  modelSetup: "Choose a provider and model",
   noResults: "No matching settings",
   replyScope: "Recipients and frequency",
   allMailboxes: "All accounts",
@@ -147,7 +146,7 @@ export const settingsGeneral = {
   saveSignatureBtn: "Save signature",
   rulesHeading: "Custom rules ({count})",
   rulesDesc:
-    "Sort, label, star, or archive mail by sender, domain, subject, or file type.",
+    "Combine conditions to organize incoming mail and trigger linked automations.",
   newRuleBtn: "New Rule",
   allAccountsBadge: "All accounts",
   runNowBtn: "Run now",

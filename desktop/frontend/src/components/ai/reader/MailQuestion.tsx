@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
 import type { MailItem } from "../../../types/mail";
@@ -6,7 +6,9 @@ import { Icon } from "../../common/Icon";
 import { FadeScroll } from "../../common/scroll-fade/FadeScroll";
 import { FadeTextarea } from "../../common/scroll-fade/FadeTextarea";
 import { Button } from "../../ui/button";
-import { AiMarkdown } from "../AiMarkdown";
+import { AgentHandoff } from "../omni/AgentHandoff";
+import { MailChatHistory } from "./MailChatHistory";
+import { MailMemoryPanel } from "./MailMemoryPanel";
 import {
   AiSensitiveGuardCard,
   AiSensitiveOverrideBar,
@@ -31,12 +33,13 @@ export function MailQuestion({
   const { aiStore, requestAiAction, workspace } = useApp();
   const { result } = aiStore;
   const chats = aiStore.getChats(mail.id);
+  const [memoryOpen, setMemoryOpen] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   const scroll = useAiChatScroll(
     mail.id,
     aiStore.pendingRequestId,
     chats.at(-1),
-    chat.mode === "open",
+    chat.mode === "open" && !memoryOpen,
   );
   const run =
     result.run?.mailId === mail.id && result.run.action.kind === "chat"
@@ -52,6 +55,7 @@ export function MailQuestion({
   }, [open, workspace.overlay.type, block]);
   const send = () => {
     if (!canSend) return;
+    setMemoryOpen(false);
     requestAiAction(t("ai.freeQuestionLabel"), {
       kind: "chat",
       question: chat.text.trim(),
@@ -78,74 +82,87 @@ export function MailQuestion({
       >
         <div className="mail-question-head">
           <Icon name="omniAi" size={20} />
-          <strong>{t("ai.chatTitle")}</strong>
-          <span className="truncate" title={subject}>
-            {subject}
-          </span>
-          <Button
-            variant="iconCompact"
-            aria-label={t("ai.minimizeChat")}
-            title={t("ai.minimizeChat")}
-            onClick={chat.minimize}
-          >
-            <Icon name="minus" size={16} />
-          </Button>
-          <Button
-            variant="iconCompact"
-            aria-label={t("ai.closeChat")}
-            title={t("ai.closeChat")}
-            onClick={chat.close}
-          >
-            <Icon name="x" size={15} />
-          </Button>
-        </div>
-        <FadeScroll
-          className="mail-question-history selectable"
-          aria-live="polite"
-          label={t("ai.scrollLabel")}
-          viewportProps={scroll}
-        >
-          {block ? (
-            <AiSensitiveGuardCard
-              tier={block.tier}
-              reason={block.reason}
-              busy={busy}
-              onAllowOnce={() => aiStore.allowSensitiveOnce(mail.id)}
-            />
-          ) : (
-            <>
-              {aiStore.isSensitiveOverridden(mail.id) && (
-                <AiSensitiveOverrideBar
-                  onRevoke={() => aiStore.revokeSensitiveOverride(mail.id)}
-                />
-              )}
-              {chats.map((turn) => (
-                <div key={turn.id} className={"ai-chat-bubble " + turn.role}>
-                  {turn.role === "assistant" ? (
-                    <AiMarkdown text={turn.content} />
-                  ) : (
-                    turn.content
-                  )}
-                </div>
-              ))}
-              {run && (
-                <AiStatusPanel
-                  status={result.status}
-                  detail={result.detail}
-                  onRetry={() =>
-                    requestAiAction(t("ai.retryCurrentAction"), run.action)
-                  }
-                />
-              )}
-            </>
+          <div className="mail-question-title" title={subject}>
+            <strong>{t("ai.chatTitle")}</strong>
+            <span className="truncate">{subject}</span>
+          </div>
+          {!block && <AgentHandoff mail={mail} chat={chat} disabled={busy} />}
+          {!block && (
+            <Button
+              variant="iconCompact"
+              aria-label={t("ai.memory")}
+              title={t("ai.memoryPreview")}
+              aria-pressed={memoryOpen}
+              disabled={busy}
+              onClick={() => setMemoryOpen(!memoryOpen)}
+            >
+              <Icon name="history" size={16} />
+            </Button>
           )}
-        </FadeScroll>
+          {(["minimizeChat", "closeChat"] as const).map((key) => (
+            <Button
+              key={key}
+              variant="iconCompact"
+              aria-label={t(`ai.${key}`)}
+              title={t(`ai.${key}`)}
+              onClick={key === "closeChat" ? chat.close : chat.minimize}
+            >
+              <Icon name={key === "closeChat" ? "x" : "minus"} size={15} />
+            </Button>
+          ))}
+        </div>
+        {!block && memoryOpen && open ? (
+          <MailMemoryPanel
+            mailId={mail.id}
+            question={chat.text.trim()}
+            onClose={() => setMemoryOpen(false)}
+          />
+        ) : (
+          <FadeScroll
+            className="mail-question-history selectable"
+            aria-live="polite"
+            label={t("ai.scrollLabel")}
+            viewportProps={scroll.viewportProps}
+          >
+            {block ? (
+              <AiSensitiveGuardCard
+                tier={block.tier}
+                reason={block.reason}
+                busy={busy}
+                onAllowOnce={() => aiStore.allowSensitiveOnce(mail.id)}
+              />
+            ) : (
+              <>
+                {aiStore.isSensitiveOverridden(mail.id) && (
+                  <AiSensitiveOverrideBar
+                    onRevoke={() => aiStore.revokeSensitiveOverride(mail.id)}
+                  />
+                )}
+                <MailChatHistory
+                  key={chats[0]?.id}
+                  mailId={mail.id}
+                  chats={chats}
+                  anchorBeforePrepend={scroll.anchorBeforePrepend}
+                />
+                {run && (
+                  <AiStatusPanel
+                    status={result.status}
+                    detail={result.detail}
+                    onRetry={() =>
+                      requestAiAction(t("ai.retryCurrentAction"), run.action)
+                    }
+                  />
+                )}
+              </>
+            )}
+          </FadeScroll>
+        )}
         {!block && (
           <div className="mail-question-form">
             <FadeTextarea
               ref={input}
               className="mail-question-text"
-              rows={2}
+              rows={3}
               maxLength={8000}
               aria-label={t("ai.freeQuestionLabel")}
               placeholder={t(

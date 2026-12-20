@@ -17,6 +17,7 @@ export function OtpExtractCard() {
   const [consent, setConsent] = useState<Partial<OtpSettings>>();
   const [feedback, setFeedback] = useState<{ text: string; error?: boolean }>();
   const cloud = settings.otpEngine === "clairic";
+  const selection = consent?.otpEngine ?? settings.otpEngine;
 
   const run = async (
     action: () => Promise<string>,
@@ -56,8 +57,16 @@ export function OtpExtractCard() {
         <strong id="otp-settings-title" className="settings-section-title">
           {t("otp.title")}
         </strong>
-        {cloud && !settings.otpCloudflareEndpoint && (
-          <Badge variant="accent">{t("otp.zeroRetention")}</Badge>
+        {cloud && settings.otpExtractEnabled && (
+          <Badge variant="accent">
+            {t(
+              !settings.otpCloudflareTokenMasked
+                ? "otp.cloudPending"
+                : settings.otpCloudflareEndpoint
+                  ? "otp.gatewayMode"
+                  : "otp.zeroRetention",
+            )}
+          </Badge>
         )}
       </div>
       <SwitchRow
@@ -82,7 +91,7 @@ export function OtpExtractCard() {
               variant="plain"
               key={engine}
               className="settings-choice-item"
-              aria-pressed={settings.otpEngine === engine}
+              aria-pressed={selection === engine}
               disabled={busy || !!consent}
               onClick={() => {
                 if (settings.otpEngine === engine) return;
@@ -100,11 +109,7 @@ export function OtpExtractCard() {
           className="text-xs text-muted otp-engine-note"
           role={consent ? "status" : undefined}
         >
-          {t(
-            (consent?.otpEngine ? consent.otpEngine === "clairic" : cloud)
-              ? "otp.cloudNotice"
-              : "otp.localNotice",
-          )}
+          {t(selection === "clairic" ? "otp.cloudNotice" : "otp.localNotice")}
         </p>
         {consent && (
           <div className="settings-actions">

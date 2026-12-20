@@ -68,10 +68,8 @@ export function ReaderAi({
     if (action.kind === "summary") {
       if (!hasUsableSummary(insight, ui))
         requestAiAction(t("ai.summarizeEmail"), action);
-    } else if (action.kind === "draft") {
-      if (!insight?.draftReply.trim())
-        requestAiAction(t("ai.generateReplyDraft"), action);
-    } else requestAiAction(action.label, action);
+    } else if (action.kind === "analysis")
+      requestAiAction(action.label, action);
   };
   return (
     <div className="reader-ai">

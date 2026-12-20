@@ -95,6 +95,7 @@ export interface AppSettings extends ProxySettings, OtpSettings {
   translationTimeoutSec: number;
   aiAutoSummarizeOnOpen: boolean;
   aiRequireConfirmEachTime: boolean;
+  aiPersonalMemory: string;
   aiProvider: string;
   aiModel: string;
   aiBaseUrl?: string;
@@ -115,6 +116,8 @@ export interface AppSettings extends ProxySettings, OtpSettings {
   mcpPort: number;
   mcpPaused: boolean;
   agentActiveEngine: AgentEngineId;
+  agentEngineChosen?: boolean;
+  omniMemory?: boolean;
   agentDefaultCliEngine?: Exclude<AgentEngineId, "omni">;
   agentCredentialMode: AgentCredentialMode;
   agentKnowledgeDir: string;

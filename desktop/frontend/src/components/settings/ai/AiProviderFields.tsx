@@ -18,163 +18,144 @@ export function AiProviderFields({
   const { t } = useI18n();
   const preset = provider.mode === "preset";
   const locked = Boolean(form.busy);
-  const modelOptions = (form.models ?? []).map((id) => ({
-    value: id,
-    label: id,
-  }));
-  const modelPlaceholder = form.models
-    ? t("settings.aiNoModelsFound")
-    : t("settings.aiFetchModelsFirst");
-  const modelLabel = preset
-    ? t("settings.aiChooseModel")
-    : t("settings.aiModelName");
-  const pickLabel = t("settings.aiPickFetchedModel");
-  const customPlaceholder =
-    provider.defaultBaseUrl || "https://api.example.com/v1";
-  const keyPlaceholder = form.keyMask
+  const options = (form.models ?? []).map((id) => ({ value: id, label: id }));
+  const placeholder = form.keyMask
     ? t("settings.savedKeyPlaceholder")
     : preset
       ? t("settings.aiApiKeyPresetPlaceholder", { provider: provider.label })
       : t("settings.aiApiKeyCustomPlaceholder");
-  const presetDesc = form.models?.length
-    ? t("settings.aiModelsLoadedDesc", {
-        provider: provider.label,
-        count: form.models.length,
-      })
-    : form.models
-      ? t("settings.aiNoModelsReturnedDesc")
-      : form.apiKey.trim() || form.keyMask
-        ? t("settings.aiKeyReadyFetchDesc")
-        : t("settings.aiEnterKeyFirstDesc");
-  const presetOpts = modelOptions.length
-    ? modelOptions
-    : [{ value: form.model, label: form.model || modelPlaceholder }];
+  const emptyModel = form.models
+    ? t("settings.aiNoModelsFound")
+    : form.canFetch
+      ? t("settings.aiFetchModelsFirst")
+      : t("settings.aiEnterKeyFirstDesc");
+  const manual = t("settings.aiModelName");
+  const pickLabel = preset
+    ? t("settings.aiChooseModel")
+    : t("settings.aiPickFetchedModel");
+  if (!options.some((option) => option.value === form.model)) {
+    options.unshift({
+      value: form.model,
+      label: preset ? form.model || emptyModel : pickLabel,
+    });
+  }
+  const picker = (
+    <CustomSelect
+      value={form.model}
+      fullWidth
+      mono={!!form.model}
+      ariaLabel={pickLabel}
+      searchLabel={t("settings.aiSearchModelLabel")}
+      options={options}
+      disabled={locked || !form.models?.length}
+      onChange={form.changeModel}
+    />
+  );
   return (
     <>
       {!preset && (
-        <Label className="ai-provider-field">
-          <span>
+        <div className="ai-provider-field">
+          <Label htmlFor="ai-base-url">
             {t("settings.aiCustomBaseUrlLabel")}
-            {provider.mode === "custom"
-              ? t("settings.aiCustomBaseUrlRequired")
-              : ""}
-          </span>
-          <Input
-            className="ai-provider-mono"
-            value={form.baseUrl}
-            maxLength={2048}
-            disabled={locked}
-            placeholder={customPlaceholder}
-            onChange={(e) => form.changeBase(e.target.value)}
-          />
-          <span className="text-xs text-muted">
-            {t("settings.aiHttpsRequiredHint")}
-          </span>
-        </Label>
+          </Label>
+          <div className="ai-provider-control">
+            <Input
+              id="ai-base-url"
+              className="ai-provider-mono"
+              value={form.baseUrl}
+              maxLength={2048}
+              disabled={locked}
+              spellCheck={false}
+              placeholder={
+                provider.defaultBaseUrl || "https://api.example.com/v1"
+              }
+              onChange={(e) => form.changeBase(e.target.value)}
+            />
+            {provider.mode === "custom" && (
+              <span className="text-xs text-muted">
+                {t("settings.aiHttpsRequiredHint")}
+              </span>
+            )}
+          </div>
+        </div>
       )}
       <div className="ai-provider-field">
-        <div className="ai-provider-key-label">
-          <span>
-            {t("settings.aiApiKeyLabel", {
-              optional: !preset ? t("settings.aiOptionalPrefix") : "",
-              mask: form.keyMask || t("settings.aiNotSet"),
-            })}
-          </span>
-          {preset && (
-            <span className="text-xs text-muted ai-provider-mono">
-              {t("settings.aiOfficialEndpointPrefix", {
-                host: provider.defaultBaseUrl.replace(/^https:\/\//, ""),
-              })}
+        <span>
+          {t("settings.aiApiKeyLabel")}
+          {!preset && (
+            <span className="text-xs text-muted">
+              {" "}
+              {t("settings.aiOptionalPrefix")}
             </span>
           )}
-        </div>
-        <div className="ai-provider-input-row">
+        </span>
+        <div className="ai-provider-control">
           <PasswordInput
             value={form.apiKey}
             onChange={form.changeKey}
             disabled={locked}
             maxLength={4096}
-            ariaLabel={t("settings.aiApiKeyAria")}
-            placeholder={keyPlaceholder}
+            ariaLabel={t("settings.aiApiKeyLabel")}
+            placeholder={placeholder}
           />
-          {preset && <ListModelsButton form={form} preset />}
-        </div>
-        {form.keyMask && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="ai-provider-clear"
-            disabled={locked}
-            onClick={() => void form.run("clear")}
-          >
-            {t("settings.aiClearSavedKey")}
-          </Button>
-        )}
-      </div>
-      {preset ? (
-        <div className="settings-row">
-          <div className="ai-provider-caption">
-            <strong>{modelLabel}</strong>
-            <span className="text-xs text-muted">{presetDesc}</span>
-          </div>
-          <div className="ai-provider-choice">
-            <CustomSelect
-              value={form.model}
-              fullWidth
-              mono
-              ariaLabel={modelLabel}
-              searchLabel={t("settings.aiSearchModelLabel")}
-              options={presetOpts}
-              disabled={locked || modelOptions.length === 0}
-              onChange={form.changeModel}
-            />
-          </div>
-        </div>
-      ) : (
-        <div className="ai-provider-field">
-          <Label htmlFor="ai-manual-model">
-            {t("settings.aiManualModelLabel", { label: modelLabel })}
-          </Label>
-          <div className="ai-provider-input-row">
-            <Input
-              id="ai-manual-model"
-              className="ai-provider-mono"
-              value={form.model}
-              maxLength={256}
-              disabled={locked}
-              placeholder={t("settings.aiManualModelPlaceholder")}
-              onChange={(e) => form.changeModel(e.target.value)}
-            />
-            <ListModelsButton form={form} preset={false} />
-          </div>
-          {modelOptions.length > 0 && (
-            <CustomSelect
-              value={form.model}
-              fullWidth
-              mono
-              disabled={locked}
-              ariaLabel={pickLabel}
-              searchLabel={t("settings.aiSearchModelLabel")}
-              options={
-                modelOptions.some((o) => o.value === form.model)
-                  ? modelOptions
-                  : [{ value: form.model, label: pickLabel }, ...modelOptions]
-              }
-              onChange={form.changeModel}
-            />
+          {form.keyMask && (
+            <div className="row-between ai-key-actions">
+              <span className="text-xs text-muted">
+                {t("settings.aiSavedKey", { mask: form.keyMask })}
+              </span>
+              <Button
+                variant="plain"
+                className="ai-provider-clear"
+                disabled={locked}
+                onClick={() => void form.run("clear")}
+              >
+                {t("settings.aiClearSavedKey")}
+              </Button>
+            </div>
           )}
+        </div>
+      </div>
+      <div className="ai-provider-field">
+        {preset ? (
+          <span>{t("settings.aiChooseModel")}</span>
+        ) : (
+          <Label htmlFor="ai-manual-model">{manual}</Label>
+        )}
+        <div className="ai-provider-control">
+          <div className="ai-provider-input-row">
+            {preset ? (
+              picker
+            ) : (
+              <Input
+                id="ai-manual-model"
+                className="ai-provider-mono"
+                value={form.model}
+                maxLength={256}
+                spellCheck={false}
+                disabled={locked}
+                placeholder={t("settings.aiManualModelPlaceholder")}
+                onChange={(e) => form.changeModel(e.target.value)}
+              />
+            )}
+            <ListModelsButton form={form} />
+          </div>
+          {preset && form.apiKey.trim() && form.model && !form.models && (
+            <span className="text-xs text-muted" role="status">
+              {t("settings.aiRefreshKeyHint")}
+            </span>
+          )}
+          {!preset && !!form.models?.length && picker}
           {form.models?.length === 0 && (
             <span className="text-xs text-muted">
-              {t("settings.aiNoModelsManualHint")}
+              {t(
+                preset
+                  ? "settings.aiNoModelsReturnedDesc"
+                  : "settings.aiNoModelsManualHint",
+              )}
             </span>
           )}
         </div>
-      )}
-      {form.fetchError && (
-        <p className="ai-provider-feedback error" role="alert">
-          {form.fetchError}
-        </p>
-      )}
+      </div>
     </>
   );
 }

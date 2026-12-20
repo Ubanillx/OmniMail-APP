@@ -33,7 +33,7 @@ test("errorParser 保留 ERR_AI_SENSITIVE_SOFT_BLOCKED 与硬拦截的本地命�
     "[ERR_AI_SENSITIVE_SOFT_BLOCKED] 正文检测到验证码标签及邻近独立验证码数字";
   const softZh = parseBackendError(new Error(rawSoft), "zh-CN");
   assert.equal(softZh.code, "ERR_AI_SENSITIVE_SOFT_BLOCKED");
-  assert.equal(softZh.message, "正文检测到验证码标签及邻近独立验证码数字");
+  assert.equal(softZh.message, "邮件正文可能包含验证码");
 
   const softEn = parseBackendError(new Error(rawSoft), "en-US");
   assert.equal(softEn.code, "ERR_AI_SENSITIVE_SOFT_BLOCKED");
@@ -46,7 +46,7 @@ test("errorParser 保留 ERR_AI_SENSITIVE_SOFT_BLOCKED 与硬拦截的本地命�
   );
   assert.equal(hardEn.code, "ERR_AI_SENSITIVE_BLOCKED");
   assert.doesNotMatch(hardEn.message, /[\u4e00-\u9fff]/);
-  assert.match(hardEn.message, /PEM private key/i);
+  assert.match(hardEn.message, /Private key content/i);
 });
 
 test("会话级敏感分级状态：软拦截可放行并随时撤销，硬拦截永不可放行", () => {

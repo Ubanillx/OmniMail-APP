@@ -5,6 +5,7 @@ import type { AppSettings } from "../../../types/settings";
 import type { AiProviderOption } from "./providerOptions";
 
 type Action = "fetch" | "test" | "save" | "clear";
+type Feedback = { error: boolean; message: string; saved?: boolean };
 
 export function useAiProviderForm(
   provider: AiProviderOption,
@@ -19,11 +20,7 @@ export function useAiProviderForm(
   const [apiKey, setApiKey] = useState("");
   const [models, setModels] = useState<string[] | null>(null);
   const [busy, setBusy] = useState<Action | null>(null);
-  const [fetchError, setFetchError] = useState("");
-  const [feedback, setFeedback] = useState<{
-    error: boolean;
-    message: string;
-  }>();
+  const [feedback, setFeedback] = useState<Feedback>();
   const [keyRevision, setKeyRevision] = useState(0);
   const [keyState, setKeyState] = useState<{ baseUrl: string; mask: string }>();
   const current = useRef(false);
@@ -31,9 +28,9 @@ export function useAiProviderForm(
   const baseUrl = preset
     ? provider.defaultBaseUrl
     : (draftBase ?? saved?.aiBaseUrl ?? provider.defaultBaseUrl);
-  const model =
-    draftModel ??
-    (!preset || saved?.aiApiKeyMasked ? (saved?.aiModel ?? "") : "");
+  const savedModel =
+    !preset || saved?.aiApiKeyMasked ? (saved?.aiModel ?? "") : "";
+  const model = draftModel ?? savedModel;
   const keyMask =
     keyState?.baseUrl === baseUrl
       ? keyState.mask
@@ -67,7 +64,6 @@ export function useAiProviderForm(
 
   function resetDiscovery() {
     setModels(null);
-    setFetchError("");
     setFeedback(undefined);
   }
 
@@ -96,6 +92,12 @@ export function useAiProviderForm(
   const canFetch =
     (provider.mode !== "custom" || Boolean(request.baseUrl)) &&
     (!preset || Boolean(request.apiKey || keyMask));
+  const dirty =
+    !saved ||
+    Boolean(request.apiKey) ||
+    request.model !== savedModel ||
+    (!preset &&
+      request.baseUrl !== (saved.aiBaseUrl ?? provider.defaultBaseUrl));
   const canSaveOrTest =
     canFetch &&
     Boolean(request.model) &&
@@ -104,7 +106,6 @@ export function useAiProviderForm(
   async function run(action: Action) {
     setBusy(action);
     setFeedback(undefined);
-    if (action === "fetch") setFetchError("");
     try {
       switch (action) {
         case "fetch": {
@@ -115,10 +116,7 @@ export function useAiProviderForm(
           });
           if (!current.current) return;
           setModels(list);
-          if (
-            !list.includes(request.model) &&
-            (preset || (provider.mode === "ollama" && !request.model))
-          ) {
+          if (!list.includes(request.model) && (preset || !request.model)) {
             const recommended = provider.recommended;
             setDraftModel(
               recommended && list.includes(recommended)
@@ -131,7 +129,12 @@ export function useAiProviderForm(
         case "test": {
           const result = await aiApi.testConnection(request);
           if (current.current)
-            setFeedback({ error: !result.ok, message: result.message });
+            setFeedback({
+              error: !result.ok,
+              message: result.ok
+                ? t("settings.transConnOkLatency", { ms: result.latencyMs })
+                : result.message,
+            });
           break;
         }
         case "save":
@@ -149,24 +152,26 @@ export function useAiProviderForm(
             aiApiKeyMasked: next.aiApiKeyMasked,
           });
           setApiKey("");
+          if (action === "save") setDraftBase(null);
+          if (action === "save" || preset) setDraftModel(null);
           setKeyState(undefined);
           setKeyRevision((revision) => revision + 1);
           if (action === "clear") resetDiscovery();
           setFeedback({
             error: false,
-            message:
+            saved: action === "save",
+            message: t(
               action === "save"
-                ? t("settings.aiConfigSavedMsg")
-                : t("settings.aiKeyClearedMsg"),
+                ? "settings.aiConfigSavedMsg"
+                : "settings.aiKeyClearedMsg",
+            ),
           });
           break;
         }
       }
     } catch (err) {
       if (!current.current) return;
-      const message = parseBackendError(err).message;
-      if (action === "fetch") setFetchError(message);
-      else setFeedback({ error: true, message });
+      setFeedback({ error: true, message: parseBackendError(err).message });
     } finally {
       if (current.current) setBusy(null);
     }
@@ -180,9 +185,9 @@ export function useAiProviderForm(
     models,
     busy,
     feedback,
-    fetchError,
     canFetch,
     canSaveOrTest,
+    dirty,
     changeBase,
     changeKey,
     changeModel,

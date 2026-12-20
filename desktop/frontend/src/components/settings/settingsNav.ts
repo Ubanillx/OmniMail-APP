@@ -1,5 +1,6 @@
 import { t as globalT, type TranslationKey } from "../../i18n";
 import type { SettingsTabId } from "../../types/settings";
+import { aiTopics, mcpTopics } from "./settingsTopics";
 import type { IconName } from "../common/Icon";
 
 export interface SettingsNavItem {
@@ -80,7 +81,7 @@ export function getSettingsNav(
         "定时",
         "任务",
         "发件人",
-        "钩子",
+        "触发条件",
         "ChatGPT",
         "Codex",
         "trigger",
@@ -97,22 +98,19 @@ export function getSettingsNav(
       id: "ai",
       label: translate("settings.navAi"),
       icon: "omniAi",
-      keywords: [
-        translate("settings.otpGroup"),
-        translate("settings.agentGroup"),
-        translate("settings.aiByokSection"),
-        "OTP",
-        "API Key",
-        "验证码",
-        "AI model",
-      ],
+      keywords: Object.values(aiTopics(translate)).flat(),
     },
     {
       id: "translation",
       label: translate("settings.navTranslation"),
       icon: "language",
     },
-    { id: "mcp", label: translate("settings.navMcp"), icon: "plug" },
+    {
+      id: "mcp",
+      label: translate("settings.navMcp"),
+      icon: "plug",
+      keywords: Object.values(mcpTopics(translate)).flat(),
+    },
     { id: "privacy", label: translate("settings.navPrivacy"), icon: "shield" },
     {
       id: "storage",
