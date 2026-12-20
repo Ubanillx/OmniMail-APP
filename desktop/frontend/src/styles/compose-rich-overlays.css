@@ -89,11 +89,7 @@
 }
 
 .cia-footer-lock-hint {
-  font-size: 11.5px;
+  font-size: var(--ui-text-sm);
   font-weight: 500;
-  color: var(--brand-ai);
-}
-
-.kbd.is-muted {
-  opacity: 0.48;
+  color: var(--text-secondary);
 }

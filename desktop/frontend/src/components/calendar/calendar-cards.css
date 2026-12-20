@@ -1,46 +1,11 @@
-.cal-compose-card,
 .cal-suggestion {
   display: grid;
   gap: 8px;
-  background: var(--cal-compose-card);
-  border: 1px solid var(--cal-compose-card-border);
+  background: var(--cal-event-ai);
+  border: 1px solid var(--cal-event-ai-border);
   border-radius: var(--corner-12);
   padding: 11px 12px;
-  margin: 8px 12px;
-}
-
-.cal-compose-remove {
-  font-size: 11.5px;
-  color: var(--cal-event-cancelled-ink);
-}
-
-.cal-compose-status {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 5px 9px;
-  border-radius: var(--corner-8);
-  font-size: 11.5px;
-  font-weight: 600;
-  background: var(--cal-event-local);
-  border: 1px solid var(--cal-event-local-border);
-  color: var(--cal-event-local-ink);
-}
-
-.cal-compose-status[data-status="conflict"] {
-  background: var(--cal-event-conflict);
-  border-color: var(--cal-event-conflict-border);
-  color: var(--cal-event-conflict-ink);
-}
-
-.cal-compose-status code {
-  font: 10px var(--font-mono);
-}
-
-.cal-suggestion {
-  margin-inline: 0;
-  background: var(--cal-event-ai);
-  border-color: var(--cal-event-ai-border);
+  margin: 8px 0;
 }
 
 .ics-card[data-status="cancelled"] {
@@ -89,11 +54,6 @@
   background: var(--cal-event-cancelled);
   border-color: var(--cal-event-cancelled-border);
   color: var(--cal-event-cancelled-ink);
-}
-
-.cal-toolbar-invite[aria-pressed="true"] {
-  border-color: var(--cal-event-accepted-border);
-  color: var(--cal-event-accepted-ink);
 }
 
 .cal-note-layer-badge {

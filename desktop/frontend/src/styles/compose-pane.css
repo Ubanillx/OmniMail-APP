@@ -36,6 +36,7 @@
 }
 
 @container compose (max-width: 540px) {
+  .cia-footer-lock-hint,
   .compose-footer-fixed .kbd,
   .compose-footer-fixed .kbd + .text-xs {
     display: none;
@@ -47,14 +48,62 @@
     padding-inline: 12px;
   }
 
-  .compose-link-anchor {
-    flex-wrap: wrap;
+  .compose-toolbar {
+    position: relative;
+    column-gap: 5px;
+  }
+
+  .compose-toolbar .compose-fmt-btn {
+    width: 25px;
+  }
+
+  .compose-toolbar .compose-link-anchor {
+    display: contents;
+  }
+
+  .compose-link-popover {
+    left: 12px;
+    width: min(300px, 100% - 24px);
   }
 
   .compose-color-popover {
     left: auto;
     right: 0;
   }
+}
+
+@container compose (max-width: 375px) {
+  .compose-minimize span {
+    display: none;
+  }
+
+  .compose-minimize,
+  .compose-footer-fixed .btn {
+    padding-inline: 7px;
+  }
+}
+
+@container compose (max-width: 320px) {
+  .compose-modal-header {
+    gap: 4px;
+  }
+
+  .compose-minimize {
+    padding-inline: 4px;
+  }
+
+  .compose-row > input,
+  .compose-sender .custom-select-trigger {
+    min-width: 0;
+  }
+
+  .compose-footer-fixed .btn svg {
+    display: none;
+  }
+}
+
+.compose-row .recipient-query::placeholder {
+  color: var(--text-muted);
 }
 
 .compose-pane .recipient-chips {
@@ -73,5 +122,12 @@
   .compose-link-popover {
     top: auto;
     bottom: calc(100% + 6px);
+  }
+}
+
+/* 窄栏中的链接弹窗以整条工具栏定位，从最后一行上方展开。 */
+@container compose (max-width: 540px) and (max-height: 660px) {
+  .compose-link-popover {
+    bottom: 38px;
   }
 }

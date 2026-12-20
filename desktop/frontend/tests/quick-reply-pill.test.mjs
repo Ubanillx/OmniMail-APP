@@ -26,7 +26,7 @@ test("快速回复发件锁定胶囊：中英文前缀拆分、无尾部多余�
   assert.equal(zh.coreEmail, "19840213@qq.com");
   assert.equal(
     zh.tooltipText,
-    "已锁定原收件账户 · 通过 QQ 邮箱 · 19840213@qq.com",
+    "已锁定原收件邮箱 · 通过 QQ 邮箱 · 19840213@qq.com",
   );
   assert.equal(zh.collapsedAccountText, "19840213@qq.com");
   assert.doesNotMatch(zh.prefixText + zh.coreEmail, /发送$/);
@@ -36,7 +36,7 @@ test("快速回复发件锁定胶囊：中英文前缀拆分、无尾部多余�
     "reader.quickReplyCollapsedHeader",
     { sender: "张宁", account: zh.collapsedAccountText },
   );
-  assert.equal(collapsedZh, "回复 张宁（锁定 19840213@qq.com）…");
+  assert.equal(collapsedZh, "回复 张宁（已锁定为 19840213@qq.com）…");
 
   const en = resolveQuickReplyIdentity(qqAccount, "en-US");
   assert.equal(en.prefixText, "Via QQ Mail · ");

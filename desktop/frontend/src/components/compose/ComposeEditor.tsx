@@ -100,6 +100,7 @@ export function ComposeEditor({ popup }: { popup: boolean }) {
         />
         <ComposeHeaderFields />
         <ComposeToolbar
+          onStopAssist={inlineAi.stopAssist}
           activeFormats={activeFormats}
           linkPopoverOpen={linkPopover.open}
           linkDraft={linkPopover.draft}

@@ -17,8 +17,6 @@
   --cal-event-cancelled: #fef2f2;
   --cal-event-cancelled-border: #f87171;
   --cal-event-cancelled-ink: #dc2626;
-  --cal-compose-card: #f4f8ff;
-  --cal-compose-card-border: #93c5fd;
   --cal-now-line: #ef4444;
 }
 
@@ -41,8 +39,6 @@
   --cal-event-cancelled: #2a1619;
   --cal-event-cancelled-border: #ef4444;
   --cal-event-cancelled-ink: #fca5a5;
-  --cal-compose-card: #152033;
-  --cal-compose-card-border: #2563eb;
   --cal-now-line: #f87171;
 }
 

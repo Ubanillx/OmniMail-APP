@@ -99,7 +99,6 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
 }
-.cal-compose-card .cal-schedule-box,
 .cal-suggestion .cal-schedule-box {
   background: color-mix(in srgb, var(--bg-card) 74%, transparent);
 }
