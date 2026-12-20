@@ -141,7 +141,7 @@ it("当前草稿抑制已选和拦截项，保留已有密送并维持身份", a
   expect(button("王明 one@example.test").disabled).toBe(true);
   expect(button("拦截 three@example.test").disabled).toBe(true);
   await click("全选");
-  await click("确定");
+  await click("添加");
   const apply = composeStore.setDraft.mock.calls[0][0];
   const prior = { ...composeStore.draft, subject: "未保存", body: "内容" };
   expect(apply(prior)).toEqual({

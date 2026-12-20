@@ -59,6 +59,10 @@
     font-size: 18px;
   }
 
+  .reader-zoom.has-footer-start {
+    padding: 5px 16px;
+  }
+
   .quick-reply-wrap {
     padding: 6px 16px 12px;
   }

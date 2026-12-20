@@ -38,6 +38,7 @@ interface CustomSelectProps {
   style?: CSSProperties;
   ariaLabel?: string;
   searchLabel?: string;
+  searchOptions?: CustomSelectOption[];
 }
 
 export function CustomSelect({
@@ -53,6 +54,7 @@ export function CustomSelect({
   style,
   ariaLabel,
   searchLabel,
+  searchOptions,
 }: CustomSelectProps) {
   const [geo, setGeo] = useState<PopoverGeometry | null>(null);
   const { rendered: activeGeo, closing } = useValuePresence(geo, 100);
@@ -62,7 +64,7 @@ export function CustomSelect({
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
   const choices = query
-    ? options.filter((o) =>
+    ? (searchOptions ?? options).filter((o) =>
         [o.label, o.sublabel, o.hint, String(o.value)].some((field) =>
           field?.toLowerCase().includes(query),
         ),

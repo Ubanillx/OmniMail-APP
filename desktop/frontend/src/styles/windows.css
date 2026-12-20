@@ -119,13 +119,19 @@ html[data-platform="windows"][data-window-focused="false"]
   opacity: 1;
 }
 
-/* 4. 首次引导页上的窗口控制按钮同步保持 Win11 规格 */
+/* 4. 首次引导页顶栏与窗口控制按钮同步保持 Win11 贴边规格 */
+html[data-platform="windows"] .onboarding-topbar {
+  height: 46px;
+  min-height: 46px;
+  padding: 0;
+}
+
 html[data-platform="windows"] .onboarding-page .win-controls {
-  height: 36px;
+  height: 100%;
 }
 
 html[data-platform="windows"] .onboarding-page .win-controls .win-ctrl-btn {
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

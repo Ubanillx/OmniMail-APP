@@ -182,8 +182,11 @@ html[data-theme-sync="true"] .btn {
   }
 
   .filter-tabs-indicator,
-  .switch-knob,
-  .quick-reply-expand-grid {
+  .switch-knob {
     transition-duration: var(--dur-instant) !important;
+  }
+
+  .quick-reply-wrap.is-open {
+    animation: none !important;
   }
 }

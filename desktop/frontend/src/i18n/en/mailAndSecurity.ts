@@ -123,6 +123,7 @@ export const reader = {
   icsCopyLink: "Copy meeting link",
   icsExportBtn: "Export .ics",
   quickReplyDefaultAccount: "Work Mail",
+  quickReplyBtn: "Quick reply",
   quickReplyOpenHeader: "Reply to {sender}",
   quickReplyCollapsedHeader: "Reply to {sender} (locked to {account})…",
   quickReplyViaPrefix: "Via {provider} · ",
