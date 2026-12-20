@@ -1,4 +1,23 @@
 /* 智能体侧栏、单封邮件结果与问答 */
+/* 单封问答挂在阅读区浮层，日程卡与工具条并列，分别继承工作台配色。 */
+.reader-ai,
+.mail-question,
+.mail-question-restore,
+.reader-body .cal-suggestion,
+.ai-slide-layer {
+  --bg-ai-surface: var(--bg-surface);
+  --bg-ai-subtle: var(--bg-selected);
+  --border-ai: var(--border-default);
+  --brand-ai: var(--brand-accent);
+  --ai-hover: var(--control-hover);
+  --ai-press: var(--control-pressed);
+}
+.reader-body .cal-suggestion {
+  --cal-event-ai: var(--bg-surface);
+  --cal-event-ai-border: var(--border-default);
+  --cal-event-ai-ink: var(--brand-accent);
+}
+
 .ai-header {
   display: flex;
   align-items: center;

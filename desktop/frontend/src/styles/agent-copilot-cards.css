@@ -39,6 +39,20 @@
 .agent-copilot-pane .ai-markdown li + li {
   margin-top: 0.35em;
 }
+.ai-chat-bubble[data-streaming="true"]
+  > :is(p, h1, h2, h3, h4, h5, h6):last-child::after,
+.ai-chat-bubble[data-streaming="true"]
+  > :is(ul, ol):last-child
+  > li:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.9em;
+  margin-inline-start: 0.22em;
+  vertical-align: -0.05em;
+  border-radius: 2px;
+  background: var(--brand-accent);
+}
 .agent-trace-card {
   min-width: 0;
 }
