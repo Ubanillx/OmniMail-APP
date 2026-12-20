@@ -42,6 +42,7 @@ function AiProviderFormCard({
     provider,
     workspace.settings,
     workspace.applySettingsFromBackend,
+    workspace.activeProfileId,
   );
   const locked = Boolean(form.busy);
   const hint = {

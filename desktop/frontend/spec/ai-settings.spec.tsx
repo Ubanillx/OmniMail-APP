@@ -38,6 +38,7 @@ function Harness({ initial = "model" }: { initial?: AiSettingsSection }) {
   });
   const [section, setSection] = useState(initial);
   const workspace = {
+    activeProfileId: "work",
     settings,
     applySettingsFromBackend: (patch: object) =>
       setSettings((prev) => ({ ...prev, ...patch })),
@@ -65,7 +66,9 @@ beforeEach(() => {
   document.body.innerHTML = "<div id='mount'></div>";
   root = createRoot(document.getElementById("mount")!);
   api.getApiKeyMask.mockResolvedValue("");
-  api.updateAppSettings.mockImplementation(async (patch: object) => patch);
+  api.updateAppSettings.mockImplementation(
+    async (_profileId: string, patch: object) => patch,
+  );
 });
 afterEach(async () => {
   await act(async () => root.unmount());
@@ -119,7 +122,7 @@ it("直达记忆后，键盘切换保留草稿，开关和共享字段分别保�
   const field = document.querySelector("textarea")!;
   await act(async () => setNativeInputValue(field, "每次列出三点"));
   await act(async () => control("问答记忆").click());
-  expect(api.updateAppSettings).toHaveBeenLastCalledWith({
+  expect(api.updateAppSettings).toHaveBeenLastCalledWith("work", {
     aiIncludeChatHistory: false,
   });
   await act(async () => {
@@ -130,7 +133,7 @@ it("直达记忆后，键盘切换保留草稿，开关和共享字段分别保�
   expect(document.activeElement).toBe(button("共享与隐私"));
   expect(button("共享与隐私").getAttribute("aria-selected")).toBe("true");
   await act(async () => control("发件人姓名").click());
-  expect(api.updateAppSettings).toHaveBeenLastCalledWith({
+  expect(api.updateAppSettings).toHaveBeenLastCalledWith("work", {
     aiIncludeSenderName: true,
   });
   await click("偏好与记忆");

@@ -139,7 +139,6 @@ export function ChatBubbleCard({
                     </span>
                   </div>
                 )}
-
               {bubble.securityWarning && (
                 <div
                   className={`chat-bubble-sec-banner is-${bubble.securityWarning.level}`}
@@ -187,6 +186,7 @@ export function ChatBubbleCard({
               <AiScheduleSuggestionCard
                 key={bubble.id}
                 mailId={bubble.id}
+                accountId={bubble.accountId}
                 showIdleTrigger={false}
               />
             )

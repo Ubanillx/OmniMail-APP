@@ -18,14 +18,15 @@ export function SyncTab({ focusProxy }: { focusProxy?: boolean }) {
   const [exportingDiag, setExportingDiag] = useState(false);
   const s = workspace.settings;
   const updateProxySettings = async (patch: ProxySettings) => {
+    const profileId = workspace.activeProfileId;
     // 代理变更需等待后端校验与持久化，不能沿用乐观且延迟的常规设置保存。
-    const saved = await profileApi.updateAppSettings(patch);
+    const saved = await profileApi.updateAppSettings(profileId, patch);
     const proxy = {
       proxyMode: saved.proxyMode,
       proxyProtocol: saved.proxyProtocol,
       proxyAddress: saved.proxyAddress,
     };
-    workspace.applySettingsFromBackend(proxy);
+    workspace.applySettingsFromBackend(proxy, profileId);
     toastStore.pushToast({ tone: "success", title: t("networkProxy.saved") });
     return proxy;
   };

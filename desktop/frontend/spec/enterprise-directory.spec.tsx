@@ -113,26 +113,17 @@ afterEach(async () => {
   await act(async () => root.unmount());
   vi.unstubAllGlobals();
 });
-it("先显示缓存，同步失败可继续选人，手动刷新后核对选择", async () => {
+it("联网同步停用后仅读取缓存并提示，保留选人与写邮件", async () => {
   api.load.mockResolvedValue({ members: [one], updatedAt: 1, revision: 1 });
-  api.sync.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({
-    members: [two],
-    updatedAt: Date.now(),
-    revision: 2,
-  });
   await act(async () => root.render(<EnterpriseDirectoryModal />));
   expect(api.load).toHaveBeenCalledWith("p", "b");
-  expect(api.sync).toHaveBeenCalledWith("p", "b", false);
-  expect(document.querySelector("[role='alert']")?.textContent).toContain(
-    "上次同步",
-  );
+  expect(api.sync).not.toHaveBeenCalled();
+  expect(document.body.textContent).toContain("联网同步已停用");
+  expect(document.body.textContent).toContain("上次同步");
+  expect(document.querySelector('button[aria-label="刷新通讯录"]')).toBeNull();
   expect(document.querySelector("input[type=password]")).toBeNull();
   await click(one.name + " " + one.email);
   expect(button("写邮件").disabled).toBe(false);
-  await click("刷新通讯录");
-  expect(api.sync).toHaveBeenLastCalledWith("p", "b", true);
-  expect(button("写邮件").disabled).toBe(true);
-  expect(document.body.textContent).toContain(two.email);
 });
 it("当前草稿抑制已选和拦截项，保留已有密送并维持身份", async () => {
   await act(async () =>

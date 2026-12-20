@@ -18,10 +18,12 @@ export function AiPersonalMemory() {
   const save = async () => {
     setSaving(true);
     try {
-      const { aiPersonalMemory } = await profileApi.updateAppSettings({
-        aiPersonalMemory: text.trim(),
-      });
-      workspace.applySettingsFromBackend({ aiPersonalMemory });
+      const profileId = workspace.activeProfileId;
+      const { aiPersonalMemory } = await profileApi.updateAppSettings(
+        profileId,
+        { aiPersonalMemory: text.trim() },
+      );
+      workspace.applySettingsFromBackend({ aiPersonalMemory }, profileId);
       setDraft(undefined);
       toastStore.pushToast({
         tone: "success",

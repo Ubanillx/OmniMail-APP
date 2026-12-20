@@ -41,6 +41,7 @@ function Harness({ question = "价格" }: { question?: string }) {
   });
   const value = {
     workspace: {
+      activeProfileId: "work",
       settings,
       applySettingsFromBackend: (patch: object) =>
         setSettings((s) => ({ ...s, ...patch })),
@@ -98,7 +99,7 @@ it("保存失败保留编辑，重试后可清空记忆", async () => {
   const field = document.querySelector("textarea")!;
   api.updateAppSettings
     .mockRejectedValueOnce(new Error())
-    .mockImplementation(async (patch: object) => patch);
+    .mockImplementation(async (_profileId: string, patch: object) => patch);
   await act(async () => setNativeInputValue(field, "  先说结论 "));
   await click("保存");
   expect(field.value).toBe("  先说结论 ");
@@ -109,7 +110,7 @@ it("保存失败保留编辑，重试后可清空记忆", async () => {
   expect(field.value).toBe("先说结论");
   await click("清空");
   await click("保存");
-  expect(api.updateAppSettings).toHaveBeenLastCalledWith({
+  expect(api.updateAppSettings).toHaveBeenLastCalledWith("work", {
     aiPersonalMemory: "",
   });
   expect(button("保存").disabled).toBe(true);

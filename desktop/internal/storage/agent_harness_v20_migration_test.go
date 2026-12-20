@@ -16,7 +16,7 @@ func TestAgentHarnessV20MigrationFromV19AndCascade(t *testing.T) {
 		`DROP TABLE IF EXISTS omni_steps`,
 		`DROP TABLE IF EXISTS omni_runs`,
 		`DROP TABLE IF EXISTS omni_models`,
-		`DELETE FROM schema_migrations WHERE version IN (38,39)`,
+		`DELETE FROM schema_migrations WHERE version IN (39,43)`,
 		`DROP TABLE IF EXISTS agent_turns`,
 		`DROP TABLE IF EXISTS agent_sessions`,
 		`DELETE FROM schema_migrations WHERE version = 20`,

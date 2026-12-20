@@ -1,5 +1,6 @@
 import { Checkbox } from "../../common/Checkbox";
 import type { ContactItem } from "../../../types/workspace";
+import { useVirtualRows } from "../useVirtualRows";
 
 interface MemberListProps {
   people: ContactItem[];
@@ -9,6 +10,8 @@ interface MemberListProps {
   onCheck: (id: string, checked: boolean) => void;
 }
 
+export const MEMBER_ROW_HEIGHT = 40;
+
 export function MemberList({
   people,
   checked,
@@ -16,10 +19,16 @@ export function MemberList({
   empty,
   onCheck,
 }: MemberListProps) {
+  const { viewportRef, onScroll, start, end, topHeight, bottomHeight } =
+    useVirtualRows(people.length, MEMBER_ROW_HEIGHT, 0);
+  const visible = people.slice(start, end);
   return (
-    <div className="group-member-list">
+    <div className="group-member-list" ref={viewportRef} onScroll={onScroll}>
       {!people.length && <span className="group-empty">{empty}</span>}
-      {people.map((person) => (
+      {topHeight > 0 && (
+        <div aria-hidden="true" style={{ height: topHeight, flexShrink: 0 }} />
+      )}
+      {visible.map((person) => (
         <Checkbox
           key={person.id}
           checked={checked.has(person.id)}
@@ -33,6 +42,12 @@ export function MemberList({
           </span>
         </Checkbox>
       ))}
+      {bottomHeight > 0 && (
+        <div
+          aria-hidden="true"
+          style={{ height: bottomHeight, flexShrink: 0 }}
+        />
+      )}
     </div>
   );
 }

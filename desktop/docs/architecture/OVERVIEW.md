@@ -8,9 +8,18 @@
 
 ### 企业通讯录
 
-`ContactService` 校验工作空间和邮箱，后台任务跟随空间打开和关闭。已配置的 263 邮箱通过账户代理和凭据库，沿用 263EA 员工账号协议获取可见名单。同一邮箱的并发请求共用一次同步。
+263 企业目录的自动、手动和账户接入联网刷新已封停：协议无法验证目标身份且使用固定密钥，刷新入口在读取凭据或拨号前返回停用错误，不再包含可调用的 263EA 网络实现。
 
-`internal/contacts/enterprise` 校验完整名单、邮箱身份和目录版本，再用一个事务更新 SQLite 中的 `enterprise_directory` 和 `enterprise_members`。写信联想查询本地目录，选人结果按最新草稿去重。详见[企业通讯录](../development/ENTERPRISE_DIRECTORY.md)。
+`internal/contacts/enterprise` 仍保留 `enterprise_directory` 与 `enterprise_members` 缓存结构，按工作空间和邮箱校验后读取本地名单、版本与更新时间。写信联想查询本地缓存并过滤拦截项，选人结果按最新草稿去重。桌面端目录界面跳过自动刷新、隐藏刷新按钮并持续展示停用说明，保留缓存名单、本机通讯录与分组来源。普通邮箱登录、收发和独立的 IMAP 通讯录同步不受影响。详见[企业通讯录](../development/ENTERPRISE_DIRECTORY.md)。
+
+### 工作空间隔离与桌面体验
+
+- 设置延迟保存（220ms）与主题过渡绑定发起空间：前端在定时器、过渡收尾和系统主题回调中核对活动空间并取消旧过渡，异步设置响应在发起和应用时携带空间 ID，旧空间的回调不会修改新空间设置、语言或主题；`ProfileService.UpdateAppSettings(profileID, patch)` 与 `ProfileManager.UpdateAppSettingsForProfile` 在写入前校验活动空间，切换空间后迟到的请求返回“活动空间已切换，请重新打开设置”，不串写新空间设置、外观或待保存补丁。
+- 顶栏提供界面语言快捷切换、浅色/暗色主题分段切换和设置入口；工作空间头像按空间颜色与徽标显示。图片灯箱支持多图缩略条、棋盘格/浅灰/纯黑底板切换与透明图自动底板推荐，保留缩放、平移、旋转、复制与保存。联系人列表与分组成员列表按固定行高窗口化渲染，支持滚动、跨窗口选择与全选。
+
+### 通讯录分组、vCard 与备份同步
+
+`internal/groupname` 与 `internal/contactval` 统一分组和邮箱校验：新输入严格校验（分组 1 至 80 字符、邮箱格式与长度、联系人字段无控制字符且限长），历史数据保留超长分组、异常邮箱、NUL 备注与超长字段，避免个别旧记录导致整本通讯录无法备份或同步；实际发信仍经 `mailproto` 严格收件人校验。SQLite v37 合并已执行 v25/v36 空间中的分组大小写别名并保留旧长分组、空组和成员关系；v38 将备用邮箱表重建为完整地址主键，恢复与同步按完整地址小写身份查找/更新/删除联系人和别名，避免 NUL 截断比较导致误合并或误删。vCard 导入限量 10 MiB 并逐卡校验，异常卡片跳过；导出仅在用户明确选择目标后写入且不受列表 500 人分页限制。备份与增量同步按 Unicode 大小写折叠匹配分组和成员增删，旧异常数据可完整往返且不会静默丢失成员关系。详见[企业通讯录](../development/ENTERPRISE_DIRECTORY.md)。
 
 ### 账户网络与代理
 
@@ -62,10 +71,10 @@ React 19 工作台 (src/services/backendClient.ts)
 - **联系人对话聚合与引用剥离**：SQLite v13 新增 `message_participants` 物化表及写入/更新触发器，将邮件发件人、`to_json` 与 `cc_json` 同步展开为索引记录并回填存量邮件；回复草稿入队发件（`outbox.persistJob`）继承同账户父邮件的 `thread_id`、`in_reply_to` 与 `references_json`。SQLite v15/v16 新增反向标签覆盖索引 `idx_msg_labels_label`、窄摘要边表 `message_chat_digest(...) WITHOUT ROWID`（由无循环依赖叶子包 `internal/mailsignal` 在入库/发件时预计算自动信号、剥离引用预览与富排版标识，配正文变更失效触发器与带 8 MiB 预算及键集游标的低优回填）以及 `idx_msg_chat_recent`、`idx_msg_counts_cover`、`idx_msg_mb_recent` 覆盖索引。`internal/chatview` 列表查询通过 `idx_msg_chat_recent` 选出候选后仅读取 `messages` 正文之前的头部列与摘要边表（零溢出页穿透）；详情在全会话窄行完成去重、累计 `ccAdded` 与会话元数据聚合后按游标切页批量读取当页正文、附件与发件队列状态（仅首屏最新最多 5 条富排版气泡内联 HTML，其余经 `GetChatBubbleHTML` 按需读取并随外链图片拦截开关即时失效缓存）；`CollectUnreadMailIDs` 覆盖归档未读副本并排除非线程会话中的群聊邮件；`SyncWorker` 在零实际数据与标志变更的空轮询周期抑制冗余 `MailDelta` 广播。
 - **全量历史回填与联系人定向回溯**：SQLite v14 新增 `full_sync_jobs` 表按账号持久化后台全量同步状态、是否包含垃圾邮件/废纸篓与断点进度。`SyncManager` 使用独立 2 槽信号量按文件夹优先级（`inbox` → `sent` → `archive` → `drafts`，可选追加 `spam` → `trash`）低优先级分段回填 IMAP/JMAP 历史邮件，不阻塞实时增量与 `IDLE`，每批前检查 512 MiB 可用磁盘空间并以 `IngestSourceBackfill` 静默入库（节流广播 `MailDelta` 与 `omnimail:sync:full-progress`）。对话视图由 `internal/chatview` 结合 `remote_mailboxes` 与 `full_sync_jobs` 评估历史完整度；按联系人定向回溯通过 IMAP `UID SEARCH`（`FROM`/`TO`/`CC` 去重）或 JMAP 过滤查询拉取缺失往来，且不改写 `remote_mailboxes.oldest_uid` 连续游标。
 - **验证码管线**：增量收件首次入库后本地预筛，在有界异步槽中做本地提取或调用 Clairic（2.5 秒上限）；SQLite v12 的 `messages.otp_json` 条件更新成功后才广播 `omnimail:mail:otp-detected` 并分流桌面通知。Clairic 复用空间代理策略，每封仅一请求、一个 `text` 字段；服务端实际 Pass 数以 `usage.passes` 为准。`OtpService` 管理工作空间 Vault、连接测试和复制/已读回写；提取授权独立于 AI `PrivacyGuard`。
-- **问答存储与回看**。SQLite v37 沿用 `ai_insights.chat_turns_json` 保存最近 10 轮，新增 `ai_chat_archive` 归档更早的完整问答。流式请求成功后，旧轮次归档和新问答追加在同一事务内完成，提交后发出完成事件。按邮件和游标每次读取 10 轮。清空单封问答与生成互斥，清空事务只处理问答和归档。旧版缺少可靠共享标记的记录仅供本机查看。
+- **问答存储与回看**。SQLite v42 沿用 `ai_insights.chat_turns_json` 保存最近 10 轮，新增 `ai_chat_archive` 归档更早的完整问答。流式请求成功后，旧轮次归档和新问答追加在同一事务内完成，提交后发出完成事件。按邮件和游标每次读取 10 轮。清空单封问答与生成互斥，清空事务只处理问答和归档。旧版缺少可靠共享标记的记录仅供本机查看。
 - **问答上下文**。`buildChatMemory` 只匹配当前工作空间、本封邮件、相同字段选择和个人记忆摘要的完整问答。近期最多 12 轮、合计 8000 字。回答中的历史总计最多 13200 字，按完整问答或完整要点取舍，优先保留近期对话、用户原话和相关原文。当前提问、个人偏好和邮件正文各有独立上限。输入预览只在本机读取，展示上次总结和语义来源、近期问答、本机匹配片段及尚未总结的最多 8 条早期要点。关闭历史共享时跳过检索，关闭期间的记录仅供本机查看。
 - **自动总结与语义检索**。历史超出近期窗口或近期消息脱敏后仍需截短时，`AskMailStream` 通过隐私检查后，将总结和检索合并到同一请求。模型根据脱敏的提问、近期上下文、最多 64 轮编号要点和有长度限制的主题索引选择相关编号。整理输入按 JSON 编码后最多 22000 字，包含本机定位的原文节选。模型最多给出 5 个同义表达或译法，用于在本机查找长文中段和候选以外的问答。应用校验编号并结合精确匹配，按时间顺序取回最多 3 轮原文节选。首次整理最多 24 轮，此后每积累 6 轮待总结内容再更新，更正进入待总结区间时可提前更新，每次最多推进 24 轮。总结、主题、命中编号及节选位置随成功的回答一起保存，清空时一并删除。整理超时（15 秒）或响应无效时沿用已有总结和本机检索。整理前、正式回答前、推送分片和写入前复核共享范围与邮件权限。
-- **可核对的对话记忆**。模型定位用户明确说出的决定、要求和待确认事项。应用逐条核对来源轮次与引文，从脱敏后的用户发言中取回原句，保留否定与条件。最多保留 8 项，更新只引用更早的有效事项。存储复用 SQLite v37 的问答记录，旧记录按需补取要点。已完成的同封请求按请求编号去重。清空遇到已取消的请求时等待写入退出，正常生成中仍阻止并发清空。
+- **可核对的对话记忆**。模型定位用户明确说出的决定、要求和待确认事项。应用逐条核对来源轮次与引文，从脱敏后的用户发言中取回原句，保留否定与条件。最多保留 8 项，更新只引用更早的有效事项。存储复用 SQLite v42 的问答记录，旧记录按需补取要点。已完成的同封请求按请求编号去重。清空遇到已取消的请求时等待写入退出，正常生成中仍阻止并发清空。
 - **回复方向与个人偏好**。每次生成可带 `direction`，最多 1000 字，仅在本次拟稿请求使用。工作空间 `settings.json` 的 `aiPersonalMemory` 默认为空，最多 2000 字。拟稿、问答、正文分析和助写按需附加到用户消息，当前要求优先。摘要、翻译、日程提取、验证码及外部智能体沿用独立上下文。
 - **保真邮件翻译**：阅读器独立授权，由 Go 直连默认免密翻译或用户选定的 BYOK 模型。两种引擎均执行敏感邮件分级守卫（高危钓鱼、PEM 私钥、垃圾箱/回收站及手动禁读永久硬拦截；验证码/密码重置软拦截允许用户单封脱敏放行并在发送前强制将验证码替换为 `[REDACTED_CODE]`，保留原文片段键用于 DOM 映射；含 `List-Unsubscribe` 等标准邮件头的订阅周报与纯概念提及长文不误判），仅按批发送当前邮件的可见文字和可选主题，不传 HTML、图片和附件。免费引擎强制脱敏，单批默认超时 8 秒；超时、短期限流和临时服务错误最多退避重试一次，`Retry-After` 超过 3 秒则提示稍后重试。设计稿的默认端点值 `https://api.bilibili.com/x/intl/translate/v2` 是预设标识，实际使用[官方 Index-Translate 公开接口](https://github.com/bilibili/Index-Translate/blob/main/README_zh.md#推理)；自定义端点不跨服务回退且不跟随重定向。
 - **翻译检查点**：空间 SQLite v5 的 `mail_translations` 按邮件、目标语言、引擎及是否包含主题隔离，邮件删除时级联清理。旧库中同号的邮件修复记录迁入独立的 `mail_repair_history`。回填前检查内容摘要及敏感守卫，不恢复上次的临时放行。启动先报告去重后的总条数与已完成数，只把缺失段落交给引擎；每批校验、提交后经 Wails 推送增量。阅读器按工作空间、邮件和请求匹配，只更新文本，不注入模型生成的 HTML；取消保留已提交批次，完整命中不访问引擎。
@@ -78,7 +87,7 @@ React 19 工作台 (src/services/backendClient.ts)
 - **Outlook 发件回退**：收件依旧使用 Exchange IMAP。收到 SMTP `535 5.7.139` 且备用 SMTP 未通过时，用有效委托 `Mail.Send` 的独立 Microsoft Graph 令牌发件；不能取得 Graph 权限时保留仅收件。SQLite v7 记录发件路径，OAuth 令牌统一在工作区凭据盒内加密保存，串行处理 Exchange/Graph 刷新令牌轮换。Graph 仅向微软官方端点提交出站 MIME；密送头仅在 Graph HTTPS 请求中生成，基础 MIME 和 SMTP 投递保持不变。请求体上限 4 MiB；提交结果不确定时不自动重发。
 - **空间级代理与 Gmail 发件回退**：`ProfileService` 校验并持久化三模式配置；`internal/sysproxy` 在切空间或保存后更新 IMAP、SMTP、OAuth 令牌请求、JMAP、AI、翻译和更新器的路由。自定义端点不接受明文账号密码，外部连接只经自定义代理，回环地址例外；未知邮箱域只预填服务器地址，不通过系统 DNS 执行 MX/SRV 发现。外部浏览器授权页遵循浏览器自己的网络设置。Gmail 的 HTTPS 兜底不绕过代理，也不因 SMTP 认证或证书错误降级；连接失败且尚未交付邮件时才换通道。SQLite v11 扩展 `accounts.send_mode`，保留 JMAP v10 数据与外键。Gmail API 上传现有 MIME 的副本，密送头仅加入出站请求，已发送副本由 Gmail 自动归档；上传后若未收到响应，不自动重发。
 - **JMAP**：`internal/jmap` 处理 Session、成批 RPC、Blob、Submission 和 SSE，复用系统代理与 TLS 指纹校验。`internal/accounts` 将 JMAP 凭据存入独立的加密槽，并绑定远端账户 ID；SQLite v10 为账户和邮件新增协议字段，保留 v8/v9 的 MCP 迁移。SSE 只触发同步，游标在入库成功后提交；过期时重新查询离线窗口并核对已缓存的旧邮件。不支持 SSE 的账户继续轮询。复用发件队列和 MIME，提交结果不明确时停止自动重发。
-- **日历与待办联动**：SQLite v24 为每个空间的 calendar_events 增加 completed_at。日历和待办共用时间区间查询与变更事件。完成和恢复以当前空间、账户 ID、日程 UID 定位，独立于邀请答复状态。详见[日历与待办](../product/calendar.md)。
+- **日历与待办联动**：SQLite v24 为每个空间的 calendar_events 增加 completed_at。日历和待办共用时间区间查询与变更事件。完成和恢复以当前空间、账户 ID、日程 UID 定位，独立于邀请答复状态。普通与重复日程完成后均不领取提醒，恢复后按原规则在到期窗口提醒；相同 UID 跨邮箱跳转按账户 ID 与 UID 精确匹配。详见[日历与待办](../product/calendar.md)。
 - **重复邀请与提醒**。SQLite v32 为 `calendar_events` 增加 `schedule_json`，保存日级及以上的重复规则和相对开始时间的显示提醒。桌面日历按窗口展开，全天日期用 UTC 零点存储，提醒按本机时区计算。`pending_invite_repairs` 登记升级前的候选邮件，后台分批或读信时从原件恢复，事务中复核账户、原件和邮件状态，复用邀请版本及组织者校验。
 - **本地日历与邀请**：SQLite v19 扩展 `calendar_events`、草稿邀请字段及范围索引，回填旧事件的原邮件关联，并兼容本地 Alpha 31 使用的早期日历 v18。IMAP/JMAP 共用 iCalendar 解析；同步先写邮件，提交后按 `(UID, account_id)` 应用版本更新、取消或受限回执。写信邀请的 MIME、发件任务和本地日程复用同一发件事务；AI 提取复用当前空间的隐私守卫及 BYOK 网关，候选与日历持久化分离。
 - **窗口与开屏**：先恢复普通窗口的位置和尺寸，再在 WebView 运行时就绪后恢复上次的最大化状态。`GetBootstrapState` 仅做 O(1) 卷可用空间探测（全目录体积递归统计延迟至显式调用 `GetStorageInfo`），配合 SQLite v21 `idx_msg_acc_size_cover` / `idx_att_msg_ready_size` 覆盖索引单次 `GROUP BY` 聚合与单账号按主键查询消除冷启动正文溢出页扫描；普通冷启动等待页面可见后播放开屏，并在满足最小品牌时长与首屏空间/账户/主列表真实水合就绪（含 4s 安全上限与未注水态骨架屏防误闪）后同步揭幕；显式静默启动和已运行窗口的托盘唤醒不重播。NSIS 全新安装时将组件页勾选的开机自启、静默驻留托盘及向导语言写入目标数据目录的初始 `preferences.json`（已有配置不覆盖），冷启动同步从 Windows `Run` 注册表识别 `--silent-tray` 参数；首次启动精简欢迎首屏仅确认外观主题、界面语言与单行协议留痕，避免与安装向导重复询问。
@@ -97,7 +106,7 @@ React 19 工作台 (src/services/backendClient.ts)
 - `AgentService` 将前台和后台的内置任务交给 `internal/omniagent`。Eino ADK 的 `ChatModelAgent` 和 `Runner` 负责模型与工具循环、结果回填、挂起和受限重试。`internal/ai` 负责模型协议和流式校验。应用在每一步核验资料与权限，恢复时将检查点中未完成的调用交回 ADK。读信快捷操作由 AI 服务直接处理。[ADR-010](../decisions/ADR-010-omni-eino-adk.md)
 - 侧栏将执行模式和视图随任务一起提交。普通前台会话通过 `internal/mcpserver` 的内置会话目录向 ADK 注册业务工具，直接在 Go 进程内调用业务路由。手动确认和全自动共用工具声明、参数校验、资料投影、业务检查与写入回执。执行时校验当前工作空间、资料版本和共享设置。[ADR-011](../decisions/ADR-011-omni-approval-modes.md)
 - 关键词检索在授权前固定邮箱范围、时间区间与关键词。`internal/search` 按收信时间分页，匹配发件人、主题、正文或摘要。在允许共享的邮件中取最新五封，已选或已查到的同一封邮件复用来源编号。工作空间分页检索使用 `search_mailbox`。
-- SQLite v38 保存运行、步骤、来源版本、记忆和写入映射。v39 补齐提案确认记录和自动化引擎设置。前台回复按流式协议接收，界面按消息编号、步骤序号和正文更新序号合并进度。完整答复复核后写入历史。用户决定由本机复核。去重、超时和回退路径见 [ADR-009](../decisions/ADR-009-omni-agent.md)。
+- SQLite v43 保存运行、步骤、来源版本、记忆和写入映射。v39 补齐提案确认记录和自动化引擎设置。前台回复按流式协议接收，界面按消息编号、步骤序号和正文更新序号合并进度。完整答复复核后写入历史。用户决定由本机复核。去重、超时和回退路径见 [ADR-009](../decisions/ADR-009-omni-agent.md)。
 - 侧栏调用 `GetOmniHistory` 分页读取会话。首屏显示最近的问答，向前翻页时保留阅读位置。运行中的预览通过权限复核后合入当前页。记忆检索在工作空间数据库中独立执行，覆盖共享范围内的历史记录。
 
 ### 桌面智能体资料与协作窗
@@ -110,7 +119,7 @@ React 19 工作台 (src/services/backendClient.ts)
 
 ### Codex 会话与外部插件
 
-SQLite v27 按工作空间保存 `agent_automations` 和 `agent_automation_runs`。v35 为早期工作空间补齐提案来源 `proposed_by`，已有任务的来源默认为空，待确认提案须禁用且未排期。v39 为早期 v38 工作空间补建 `omni_automation_settings` 和 `omni_proposals`，保留已有配置。没有引擎设置的旧任务继续使用 Codex。
+SQLite v27 按工作空间保存 `agent_automations` 和 `agent_automation_runs`。v35 为早期工作空间补齐提案来源 `proposed_by`，已有任务的来源默认为空，待确认提案须禁用且未排期。v39 为早期 Omni 预览版工作空间补建 `omni_automation_settings` 和 `omni_proposals`，保留已有配置。没有引擎设置的旧任务继续使用 Codex。
 
 SQLite v40 在 `automation_specs` 保存事件和条件树，`automation_rule_hits` 随邮件或规则删除，迁移时回填保留中的命中记录。收件、手动归类和自动化共用 `internal/conditions`。增量来信、收件规则命中与业务状态变化在业务事务中记录订阅事件。调度器按工作空间派发，补查到期、数量和资料库变化。定时计划推进与入队同事务完成。运行上下文保存引用、事件值及到期时间。领取时再次校验任务、对象、条件和权限。
 

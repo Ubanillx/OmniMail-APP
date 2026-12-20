@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-const mailChatVersion = 37
+const mailChatVersion = 42
 
 // 旧工作空间的近期问答仍可直接读取。超出首页的完整轮次按邮件归档。
 func migrateMailChat(db *sql.DB) error {

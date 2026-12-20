@@ -55,6 +55,7 @@
 
 .topbar :is(button, input),
 .topbar-search-wrap,
+.theme-segmented,
 .win-controls,
 .window-drag-region :is(button, input, a, label) {
   --wails-draggable: no-drag;

@@ -2,14 +2,9 @@ package backup
 
 import (
 	"slices"
-	"strings"
-	"unicode"
-	"unicode/utf8"
-)
 
-func checkedName(g string) bool {
-	return strings.TrimSpace(g) != "" && utf8.RuneCountInString(g) <= 80 && strings.IndexFunc(g, unicode.IsControl) < 0
-}
+	"omnimail/internal/groupname"
+)
 
 // 只替换实际修改的字段。同一字段冲突按 IMAP UID 顺序决定，成员和别名分别按集合增删。
 func updated[T comparable](old, next, current T) T {
@@ -55,7 +50,7 @@ func editPerson(e edit, p person) person {
 		p.Note = firstText(p.Note, n.Note)
 		p.VIP = p.VIP || n.VIP
 		p.Blocked = p.Blocked || n.Blocked
-		p.Groups = reconcileSet(nil, n.Groups, p.Groups)
+		p.Groups = reconcileGroups(nil, n.Groups, p.Groups)
 		p.Aliases = reconcileSet(nil, n.Aliases, p.Aliases)
 		return p
 	}
@@ -67,7 +62,7 @@ func editPerson(e edit, p person) person {
 	p.Note = updated(o.Note, n.Note, p.Note)
 	p.VIP = updated(o.VIP, n.VIP, p.VIP)
 	p.Blocked = updated(o.Blocked, n.Blocked, p.Blocked)
-	p.Groups = reconcileSet(o.Groups, n.Groups, p.Groups)
+	p.Groups = reconcileGroups(o.Groups, n.Groups, p.Groups)
 	p.Aliases = reconcileSet(o.Aliases, n.Aliases, p.Aliases)
 	return p
 }
@@ -90,6 +85,10 @@ func (b book) apply(c change, joining bool) error {
 		if !checkedName(g) {
 			return invalid
 		}
+		g = groupname.Canonical(g)
+		if existing := matchingName(b.Groups, g); existing != "" {
+			g = existing
+		}
 		b.RemovedGroups[g] = true
 		delete(b.Groups, g)
 	}
@@ -97,13 +96,14 @@ func (b book) apply(c change, joining bool) error {
 		if !checkedName(g) {
 			return invalid
 		}
-		if joining && b.RemovedGroups[g] {
+		g = groupname.Canonical(g)
+		if joining && groupRemoved(b.RemovedGroups, g) {
 			continue
 		}
 		if matchingName(b.Groups, g) == "" {
 			b.Groups[g] = true
 		}
-		delete(b.RemovedGroups, g)
+		deleteGroup(b.RemovedGroups, g)
 	}
 	owners := map[string]string{}
 	for _, p := range b.People {
@@ -147,9 +147,11 @@ func (b book) apply(c change, joining bool) error {
 	for email, p := range b.People {
 		groups := make([]string, 0, len(p.Groups))
 		for _, name := range p.Groups {
-			if g := matchingName(b.Groups, name); g != "" {
-				groups = append(groups, g)
+			g := matchingName(b.Groups, name)
+			if g == "" || groupname.Index(groups, g) >= 0 {
+				continue
 			}
+			groups = append(groups, g)
 		}
 		p.Groups = sorted(groups)
 		b.People[email] = p

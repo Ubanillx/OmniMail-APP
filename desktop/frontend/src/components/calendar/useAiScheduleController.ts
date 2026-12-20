@@ -15,7 +15,7 @@ import { browserZone, eventAnchorDate } from "./calendarDates";
 import { focusCalendarEvent } from "./calendarNavigation";
 import { useCalendarConflictCheck } from "./useCalendarConflictCheck";
 
-export function useAiScheduleController(mailId: string) {
+export function useAiScheduleController(mailId: string, accountId?: string) {
   const { workspace, toastStore } = useApp();
   const { t } = useI18n();
   const busEntry = useMailScheduleExtractEntry(mailId);
@@ -139,6 +139,8 @@ export function useAiScheduleController(mailId: string) {
       workspace.activeProfileId,
       eventAnchorDate(event),
       `extracted-${mailId}`,
+      undefined,
+      accountId,
     );
     workspace.setScreen("calendar");
   };

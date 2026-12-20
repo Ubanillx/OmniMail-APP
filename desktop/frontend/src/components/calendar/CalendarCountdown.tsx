@@ -49,6 +49,8 @@ export function CalendarCountdown() {
           workspace.activeProfileId,
           new Date(next.startAtMs),
           next.uid,
+          undefined,
+          next.accountId,
         );
         workspace.setScreen("calendar");
       }}

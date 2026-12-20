@@ -10,7 +10,8 @@ type Feedback = { error: boolean; message: string; saved?: boolean };
 export function useAiProviderForm(
   provider: AiProviderOption,
   settings: AppSettings,
-  applySettings: (patch: Partial<AppSettings>) => void,
+  applySettings: (patch: Partial<AppSettings>, profileId?: string) => void,
+  profileId = "",
 ) {
   const { t } = useI18n();
   const preset = provider.mode === "preset";
@@ -104,6 +105,7 @@ export function useAiProviderForm(
     (!preset || !request.apiKey || Boolean(models?.includes(request.model)));
 
   async function run(action: Action) {
+    const originProfileId = profileId;
     setBusy(action);
     setFeedback(undefined);
     try {
@@ -145,12 +147,11 @@ export function useAiProviderForm(
               : await aiApi.clearApiKey(request.provider, request.baseUrl);
           if (!current.current) return;
           // 只同步由此表单管理的字段，不覆盖正在编辑的其他设置。
-          applySettings({
-            aiProvider: next.aiProvider,
-            aiModel: next.aiModel,
-            aiBaseUrl: next.aiBaseUrl,
-            aiApiKeyMasked: next.aiApiKeyMasked,
-          });
+          const { aiProvider, aiModel, aiBaseUrl, aiApiKeyMasked } = next;
+          applySettings(
+            { aiProvider, aiModel, aiBaseUrl, aiApiKeyMasked },
+            originProfileId || undefined,
+          );
           setApiKey("");
           if (action === "save") setDraftBase(null);
           if (action === "save" || preset) setDraftModel(null);

@@ -1,6 +1,6 @@
 import { useI18n } from "../../../i18n";
 import { Checkbox } from "../../common/Checkbox";
-import { useContactGroups } from "../contactViews";
+import { sameGroup, useContactGroups } from "../contactViews";
 
 export function GroupCheckboxes({
   selected,
@@ -19,13 +19,13 @@ export function GroupCheckboxes({
         {groups.map(({ name }) => (
           <Checkbox
             key={name}
-            checked={selected.includes(name)}
+            checked={selected.some((value) => sameGroup(value, name))}
             ariaLabel={localizeGroup(name)}
             onChange={(checked) =>
               onChange(
                 checked
-                  ? [...selected, name]
-                  : selected.filter((n) => n !== name),
+                  ? [...selected.filter((n) => !sameGroup(n, name)), name]
+                  : selected.filter((n) => !sameGroup(n, name)),
               )
             }
           >

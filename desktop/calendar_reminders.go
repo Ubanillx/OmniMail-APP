@@ -79,7 +79,7 @@ func claimCalendarReminders(ctx context.Context, db *sql.DB, now time.Time) (int
 	}
 	defer tx.Rollback()
 	res, err := tx.ExecContext(ctx, `UPDATE calendar_events SET reminded_at=?
-		WHERE schedule_json='' AND reminded_at=0 AND start_at>? AND start_at<=? AND is_all_day=0 AND method!='CANCEL'
+		WHERE schedule_json='' AND reminded_at=0 AND completed_at=0 AND start_at>? AND start_at<=? AND is_all_day=0 AND method!='CANCEL'
 		  AND rsvp_status IN ('organizer','accepted','tentative')
 		  AND NOT EXISTS (SELECT 1 FROM outbox_jobs
 		    WHERE message_id=calendar_events.message_id AND state!='sent')`,

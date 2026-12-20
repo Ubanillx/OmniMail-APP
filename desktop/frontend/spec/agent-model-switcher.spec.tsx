@@ -126,7 +126,7 @@ it("支持侧栏与设置页搜索切换预设模型、输入自定义模型 ID�
       new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
     );
   });
-  expect(mocks.updateSettings).toHaveBeenCalledWith({
+  expect(mocks.updateSettings).toHaveBeenCalledWith("work", {
     agentCodexModel: "gpt-5.4",
   });
   await act(async () => sidebarTrigger.click());
@@ -139,7 +139,7 @@ it("支持侧栏与设置页搜索切换预设模型、输入自定义模型 ID�
     ...document.querySelectorAll<HTMLButtonElement>('[role="option"]'),
   ].find((el) => el.textContent?.includes("GPT-5.4 Mini"))!;
   await act(async () => miniOpt.click());
-  expect(mocks.updateSettings).toHaveBeenCalledWith({
+  expect(mocks.updateSettings).toHaveBeenCalledWith("work", {
     agentCodexModel: "gpt-5.4-mini",
   });
   expect(sidebarTrigger.textContent).toContain("GPT-5.4 Mini");
@@ -154,7 +154,7 @@ it("支持侧栏与设置页搜索切换预设模型、输入自定义模型 ID�
     ...document.querySelectorAll<HTMLButtonElement>('[role="option"]'),
   ].find((el) => el.textContent?.includes("o4-high-custom"))!;
   await act(async () => customOpt.click());
-  expect(mocks.updateSettings).toHaveBeenCalledWith({
+  expect(mocks.updateSettings).toHaveBeenCalledWith("work", {
     agentCodexModel: "o4-high-custom",
   });
 
@@ -186,5 +186,7 @@ it("支持侧栏与设置页搜索切换预设模型、输入自定义模型 ID�
     ...document.querySelectorAll<HTMLButtonElement>('[role="option"]'),
   ].find((el) => el.textContent?.includes("跟随默认设置"))!;
   await act(async () => defaultOpt.click());
-  expect(mocks.updateSettings).toHaveBeenCalledWith({ agentCodexModel: "" });
+  expect(mocks.updateSettings).toHaveBeenCalledWith("work", {
+    agentCodexModel: "",
+  });
 });

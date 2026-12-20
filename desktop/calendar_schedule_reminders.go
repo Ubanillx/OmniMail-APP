@@ -41,7 +41,7 @@ func scheduleDue(schedule *mailproto.InviteSchedule, start int64, zone string, a
 
 func claimScheduledReminders(ctx context.Context, tx *sql.Tx, now time.Time) (int64, error) {
 	rows, err := tx.QueryContext(ctx, `SELECT uid,account_id,start_at,timezone,is_all_day,schedule_json,reminded_at
-		FROM calendar_events WHERE schedule_json<>'' AND method!='CANCEL' AND start_at<=?
+		FROM calendar_events WHERE schedule_json<>'' AND completed_at=0 AND method!='CANCEL' AND start_at<=?
 		AND rsvp_status IN ('organizer','accepted','tentative')
 		AND NOT EXISTS (SELECT 1 FROM outbox_jobs WHERE message_id=calendar_events.message_id AND state!='sent')`,
 		now.Add(31*24*time.Hour).UnixMilli())

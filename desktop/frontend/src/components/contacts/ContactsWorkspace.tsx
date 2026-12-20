@@ -6,7 +6,12 @@ import { FadeScroll } from "../common/scroll-fade/FadeScroll";
 import { BlacklistManagerView } from "./BlacklistManagerView";
 import { ContactDetailPanel } from "./ContactDetailPanel";
 import { ContactsDirectoryHeader } from "./ContactsDirectoryHeader";
-import { viewLabels, isFrequent, type ContactNavFilter } from "./contactViews";
+import {
+  viewLabels,
+  isFrequent,
+  sameGroup,
+  type ContactNavFilter,
+} from "./contactViews";
 import { ContactsTableRows } from "./ContactsTableRows";
 
 export function useContactsNavState() {
@@ -70,7 +75,12 @@ export function ContactsWorkspace({
       .filter((c) => {
         if (navFilter === "vip" && !c.vip) return false;
         if (navFilter === "frequent" && !isFrequent(c)) return false;
-        if (groupFilter && !c.groups.includes(groupFilter)) return false;
+        if (
+          groupFilter &&
+          !c.groups.some((name) => sameGroup(name, groupFilter))
+        ) {
+          return false;
+        }
         if (accountFilter && c.sourceAccountId !== accountFilter) return false;
         if (
           q &&

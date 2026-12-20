@@ -6,9 +6,28 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
-	"strings"
+	"slices"
 	"time"
+
+	"omnimail/internal/groupname"
 )
+
+func loadLocalGroups(ctx context.Context, tx *sql.Tx) ([]string, error) {
+	rows, err := tx.QueryContext(ctx, "SELECT name FROM contact_groups ORDER BY rowid")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	names := []string{}
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return nil, err
+		}
+		names = append(names, name)
+	}
+	return names, rows.Err()
+}
 
 func merge(ctx context.Context, db *sql.DB, s snapshot) (Summary, error) {
 	var zero Summary
@@ -17,18 +36,32 @@ func merge(ctx context.Context, db *sql.DB, s snapshot) (Summary, error) {
 		return zero, err
 	}
 	defer tx.Rollback()
-	groups := make(map[string]string)
-	for _, name := range s.Groups {
-		var local string
-		err = tx.QueryRowContext(ctx, "SELECT name FROM contact_groups WHERE name=? COLLATE NOCASE LIMIT 1", name).Scan(&local)
-		if err == sql.ErrNoRows {
-			local = name
-			_, err = tx.ExecContext(ctx, "INSERT INTO contact_groups(name) VALUES(?)", name)
-		}
-		if err != nil {
+	local, err := loadLocalGroups(ctx, tx)
+	if err != nil {
+		return zero, err
+	}
+	canonical := groupname.Dedupe(append(append([]string{}, local...), s.Groups...))
+	if !slices.Equal(local, canonical) {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM contact_groups`); err != nil {
 			return zero, err
 		}
-		groups[name] = local
+		for _, name := range canonical {
+			if _, err := tx.ExecContext(ctx, `INSERT INTO contact_groups(name) VALUES(?)`, name); err != nil {
+				return zero, err
+			}
+		}
+	}
+	groups := make(map[string]string, len(s.Groups))
+	for _, name := range s.Groups {
+		resolved, ok := groupname.Resolve(canonical, name)
+		if !ok {
+			resolved = groupname.Canonical(name)
+		}
+		groups[name] = resolved
+	}
+	addresses, err := loadLocalAddresses(ctx, tx)
+	if err != nil {
+		return zero, err
 	}
 	result := Summary{Contacts: len(s.People), Groups: len(s.Groups)}
 	now := time.Now().UnixMilli()
@@ -36,7 +69,7 @@ func merge(ctx context.Context, db *sql.DB, s snapshot) (Summary, error) {
 		if err = ctx.Err(); err != nil {
 			return zero, err
 		}
-		added, err := mergePerson(tx, p, groups, now)
+		added, err := mergePerson(tx, p, groups, canonical, addresses, now)
 		if err != nil {
 			return zero, err
 		}
@@ -50,27 +83,22 @@ func merge(ctx context.Context, db *sql.DB, s snapshot) (Summary, error) {
 	return result, nil
 }
 
-func mergePerson(tx *sql.Tx, p person, groups map[string]string, now int64) (bool, error) {
+func mergePerson(tx *sql.Tx, p person, groups map[string]string, canonical []string, addresses *localAddresses, now int64) (bool, error) {
 	var id string
 	var missing []string
 	for _, address := range append([]string{p.Email}, p.Aliases...) {
-		var owner string
-		err := tx.QueryRow(`SELECT id FROM contacts WHERE email=? COLLATE NOCASE
-   UNION ALL SELECT contact_id FROM contact_aliases WHERE email=? LIMIT 1`, address, address).Scan(&owner)
-		if err == sql.ErrNoRows {
-			missing = append(missing, address)
+		if owner, ok := addresses.find(address); ok {
+			// 多个邮箱已分属不同的本机联系人时，不改变现有归属。
+			if id == "" {
+				id = owner
+			}
 			continue
 		}
-		if err != nil {
-			return false, err
-		}
-		// 多个邮箱已分属不同的本机联系人时，不改变现有归属。
-		if id == "" {
-			id = owner
-		}
+		missing = append(missing, address)
 	}
 	added := id == ""
 	names := []string{}
+	keepRaw := ""
 	if added {
 		var key [16]byte
 		if _, err := rand.Read(key[:]); err != nil {
@@ -83,44 +111,60 @@ func mergePerson(tx *sql.Tx, p person, groups map[string]string, now int64) (boo
 		if err := tx.QueryRow("SELECT groups_json FROM contacts WHERE id=?", id).Scan(&raw); err != nil {
 			return false, err
 		}
-		if err := json.Unmarshal([]byte(raw), &names); err != nil {
-			return false, err
+		existing := decodeStoredGroups(raw)
+		if existing == nil && raw != "" && raw != "[]" && raw != "null" {
+			keepRaw = raw
 		}
-	}
-	seen := map[string]bool{}
-	for _, name := range names {
-		seen[strings.ToLower(name)] = true
+		for _, name := range existing {
+			if resolved, ok := groupname.Resolve(canonical, name); ok && groupname.Index(names, resolved) < 0 {
+				names = append(names, resolved)
+			}
+		}
 	}
 	for _, group := range p.Groups {
 		name := groups[group]
-		if !seen[strings.ToLower(name)] {
+		if name == "" {
+			if resolved, ok := groupname.Resolve(canonical, group); ok {
+				name = resolved
+			} else {
+				name = groupname.Canonical(group)
+			}
+		}
+		if groupname.Index(names, name) < 0 {
 			names = append(names, name)
-			seen[strings.ToLower(name)] = true
 		}
 	}
 	raw, err := json.Marshal(names)
 	if err != nil {
 		return false, err
 	}
+	encoded := string(raw)
+	if keepRaw != "" && len(p.Groups) == 0 {
+		encoded = keepRaw
+	}
 	if added {
 		_, err = tx.Exec(`INSERT INTO contacts(id,name,email,company,title,phone,note,is_vip,is_blocked,groups_json,user_edited,updated_at)
     VALUES (?,?,?,?,?,?,?,?,? OR EXISTS(SELECT 1 FROM blacklist_entries WHERE kind='address' AND target=?),?,1,?)`,
-			id, p.Name, p.Email, p.Company, p.Title, p.Phone, p.Note, p.VIP, p.Blocked, p.Email, string(raw), now)
+			id, p.Name, p.Email, p.Company, p.Title, p.Phone, p.Note, p.VIP, p.Blocked, p.Email, encoded, now)
 	} else {
 		_, err = tx.Exec(`UPDATE contacts SET groups_json=?,
   name=CASE WHEN name='' OR user_edited=0 AND ?<>'' THEN ? ELSE name END,
   company=coalesce(nullif(company,''),?),title=coalesce(nullif(title,''),?),
   phone=coalesce(nullif(phone,''),?),note=coalesce(nullif(note,''),?),
   is_vip=MAX(is_vip,?),is_blocked=MAX(is_blocked,?),user_edited=1,updated_at=? WHERE id=?`,
-			string(raw), p.Name, p.Name, p.Company, p.Title, p.Phone, p.Note, p.VIP, p.Blocked, now, id)
+			encoded, p.Name, p.Name, p.Company, p.Title, p.Phone, p.Note, p.VIP, p.Blocked, now, id)
 	}
 	if err != nil {
 		return false, err
+	}
+	if added {
+		addresses.addContact(p.Email, id)
 	}
 	for _, alias := range missing {
 		if _, err = tx.Exec("INSERT INTO contact_aliases(email,contact_id) VALUES (?,?)", alias, id); err != nil {
 			return false, err
 		}
+		addresses.addAlias(alias, id)
 	}
 	return added, nil
 }

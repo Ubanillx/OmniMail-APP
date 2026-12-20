@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-const omniRunsVersion = 38
+const omniRunsVersion = 43
 
 // 任务与两条会话消息一起提交。挂起后保留当前检查点，终态释放同一会话的写入权。
 func migrateOmniRuns(db *sql.DB) error {

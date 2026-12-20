@@ -53,11 +53,14 @@ export function AiSettingsTab({
   const { t } = useI18n();
   const s = workspace.settings;
   const [saving, setSaving] = useState(false);
+
   const save = async (patch: Partial<AppSettings>) => {
+    const profileId = workspace.activeProfileId;
     setSaving(true);
     try {
-      await profileApi.updateAppSettings(patch);
-      workspace.applySettingsFromBackend(patch);
+      // 后端确认保存后再改变提示，避免开关与真正发送范围不一致。
+      await profileApi.updateAppSettings(profileId, patch);
+      workspace.applySettingsFromBackend(patch, profileId);
     } catch {
       toastStore.pushToast({
         tone: "warning",
@@ -106,7 +109,7 @@ export function AiSettingsTab({
           ),
           memory: (
             <>
-              <AiPersonalMemory />
+              <AiPersonalMemory key={workspace.activeProfileId} />
               <div className="settings-card">
                 <SwitchRow
                   heading={t("omni.history")}

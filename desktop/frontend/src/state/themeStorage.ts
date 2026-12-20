@@ -70,23 +70,45 @@ export function persistLocalTheme(pref: ThemePreference, resolved: ThemeMode) {
 
 let persistDebounceTimer = 0;
 let pendingPatch: Partial<AppSettings> = {};
+let pendingProfileId = "";
+let activeSettingsProfileId = "";
+
+// 由工作区状态同步当前活动空间，用于拦截切换后延迟到达的本地外观写入。
+export function setActiveSettingsProfile(profileId: string) {
+  activeSettingsProfileId = profileId;
+}
 
 export function scheduleSettingsPersist(
+  profileId: string,
   merged: AppSettings,
   persistPatch: Partial<AppSettings>,
 ) {
+  if (!profileId) return;
+  if (activeSettingsProfileId && profileId !== activeSettingsProfileId) return;
   persistLocalLanguage(merged.language);
   persistLocalDarkHtmlMode(merged.darkHtmlMode ?? "adaptive");
+  if (pendingProfileId && pendingProfileId !== profileId) pendingPatch = {};
+  pendingProfileId = profileId;
   pendingPatch = { ...pendingPatch, ...persistPatch };
   window.clearTimeout(persistDebounceTimer);
   persistDebounceTimer = window.setTimeout(() => {
-    persistLocalTheme(merged.themePreference, merged.theme);
-    persistLocalLanguage(merged.language);
-    persistLocalDarkHtmlMode(merged.darkHtmlMode ?? "adaptive");
+    const targetProfileId = pendingProfileId;
     const changes = pendingPatch;
     pendingPatch = {};
-    void profileApi.updateAppSettings(changes).catch(() => undefined);
-    void syncDesktopPreferences(merged);
+    pendingProfileId = "";
+    if (!targetProfileId) return;
+    const stale =
+      activeSettingsProfileId !== "" &&
+      targetProfileId !== activeSettingsProfileId;
+    if (!stale) {
+      persistLocalTheme(merged.themePreference, merged.theme);
+      persistLocalLanguage(merged.language);
+      persistLocalDarkHtmlMode(merged.darkHtmlMode ?? "adaptive");
+      void syncDesktopPreferences(merged);
+    }
+    void profileApi
+      .updateAppSettings(targetProfileId, changes)
+      .catch(() => undefined);
   }, 220);
 }
 

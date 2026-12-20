@@ -133,7 +133,7 @@ it("切换凭据模式、展示三引擎探测状态、设置默认引擎并支�
     (el) => el.textContent?.includes("单独登录"),
   ) as HTMLButtonElement;
   await act(async () => isolatedRadio.click());
-  expect(mocks.updateSettings).toHaveBeenCalledWith({
+  expect(mocks.updateSettings).toHaveBeenCalledWith("work", {
     agentCredentialMode: "isolated",
   });
 
@@ -141,7 +141,7 @@ it("切换凭据模式、展示三引擎探测状态、设置默认引擎并支�
     el.textContent?.includes("设为默认"),
   )!;
   await act(async () => setDefaultBtn.click());
-  expect(mocks.updateSettings).toHaveBeenCalledWith({
+  expect(mocks.updateSettings).toHaveBeenCalledWith("work", {
     agentDefaultCliEngine: "codebuddy",
     agentActiveEngine: "codebuddy",
   });
@@ -156,6 +156,8 @@ it("切换凭据模式、展示三引擎探测状态、设置默认引擎并支�
     el.textContent?.includes("取消关联"),
   )!;
   await act(async () => clearBtn.click());
-  expect(mocks.updateSettings).toHaveBeenCalledWith({ agentKnowledgeDir: "" });
+  expect(mocks.updateSettings).toHaveBeenCalledWith("work", {
+    agentKnowledgeDir: "",
+  });
   expect(document.body.textContent).toContain("尚未选择文件夹");
 });

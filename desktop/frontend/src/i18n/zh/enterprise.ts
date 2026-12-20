@@ -64,6 +64,9 @@ export const enterprise = {
   newDraft: "写邮件",
   stale: "邮箱或草稿已切换，请重新打开通讯录。",
   failed: "同步失败，请稍后重试。",
+  disabledNotice:
+    "为保护账号凭据，263 企业通讯录联网同步已停用；已缓存的本地目录仍可查看。",
+  disabledEmpty: "联网同步已停用，暂无缓存成员",
   cached: "当前显示上次同步的名单。",
   writeFailed: "无法创建草稿，请检查发件邮箱。",
   already: "已添加",

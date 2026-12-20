@@ -13,23 +13,27 @@ import (
 type vcardRec struct {
 	fn, email, org, title, tel, note string
 	cats                             []string
+	invalid                          bool
 }
 
-func parseCategories(value string) []string {
+func parseCategories(value string, limit int) ([]string, bool) {
 	var names []string
 	start := 0
 	escaped := false
 	for i, r := range value + "," {
 		if r == ',' && !escaped || i == len(value) {
 			name := strings.TrimSpace(unescapeVCard(value[start:i]))
-			if validGroupName(name) && !slices.Contains(names, name) {
+			if validGroupName(name) && !containsStr(names, name) {
+				if len(names) >= limit {
+					return names, false
+				}
 				names = append(names, name)
 			}
 			start = i + 1
 		}
 		escaped = r == '\\' && !escaped
 	}
-	return names
+	return names, true
 }
 
 func formatCategories(names []string) string {
@@ -40,15 +44,23 @@ func formatCategories(names []string) string {
 	return strings.Join(values, ",")
 }
 
-func upsertVCardRecord(db *sql.Tx, accID string, r vcardRec) (int, int, int, error) {
-	if !strings.Contains(r.email, "@") {
+func upsertVCardRecord(db *sql.Tx, idx *groupIndex, accID string, r vcardRec) (int, int, int, error) {
+	email, ok := normalizeImportEmail(r.email)
+	if !ok || r.invalid {
 		return 0, 0, 1, nil
 	}
+	r.email = email
+	cats := make([]string, 0, len(r.cats))
 	for _, name := range r.cats {
-		if _, err := db.Exec(`INSERT OR IGNORE INTO contact_groups(name) VALUES (?)`, name); err != nil {
+		canonical, err := idx.ensure(name)
+		if err != nil {
 			return 0, 0, 0, err
 		}
+		if !containsStr(cats, canonical) {
+			cats = append(cats, canonical)
+		}
 	}
+	r.cats = cats
 	name := strings.TrimSpace(r.fn)
 	if name == "" {
 		name = r.email[:strings.IndexByte(r.email, '@')]
@@ -87,13 +99,18 @@ func upsertVCardRecord(db *sql.Tx, accID string, r vcardRec) (int, int, int, err
 	}
 	// 仅补充空白字段，绝不覆盖用户已有备注
 	nextComp, nextTitle, nextPhone, nextNote := existComp, existTitle, existPhone, existNote
-	changed := false
 	var groups []string
 	if err := json.Unmarshal([]byte(raw), &groups); err != nil {
 		return 0, 0, 0, err
 	}
+	originalGroups := append([]string{}, groups...)
+	groups, err = idx.canonicalList(groups)
+	if err != nil {
+		return 0, 0, 0, err
+	}
+	changed := !slices.Equal(originalGroups, groups)
 	for _, name := range r.cats {
-		if !slices.Contains(groups, name) {
+		if !containsStr(groups, name) {
 			groups = append(groups, name)
 			changed = true
 		}

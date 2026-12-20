@@ -12,7 +12,7 @@ import { OtpCloudFields } from "./OtpCloudFields";
 export function OtpExtractCard() {
   const { workspace } = useApp();
   const { t } = useI18n();
-  const settings = workspace.settings;
+  const { settings, activeProfileId: profileId } = workspace;
   const [busy, setBusy] = useState(false);
   const [consent, setConsent] = useState<Partial<OtpSettings>>();
   const [feedback, setFeedback] = useState<{ text: string; error?: boolean }>();
@@ -43,7 +43,7 @@ export function OtpExtractCard() {
   };
   const save = (patch: Partial<OtpSettings> & { apiToken?: string }) =>
     run(async () => {
-      workspace.applySettingsFromBackend(await otpApi.save(patch));
+      workspace.applySettingsFromBackend(await otpApi.save(patch), profileId);
       return t("otp.saved");
     });
 
@@ -157,7 +157,10 @@ export function OtpExtractCard() {
           }}
           onClear={() =>
             run(async () => {
-              workspace.applySettingsFromBackend(await otpApi.clear());
+              workspace.applySettingsFromBackend(
+                await otpApi.clear(),
+                profileId,
+              );
               return t("otp.saved");
             })
           }

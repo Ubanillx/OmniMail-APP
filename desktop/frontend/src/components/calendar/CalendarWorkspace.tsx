@@ -18,7 +18,7 @@ import {
   matchesCalendarSearch,
   eventKey,
   eventsOnDay,
-  seriesKey,
+  resolveCalendarActive,
   eventSourceBucket,
   useCalendarEvents,
   type CalendarMode,
@@ -53,11 +53,7 @@ export function CalendarWorkspace({
       key={`${workspace.activeProfileId}/${target?.revision ?? 0}`}
       readOnly={readOnly}
       initialDay={saved ? new Date(saved + "T12:00") : target?.date}
-      initialSelection={
-        target?.accountId
-          ? eventKey({ accountId: target.accountId, uid: target.uid })
-          : target?.uid
-      }
+      initialTarget={target}
       initialMode={target?.view}
     />
   );
@@ -66,12 +62,12 @@ export function CalendarWorkspace({
 function CalendarSpace({
   readOnly,
   initialDay,
-  initialSelection,
+  initialTarget,
   initialMode,
 }: {
   readOnly: boolean;
   initialDay?: Date;
-  initialSelection?: string;
+  initialTarget?: { uid: string; accountId?: string };
   initialMode?: CalendarMode;
 }) {
   const { workspace } = useApp();
@@ -109,13 +105,12 @@ function CalendarSpace({
       !hidden.includes(eventSourceBucket(ev)) &&
       (!query || matchesCalendarSearch(ev, query)),
   );
-  const isTarget = (ev: (typeof matches)[number]) =>
-    seriesKey(ev) === initialSelection || ev.uid === initialSelection;
-  const active =
-    matches.find((ev) => eventKey(ev) === selected) ??
-    eventsOnDay(matches, selectedDay).find(isTarget) ??
-    matches.find(isTarget) ??
-    matches[0];
+  const active = resolveCalendarActive(
+    matches,
+    selected,
+    initialTarget,
+    eventsOnDay(matches, selectedDay),
+  );
   const conflictCount = matches.filter(
     (ev) => ev.conflict && ev.method !== "CANCEL",
   ).length;
