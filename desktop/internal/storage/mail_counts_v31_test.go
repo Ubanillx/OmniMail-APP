@@ -58,17 +58,29 @@ func TestMailCountsBackfillAndRollback(t *testing.T) {
 	exec(`BEGIN; UPDATE messages SET folder='spam'; DELETE FROM messages; ROLLBACK;`)
 	check()
 	// 早期预览版已登记 v31，但可能没有建表，或在缺触发器期间遗漏了移动、星标等变化。
-	for _, damage := range []string{
-		`DROP TRIGGER mail_count_update; UPDATE messages SET folder='sent',is_starred=1 WHERE id='2'`,
-		`DROP TRIGGER mail_count_insert; DROP TRIGGER mail_count_delete; DROP TRIGGER mail_count_update; DROP TABLE mail_folder_counts`,
+	const missing = `DROP TRIGGER mail_count_insert; DROP TRIGGER mail_count_delete; DROP TRIGGER mail_count_update; DROP TABLE mail_folder_counts;`
+	for _, tc := range []struct {
+		damage, versions string
+	}{
+		{`DROP TRIGGER mail_count_update; UPDATE messages SET folder='sent',is_starred=1 WHERE id='2'`, "45,46"},
+		{missing, "45,46"},
+		{missing, "45"},
+		{missing, "46"},
 	} {
-		exec(damage)
-		exec(`DELETE FROM schema_migrations WHERE version IN (45,46)`)
+		exec(tc.damage)
+		exec(`UPDATE schema_migrations SET applied_at=456 WHERE version=46`)
+		exec(`DELETE FROM schema_migrations WHERE version IN (` + tc.versions + `)`)
 		for range 2 {
 			if err := RunMigrations(db); err != nil {
 				t.Fatal(err)
 			}
 			check()
+		}
+		if tc.versions == "45" {
+			var applied int64
+			if err := db.QueryRow(`SELECT applied_at FROM schema_migrations WHERE version=46`).Scan(&applied); err != nil || applied != 456 {
+				t.Fatalf("单独恢复 v45 时应保留 v46 登记时间，结果 %d，错误 %v", applied, err)
+			}
 		}
 		exec(`UPDATE messages SET is_unread=1-is_unread WHERE id='1'`)
 		check()
