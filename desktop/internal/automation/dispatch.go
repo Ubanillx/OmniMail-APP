@@ -4,11 +4,11 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
-	"slices"
 	"strings"
 	"time"
 
 	"omnimail/internal/conditions"
+	"omnimail/internal/groupname"
 )
 
 // Dispatch 先把已提交的业务变化转换为运行记录，再释放到期任务。
@@ -102,8 +102,9 @@ func handle(tx *sql.Tx, t Task, e Event) error {
 			if json.Unmarshal([]byte(e.Value), &next) != nil || json.Unmarshal([]byte(e.Previous), &old) != nil {
 				return nil
 			}
-			added := slices.Contains(next, w.Target)
-			prior := slices.Contains(old, w.Target)
+			// 旧任务可能保存了分组合并前的拼写。只在成员关系真正改变时触发。
+			added := groupname.Index(next, w.Target) >= 0
+			prior := groupname.Index(old, w.Target) >= 0
 			if added == prior || added != (w.Event == "group_join") {
 				return nil
 			}

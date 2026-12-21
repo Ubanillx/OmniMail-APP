@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"omnimail/internal/groupname"
 )
 
 type Condition struct {
@@ -101,6 +103,19 @@ func matchLeaf(c Condition, v Values) bool {
 	}
 	negative := op == "not_contains" || op == "not_equals" || op == "not_in"
 	op = strings.TrimPrefix(op, "not_")
+	// 保留原始字符交给分组目录的比较函数，先转小写会混淆 İ 与 i 等独立组名。
+	if (c.Field == "contact_group" || c.Field == "recipient_group") && (op == "equals" || op == "in") {
+		names := []string{c.Value}
+		if op == "in" {
+			names = splitValues(c.Value)
+		}
+		for _, name := range names {
+			if groupname.Index(values, name) >= 0 {
+				return !negative
+			}
+		}
+		return negative
+	}
 	for _, raw := range values {
 		actual := strings.ToLower(raw)
 		if compare(actual, op, term, c) {
