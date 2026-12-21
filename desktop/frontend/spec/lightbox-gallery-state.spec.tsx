@@ -14,14 +14,11 @@ it("切图后重试状态独立，返回失败图片可重新加载并播报序�
   ];
   let gallery: ReturnType<typeof useLightboxGalleryState>;
   function Harness() {
-    gallery = useLightboxGalleryState(items, 0, "light", () => {});
+    gallery = useLightboxGalleryState(items, 0, () => {});
     return (
       <ImageLightboxTopbar
         name={gallery.current!.name}
-        subtitle=""
         indexPill={String(gallery.index + 1)}
-        activeSurface="checker"
-        onSelectSurface={gallery.setManualSurface}
         onClose={() => {}}
       />
     );
