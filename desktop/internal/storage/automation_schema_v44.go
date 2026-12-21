@@ -15,20 +15,8 @@ func migrateAutomationSchemaRepair(db *sql.DB) error {
 		return err
 	}
 	defer tx.Rollback()
-	exists, err := txHasTable(tx, "automation_specs")
-	if err != nil {
+	if err := ensureAutomationDirtyColumn(tx); err != nil {
 		return err
-	}
-	if exists {
-		hasDirty, err := tableHasColumn(tx, "automation_specs", "dirty")
-		if err != nil {
-			return err
-		}
-		if !hasDirty {
-			if _, err := tx.Exec(`ALTER TABLE automation_specs ADD COLUMN dirty INTEGER NOT NULL DEFAULT 1`); err != nil {
-				return err
-			}
-		}
 	}
 	if err := ensureAutomationSchema(tx); err != nil {
 		return err
@@ -38,4 +26,17 @@ func migrateAutomationSchemaRepair(db *sql.DB) error {
 		return err
 	}
 	return tx.Commit()
+}
+
+func ensureAutomationDirtyColumn(tx *sql.Tx) error {
+	exists, err := txHasTable(tx, "automation_specs")
+	if err != nil || !exists {
+		return err
+	}
+	hasDirty, err := tableHasColumn(tx, "automation_specs", "dirty")
+	if err != nil || hasDirty {
+		return err
+	}
+	_, err = tx.Exec(`ALTER TABLE automation_specs ADD COLUMN dirty INTEGER NOT NULL DEFAULT 1`)
+	return err
 }
