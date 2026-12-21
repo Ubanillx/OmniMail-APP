@@ -5,6 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	"omnimail/internal/contacts"
+	"omnimail/internal/storage"
 )
 
 func TestCalendarAndTodoEvents(t *testing.T) {
@@ -44,6 +47,32 @@ func TestContactsAndSyncEvents(t *testing.T) {
 	f = f.advance(time.Minute)
 	f.expect("contact_idle")
 	f.advance(time.Minute).expect("")
+}
+
+func TestLegacyWorkflowTracksNormalizedGroup(t *testing.T) {
+	f := flows(t)
+	f.exec(`INSERT INTO contacts(id,email,name,source_account_id,updated_at) VALUES('c','contact@example.test','成员','a',1);
+ INSERT INTO contact_groups(name) VALUES('Sales'),('SALES');
+ DELETE FROM schema_migrations WHERE version=37`)
+	f.save(Workflow{Event: "group_join", Target: "SALES", Delay: 1})
+	f.save(Workflow{Event: "group_leave", Target: "SALES"})
+	if err := storage.RunMigrations(f.db); err != nil {
+		t.Fatal(err)
+	}
+	f.expect("")
+	if err := contacts.EditGroup(f.db, "add", "", "Sales", []string{"c"}); err != nil {
+		t.Fatal(err)
+	}
+	f.dispatch()
+	if err := contacts.EditGroup(f.db, "rename", "Sales", "sales", nil); err != nil {
+		t.Fatal(err)
+	}
+	f = f.advance(2 * time.Minute)
+	f.expect("group_join")
+	if err := contacts.EditGroup(f.db, "remove", "sales", "", []string{"c"}); err != nil {
+		t.Fatal(err)
+	}
+	f.expect("group_leave")
 }
 
 func TestDraftEditsAndOutboxTransitions(t *testing.T) {

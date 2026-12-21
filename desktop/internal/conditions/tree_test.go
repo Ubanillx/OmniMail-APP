@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"omnimail/internal/mailproto"
+	"omnimail/internal/storage"
 )
 
 func TestSharedMailConditions(t *testing.T) {
@@ -44,6 +45,38 @@ func TestSharedMailConditions(t *testing.T) {
 	values.Set("sender_email", "other@vendor.test")
 	if Match(nodes, "AND", values) {
 		t.Fatal("排除项被其他条件覆盖")
+	}
+}
+
+func TestContactConditionsAfterAliasAndGroupMigration(t *testing.T) {
+	db, err := storage.OpenProfileDB(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer storage.CheckpointAndClose(db)
+	_, err = db.Exec(`INSERT INTO contacts(id,email,name,is_vip,groups_json,updated_at)
+ VALUES('contact','primary@example.test','联系人',1,'["sales","Σ","İ"]',1);
+ INSERT INTO contact_aliases(email,contact_id) VALUES('alias@example.test','contact')`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := &mailproto.ParsedEmail{
+		Sender: mailproto.EmailAddress{Email: "ALIAS@Example.test"},
+		To:     []mailproto.EmailAddress{{Email: "Alias@example.test"}},
+	}
+	nodes := []Condition{
+		{Field: "contact", Value: "contact"}, {Field: "vip", Value: "true"},
+		{Field: "contact_group", Value: "Sales"}, {Field: "recipient_group", Operator: "in", Value: "ς,Other"},
+		{Field: "contact_group", Operator: "not_equals", Value: "i"}, {Field: "recipient_group", Operator: "not_in", Value: "Other,ı"},
+	}
+	values, err := Mail(db, "a", p, nodes, time.Now())
+	if err != nil || !Match(nodes, "AND", values) {
+		t.Fatalf("使用备用地址的邮件应匹配原联系人和分组，err=%v", err)
+	}
+	p.Sender.Email = "someone@example.test"
+	values, err = Mail(db, "a", p, nodes, time.Now())
+	if err != nil || Match(nodes, "AND", values) {
+		t.Fatalf("其他发件人错误命中，err=%v", err)
 	}
 }
 
