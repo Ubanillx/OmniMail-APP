@@ -21,6 +21,17 @@ func migratePreviewSchemaRepair(db *sql.DB) error {
 	if err := ensureMailCountsSchema(tx); err != nil {
 		return err
 	}
+	// 交叉升级可能单独补跑 v45。若 v46 已登记，本次重建的计数表也要在提交前完成核对。
+	var countsChecked bool
+	if err := tx.QueryRow(`SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE version=?)`,
+		folderCountRepairVersion).Scan(&countsChecked); err != nil {
+		return err
+	}
+	if countsChecked {
+		if err := reconcileFolderCounts(tx); err != nil {
+			return err
+		}
+	}
 	if err := ensureOmniRunsSchema(tx); err != nil {
 		return err
 	}

@@ -15,21 +15,26 @@ func migrateFolderCountRepair(db *sql.DB) error {
 		return err
 	}
 	defer tx.Rollback()
-	var mismatch bool
-	err = tx.QueryRow(`WITH expected AS MATERIALIZED (` + folderCountSeed + `)
- SELECT EXISTS(SELECT * FROM expected EXCEPT SELECT * FROM mail_folder_counts)
-     OR EXISTS(SELECT * FROM mail_folder_counts EXCEPT SELECT * FROM expected)`).Scan(&mismatch)
-	if err != nil {
+	if err := ensureMailCountsSchema(tx); err != nil {
 		return err
 	}
-	if mismatch {
-		if err := rebuildFolderCounts(tx); err != nil {
-			return err
-		}
+	if err := reconcileFolderCounts(tx); err != nil {
+		return err
 	}
 	if _, err = tx.Exec(`INSERT OR IGNORE INTO schema_migrations(version,applied_at) VALUES(?,?)`,
 		folderCountRepairVersion, time.Now().UnixMilli()); err != nil {
 		return err
 	}
 	return tx.Commit()
+}
+
+func reconcileFolderCounts(tx *sql.Tx) error {
+	var mismatch bool
+	err := tx.QueryRow(`WITH expected AS MATERIALIZED (` + folderCountSeed + `)
+ SELECT EXISTS(SELECT * FROM expected EXCEPT SELECT * FROM mail_folder_counts)
+     OR EXISTS(SELECT * FROM mail_folder_counts EXCEPT SELECT * FROM expected)`).Scan(&mismatch)
+	if err != nil || !mismatch {
+		return err
+	}
+	return rebuildFolderCounts(tx)
 }
