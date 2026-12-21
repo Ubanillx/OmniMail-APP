@@ -77,3 +77,29 @@ it("从通知直达运行记录可以返回任务列表并重新打开历史", a
   await click("运行记录");
   expectPage("运行记录");
 });
+
+it("设置打开时接管 Tab 顺序，关闭后把焦点还给打开前的搜索框", async () => {
+  const search = document.body.appendChild(document.createElement("input"));
+  search.focus();
+  await act(async () => root.render(<SettingsModal initialTab="rules" />));
+  const dialog = document.querySelector<HTMLElement>(".settings-shell")!;
+  const first = dialog.querySelector("input")!;
+  expect(document.activeElement).toBe(first);
+  function tab(shiftKey = false) {
+    const event = new KeyboardEvent("keydown", {
+      key: "Tab",
+      shiftKey,
+      bubbles: true,
+      cancelable: true,
+    });
+    document.activeElement!.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  }
+  tab(true);
+  expect(dialog.contains(document.activeElement)).toBe(true);
+  expect(document.activeElement).not.toBe(first);
+  tab();
+  expect(document.activeElement).toBe(first);
+  await act(async () => root.render(null));
+  expect(document.activeElement).toBe(search);
+});

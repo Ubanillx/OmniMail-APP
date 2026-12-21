@@ -1,6 +1,7 @@
 import { DialogOverlay, DialogContent } from "../ui/dialog";
 import { SettingsPage } from "./SettingsPage";
 import { useState } from "react";
+import { useSettingsFocus } from "./useSettingsFocus";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import type { SettingsTabId } from "../../types/settings";
@@ -46,14 +47,13 @@ export function SettingsModal({
   automationHistory?: boolean;
   focusProxy?: boolean;
 }) {
+  const dialog = useSettingsFocus();
   const { workspace } = useApp();
   const { t } = useI18n();
   const [tab, setTab] = useState<SettingsTabId>(
     initialTab === "account-detail" ? "accounts" : initialTab,
   );
-  const [accountId, setAccountId] = useState<string | undefined>(
-    initialAccountId,
-  );
+  const [accountId, setAccountId] = useState(initialAccountId);
   const [aiTarget, setAiTarget] = useState<AiSettingsSection>(
     initialAiSection ?? "model",
   );
@@ -142,6 +142,7 @@ export function SettingsModal({
   return (
     <DialogOverlay onDismiss={() => workspace.setOverlay({ type: "none" })}>
       <DialogContent
+        ref={dialog}
         className="settings-shell"
         aria-label={t("settings.modalAria")}
       >
