@@ -46,7 +46,9 @@ export function ImageLightboxTopbar({
           <Icon name="image" size={15} />
         </span>
         <div className="lightbox-title-meta">
-          <div className="lightbox-filename truncate">{name}</div>
+          <div className="lightbox-filename truncate" title={name}>
+            {name}
+          </div>
           {subtitle && (
             <div className="lightbox-source truncate">{subtitle}</div>
           )}
@@ -54,7 +56,9 @@ export function ImageLightboxTopbar({
         {indexPill && (
           <>
             <span className="lightbox-capsule-sep" aria-hidden="true" />
-            <span className="lightbox-index-pill">{indexPill}</span>
+            <span className="lightbox-index-pill" aria-live="polite">
+              {indexPill}
+            </span>
           </>
         )}
       </div>

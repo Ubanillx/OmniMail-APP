@@ -25,16 +25,20 @@ export function useLightboxGalleryState(
   );
   const [manualSurface, setManualSurface] =
     useState<LightboxSurfaceChoice | null>(null);
-  const [failedIds, setFailedIds] = useState<Record<string, boolean>>({});
+  const [failedId, setFailedId] = useState<string>();
   const [retryTick, setRetryTick] = useState(0);
 
   const goTo = useCallback(
     (next: number) => {
       if (images.length === 0) return;
-      setIndex(((next % images.length) + images.length) % images.length);
+      const target = ((next % images.length) + images.length) % images.length;
+      if (target === index) return;
+      setIndex(target);
+      setFailedId(undefined);
+      setRetryTick(0);
       onResetViewport();
     },
-    [images.length, onResetViewport],
+    [images.length, index, onResetViewport],
   );
 
   const current = images[index];
@@ -73,12 +77,12 @@ export function useLightboxGalleryState(
 
   const markCurrentFailed = () => {
     if (!current) return;
-    setFailedIds((prev) => ({ ...prev, [current.id]: true }));
+    setFailedId(current.id);
   };
 
   const retryCurrent = () => {
     if (!current) return;
-    setFailedIds((prev) => ({ ...prev, [current.id]: false }));
+    setFailedId(undefined);
     setRetryTick((n) => n + 1);
   };
 
@@ -89,7 +93,7 @@ export function useLightboxGalleryState(
     pres,
     imgSrc,
     retryTick,
-    isFailed: Boolean(current && failedIds[current.id]),
+    isFailed: Boolean(current && current.id === failedId),
     setManualSurface,
     goTo,
     handleImgLoad,
