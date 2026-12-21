@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
-import { useContactGroups } from "../contactViews";
+import { sameGroup, useContactGroups } from "../contactViews";
 import {
   departmentTree,
   matchingMembers,
@@ -54,7 +54,7 @@ export function usePickerDirectory(account: string, compose: boolean) {
   const filtered = useMemo(() => {
     if (company) return matchingMembers(enterprise, current, query);
     const rows = byGroup
-      ? local.filter((p) => p.groups.includes(current))
+      ? local.filter((p) => p.groups.some((name) => sameGroup(name, current)))
       : local;
     return matchingMembers(rows, "", query);
   }, [company, byGroup, enterprise, local, current, query]);
