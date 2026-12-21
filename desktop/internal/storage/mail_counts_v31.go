@@ -31,13 +31,20 @@ func migrateMailCounts(db *sql.DB) error {
 	if err := ensureMailCountsSchema(tx); err != nil {
 		return err
 	}
-	if _, err = tx.Exec(`DELETE FROM mail_folder_counts;
- INSERT INTO mail_folder_counts `+folderCountSeed+`
- ON CONFLICT(account_id,folder,is_unread,is_starred) DO UPDATE SET total=total+excluded.total;
- INSERT OR IGNORE INTO schema_migrations(version,applied_at) VALUES(?,?)`, mailCountsVersion, time.Now().UnixMilli()); err != nil {
+	if err := rebuildFolderCounts(tx); err != nil {
+		return err
+	}
+	if _, err = tx.Exec(`INSERT OR IGNORE INTO schema_migrations(version,applied_at) VALUES(?,?)`, mailCountsVersion, time.Now().UnixMilli()); err != nil {
 		return err
 	}
 	return tx.Commit()
+}
+
+func rebuildFolderCounts(tx *sql.Tx) error {
+	_, err := tx.Exec(`DELETE FROM mail_folder_counts;
+ INSERT INTO mail_folder_counts ` + folderCountSeed + `
+ ON CONFLICT(account_id,folder,is_unread,is_starred) DO UPDATE SET total=total+excluded.total`)
+	return err
 }
 
 // ensureMailCountsSchema 建齐计数表、HTML 修复队列及维护触发器，不重置现有计数。

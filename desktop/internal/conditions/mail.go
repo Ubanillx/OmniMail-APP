@@ -28,6 +28,8 @@ func (v Values) Time(at time.Time) {
 }
 
 func (v Values) Contact(db Queryer, email string, recipient bool) error {
+	// v38 起别名以完整的小写地址存储，历史邮件的地址可能仍有大写字母。
+	email = strings.ToLower(strings.TrimSpace(email))
 	var company, groups, id string
 	var vip bool
 	err := db.QueryRow(`SELECT id,company,groups_json,is_vip FROM contacts WHERE id IN (

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"omnimail/internal/conditions"
+	"omnimail/internal/groupname"
 )
 
 // 延迟、休眠、等待模型确认后都重新检查对象。批量任务逐封剔除已经失效的邮件。
@@ -146,8 +147,14 @@ func (j *Job) available(tx *sql.Tx, ref Reference, now time.Time) (bool, error) 
 		if err = v.Contact(tx, email, false); err != nil {
 			return false, err
 		}
-		if w.Event == "vip" && v.First("vip") != "true" || oneOf(w.Event, "group_join", "group_leave") && slices.Contains(v["contact_group"], w.Target) != (w.Event == "group_join") {
+		if w.Event == "vip" && v.First("vip") != "true" {
 			return false, nil
+		}
+		if oneOf(w.Event, "group_join", "group_leave") {
+			member := groupname.Index(v["contact_group"], w.Target) >= 0
+			if member != (w.Event == "group_join") {
+				return false, nil
+			}
 		}
 		return w.match(v), nil
 	case "knowledge":

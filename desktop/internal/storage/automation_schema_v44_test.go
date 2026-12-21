@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"database/sql"
 	"strings"
 	"testing"
 )
@@ -8,12 +9,8 @@ import (
 const testInsertMessage = `INSERT INTO messages(id,account_id,thread_id,folder,sent_at,received_at)
 	VALUES('m1','a','t','inbox',1,1)`
 
-func TestAutomationSchemaRepairRestoresMailIngest(t *testing.T) {
-	dir := t.TempDir()
-	db, err := OpenProfileDB(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
+func removePreviewDirtyColumn(t *testing.T, db *sql.DB) {
+	t.Helper()
 	rows, err := db.Query(`SELECT name FROM sqlite_master WHERE type='trigger' AND instr(sql,'automation_specs')>0 AND instr(sql,'dirty')>0`)
 	if err != nil {
 		t.Fatal(err)
@@ -26,18 +23,78 @@ func TestAutomationSchemaRepairRestoresMailIngest(t *testing.T) {
 		}
 		triggers = append(triggers, name)
 	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
 	rows.Close()
 	for _, name := range triggers {
 		if _, err := db.Exec(`DROP TRIGGER "` + name + `"`); err != nil {
 			t.Fatal(err)
 		}
 	}
+	if _, err := db.Exec(`ALTER TABLE automation_specs DROP COLUMN dirty`); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPreviewGroupUpgradeBeforeAutomationRepair(t *testing.T) {
+	dir := t.TempDir()
+	db := openLegacyDB(t, dir, 36)
+	long := seedLegacyGroups(t, db)
+	seedPreviewSchema(t, db, 41, false)
+	removePreviewDirtyColumn(t, db)
+	_, err := db.Exec(`CREATE TRIGGER automation_threshold_contacts_update AFTER UPDATE ON contacts
+ WHEN EXISTS (SELECT 1 FROM automation_specs WHERE event='threshold' AND dirty=0)
+ BEGIN UPDATE automation_specs SET dirty=1 WHERE event='threshold' AND dirty=0; END;
+ CREATE TRIGGER interrupt_normalization BEFORE UPDATE OF groups_json ON contacts
+ BEGIN SELECT RAISE(ABORT,'stop normalization'); END;`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = RunMigrations(db); err == nil || !strings.Contains(err.Error(), "stop normalization") {
+		t.Fatalf("应在分组写入处中断，实际为 %v", err)
+	}
+	if legacyHasColumn(t, db, "automation_specs", "dirty") || hasMigrationVersion(db, contactGroupsNormalizeVersion) {
+		t.Fatal("分组归一化中断后应回滚补列和版本登记")
+	}
+	if _, err := db.Exec(`DROP TRIGGER interrupt_normalization`); err != nil {
+		t.Fatal(err)
+	}
+	if err := CheckpointAndClose(db); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		current, err := OpenProfileDB(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		assertLegacyGroupsNormalized(t, current, long)
+		assertIntegrity(t, current)
+		var events int
+		if err := current.QueryRow(`SELECT count(*) FROM automation_events`).Scan(&events); err != nil || events != 0 {
+			t.Fatalf("整理旧分组不应触发自动化，事件数 %d，错误 %v", events, err)
+		}
+		if !hasMigrationVersion(current, automationSchemaRepairVersion) || !legacyHasColumn(t, current, "automation_specs", "dirty") {
+			t.Fatal("重试后应完成 v44 修复")
+		}
+		if err := CheckpointAndClose(current); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestAutomationSchemaRepairRestoresMailIngest(t *testing.T) {
+	dir := t.TempDir()
+	db, err := OpenProfileDB(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	removePreviewDirtyColumn(t, db)
 	for _, stmt := range []string{
 		`DROP TABLE automation_drafts`,
 		`DROP TABLE automation_sent_files`,
 		`DROP TABLE automation_rule_hits`,
 		`DROP TRIGGER IF EXISTS automation_record_hit`,
-		`ALTER TABLE automation_specs DROP COLUMN dirty`,
 		`CREATE TRIGGER automation_threshold_messages_insert AFTER INSERT ON messages
 		 WHEN EXISTS (SELECT 1 FROM automation_specs WHERE event='threshold' AND dirty=0)
 		 BEGIN UPDATE automation_specs SET dirty=1 WHERE event='threshold' AND dirty=0; END`,
