@@ -43,6 +43,10 @@
   inline-size: var(--reader-reply-all-width);
 }
 
+.reader-toolbar[data-tool-density="labels"] [data-action="snooze"] {
+  inline-size: var(--reader-snooze-width);
+}
+
 .reader-toolbar[data-tool-density="icons"]
   .reader-toolbar-group
   > .reader-act-btn

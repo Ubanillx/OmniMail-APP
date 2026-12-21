@@ -39,13 +39,16 @@ SetCompressor /SOLID lzma
 
 !if "${APP_CHANNEL}" == "beta"
   !define APP_DISPLAY_TITLE "${APP_VERSION} (Beta)"
+  !define APP_DISPLAY_TITLE_ZH "${APP_VERSION}（Beta 测试版）"
   !define APP_UNINST_DISPLAY_NAME "${APP_NAME} ${APP_VERSION} (Beta)"
 !else
   !if "${APP_CHANNEL}" == "alpha"
     !define APP_DISPLAY_TITLE "${APP_VERSION} (Alpha)"
+    !define APP_DISPLAY_TITLE_ZH "${APP_VERSION}（Alpha 开发版）"
     !define APP_UNINST_DISPLAY_NAME "${APP_NAME} ${APP_VERSION} (Alpha)"
   !else
     !define APP_DISPLAY_TITLE "${APP_VERSION}"
+    !define APP_DISPLAY_TITLE_ZH "${APP_VERSION}"
     !define APP_UNINST_DISPLAY_NAME "${APP_NAME}"
   !endif
 !endif

@@ -4,14 +4,13 @@ export const otp = {
   title: "Verification code extraction",
   enable: "Extract codes from new email",
   privacy:
-    "Only recent messages likely to contain codes are checked. Sensitive mail stays blocked from AI summaries.",
+    "Only recent messages likely to contain a code are checked. This works independently of Omni AI. Sensitive mail stays blocked from AI summaries.",
   cloudNotice:
-    "Clairic sends up to 2,000 characters of plain text to Cloudflare or your gateway. No HTML or attachments are sent. Custom gateways set their own retention policies. If the service is unavailable, extraction runs locally. Uncertain results are skipped.",
-  localNotice:
-    "Local mode does not send email excerpts to any external service.",
+    "Clairic sends up to 2,000 characters of plain text to Cloudflare or your gateway. No HTML or attachments are sent. Custom gateways set their own retention policies. If the service is unconfigured or unavailable, codes are extracted on this device. Uncertain results are skipped.",
+  localNotice: "Email stays on this device. No account or token is needed.",
   confirm: "Agree and enable",
   cancel: "Cancel",
-  cloud: "Clairic and local extraction",
+  cloud: "Cloud first (Clairic)",
   local: "On this device only",
   zeroRetention: "Clairic · Zero retention",
   localSource: "Local extraction",
@@ -31,7 +30,7 @@ export const otp = {
   clear: "Clear token",
   gateway: "Custom Worker gateway URL (optional)",
   test: "Test connection",
-  save: "Save configuration",
+  save: "Save settings",
   saved: "Verification code settings saved",
   testOK:
     "Sample {code} · {confidence}% confidence · {passes} passes · {ms} ms",

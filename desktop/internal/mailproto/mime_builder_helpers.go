@@ -59,14 +59,14 @@ func buildMessageHeader(in BuildMessageInput, fromAddr, cleanMsgID string, toLis
 	return h
 }
 
-func writeRawAttachmentParts(parent *message.Writer, attachments []OutgoingAttachment) error {
+func writeRawAttachmentParts(parent *message.Writer, attachments []OutgoingAttachment, files []BuiltAttachment) error {
 	var totalAttBytes int64
-	for _, att := range attachments {
+	for i, att := range attachments {
 		data := att.Data
 		if len(data) == 0 && strings.TrimSpace(att.FilePath) != "" {
 			loaded, readErr := os.ReadFile(filepath.Clean(att.FilePath))
 			if readErr != nil {
-				return apperr.New(apperr.CodeInvalidInput, "无法读取本地附件文件: "+filepath.Base(att.FilePath))
+				return apperr.New(apperr.CodeInvalidInput, "无法读取本地附件文件："+filepath.Base(att.FilePath))
 			}
 			data = loaded
 		}
@@ -77,6 +77,9 @@ func writeRawAttachmentParts(parent *message.Writer, attachments []OutgoingAttac
 		fn := SanitizeFilename(att.Filename)
 		if fn == "attachment.bin" && att.FilePath != "" {
 			fn = SanitizeFilename(filepath.Base(att.FilePath))
+		}
+		if files != nil {
+			files[i] = BuiltAttachment{Filename: fn, Ext: filepath.Ext(fn), RemoteSize: int64(len(data))}
 		}
 		mt := strings.TrimSpace(att.MimeType)
 		if mt == "" {

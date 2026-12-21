@@ -116,10 +116,7 @@ export function ComposeTab() {
           {t("settings.composeSafetyHeading")}
         </strong>
         <div className="settings-row">
-          <SettingDescription
-            heading={t("settings.defaultSendAccountTitle")}
-            desc={t("settings.defaultSendAccountDesc")}
-          />
+          <SettingDescription heading={t("settings.defaultSendAccountTitle")} />
           <CustomSelect
             showSublabelInTrigger
             value={s.defaultSendAccountId}

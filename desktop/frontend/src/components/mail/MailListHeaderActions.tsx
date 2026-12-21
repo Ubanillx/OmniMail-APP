@@ -55,6 +55,26 @@ export function MailListHeaderActions({
           </Button>
         </Tooltip>
       )}
+      {!readOnlyExit &&
+        !["trash", "spam", "outbox", "drafts", "scheduled"].includes(
+          activeFolder,
+        ) && (
+          <Tooltip label={t("workflow.runTitle")}>
+            <Button
+              variant="iconOutline"
+              className="list-head-icon-btn"
+              aria-label={t("workflow.runTitle")}
+              onClick={() =>
+                workspace.setOverlay({
+                  type: "manual-automation",
+                  ids: mailStore.checkedIds ?? [],
+                })
+              }
+            >
+              <Icon name="zap" size={13} />
+            </Button>
+          </Tooltip>
+        )}
       <Tooltip label={t("mailList.advancedFilterTip")}>
         <Button
           variant="iconOutline"

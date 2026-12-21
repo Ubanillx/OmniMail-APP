@@ -1,3 +1,4 @@
+import { OmniEngine } from "../../ai/omni/OmniSetup";
 import { useEffect } from "react";
 import { CodexQuota } from "../../ai/codex/CodexQuota";
 import { Button } from "../../ui/button";
@@ -39,7 +40,10 @@ export function LocalAgentEnginesCard() {
     >
       <div className="settings-row">
         <div className="row" style={{ gap: 8 }}>
-          <strong id="local-agent-engines-title" style={{ fontSize: 14 }}>
+          <strong
+            id="local-agent-engines-title"
+            className="settings-section-title"
+          >
             {t("agentCopilot.settingsCardTitle")}
           </strong>
         </div>
@@ -54,6 +58,7 @@ export function LocalAgentEnginesCard() {
         </Button>
       </div>
 
+      <OmniEngine />
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         <div className="text-xs text-muted">
           {t("agentCopilot.settingsCredLabel")}
@@ -101,31 +106,41 @@ export function LocalAgentEnginesCard() {
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-        {agentStore.engines.map((eng) => (
-          <LocalAgentEngineRow
-            key={eng.id}
-            engine={eng}
-            isDefault={defaultCli === eng.id}
-            selectedModel={getSelectedEngineModel(workspace.settings, eng.id)}
-            loggingIn={agentStore.loggingInEngine === eng.id}
-            loginAuthUrl={
-              agentStore.loggingInEngine === eng.id
-                ? agentStore.loginAuthUrl
-                : ""
-            }
-            wbAuthMode={workspace.settings.agentCodebuddyAuthMode ?? "internal"}
-            wbEndpoint={workspace.settings.agentCodebuddyEndpoint ?? ""}
-            onChangeWbAuth={
-              eng.id === "codebuddy"
-                ? agentStore.setCodebuddyAuthConfig
-                : undefined
-            }
-            onSelectModel={(m) => void agentStore.setEngineModel(eng.id, m)}
-            onStartLogin={() => void agentStore.startLogin(eng.id)}
-            onCancelLogin={() => void agentStore.cancelLogin(eng.id)}
-            onSetDefault={() => void agentStore.setDefaultCliEngine(eng.id)}
-          />
-        ))}
+        {agentStore.engines.map((eng) =>
+          eng.id === "omni" ? null : (
+            <LocalAgentEngineRow
+              key={eng.id}
+              engine={eng}
+              isDefault={defaultCli === eng.id}
+              selectedModel={getSelectedEngineModel(workspace.settings, eng.id)}
+              loggingIn={agentStore.loggingInEngine === eng.id}
+              loginAuthUrl={
+                agentStore.loggingInEngine === eng.id
+                  ? agentStore.loginAuthUrl
+                  : ""
+              }
+              wbAuthMode={
+                workspace.settings.agentCodebuddyAuthMode ?? "internal"
+              }
+              wbEndpoint={workspace.settings.agentCodebuddyEndpoint ?? ""}
+              onChangeWbAuth={
+                eng.id === "codebuddy"
+                  ? agentStore.setCodebuddyAuthConfig
+                  : undefined
+              }
+              onSelectModel={(m) =>
+                eng.id !== "omni" && void agentStore.setEngineModel(eng.id, m)
+              }
+              onStartLogin={() =>
+                eng.id !== "omni" && void agentStore.startLogin(eng.id)
+              }
+              onCancelLogin={() =>
+                eng.id !== "omni" && void agentStore.cancelLogin(eng.id)
+              }
+              onSetDefault={() => void agentStore.setDefaultCliEngine(eng.id)}
+            />
+          ),
+        )}
       </div>
 
       {agentStore.engines.some(
@@ -149,9 +164,9 @@ export function LocalAgentEnginesCard() {
           )}
         </div>
         <div className="row-between" style={{ gap: 8 }}>
-          <code className="text-xs truncate">
+          <span className="text-xs truncate" title={kb.dir}>
             {hasKb ? kb.dir : t("agentCopilot.settingsKbEmpty")}
-          </code>
+          </span>
           <div className="row" style={{ gap: 6, flexShrink: 0 }}>
             <Button
               variant="secondary"
@@ -171,7 +186,7 @@ export function LocalAgentEnginesCard() {
             )}
           </div>
         </div>
-        <div className="text-xs" style={{ color: "var(--brand-ai)" }}>
+        <div className="text-xs text-muted">
           {t("agentCopilot.settingsKbSafetyNote")}
         </div>
       </div>

@@ -188,7 +188,7 @@ func skipOrAbortSegment(ctx context.Context, err error, hooks batchRunHooks) bat
 	if isFatalTranslationError(err, ctx) {
 		return batchOutcome{translated: map[string]string{}, fatalErr: err}
 	}
-	reason := extractTranslationFailureMessage(err)
+	reason := stripTranslationHint(extractTranslationFailureMessage(err))
 	out := batchOutcome{translated: map[string]string{}, skipped: 1, lastSkipReason: reason}
 	if cbErr := hooks.recordSegment(false, reason); cbErr != nil {
 		out.fatalErr = cbErr

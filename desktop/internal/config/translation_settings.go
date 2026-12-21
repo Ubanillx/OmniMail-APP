@@ -20,11 +20,11 @@ func NormalizeTranslationEndpoint(value string) (string, error) {
 	u, err := url.Parse(value)
 	if len(value) > 2048 || err != nil || u.Hostname() == "" || u.User != nil ||
 		(u.Scheme != "http" && u.Scheme != "https") || strings.ContainsAny(value, "?#\\") {
-		return "", apperr.New(apperr.CodeInvalidInput, "请输入有效的 HTTP(S) 翻译端点，不含账号、查询参数或锚点")
+		return "", apperr.New(apperr.CodeInvalidInput, "请输入有效的 HTTP 或 HTTPS 翻译服务地址，不含账号或参数")
 	}
 	if port := u.Port(); port != "" {
 		if n, err := strconv.Atoi(port); err != nil || n < 1 || n > 65535 {
-			return "", apperr.New(apperr.CodeInvalidInput, "翻译端点端口无效")
+			return "", apperr.New(apperr.CodeInvalidInput, "翻译服务地址端口无效")
 		}
 	}
 	u.Host = strings.ToLower(u.Host)
@@ -33,7 +33,7 @@ func NormalizeTranslationEndpoint(value string) (string, error) {
 
 func ValidateTranslationSettingsPatch(patch AppSettingsPatch) error {
 	if p := patch.TranslationProvider; p != nil && *p != TranslationProviderFree && *p != TranslationProviderAI {
-		return apperr.New(apperr.CodeInvalidInput, "不支持的翻译服务提供商")
+		return apperr.New(apperr.CodeInvalidInput, "不支持的翻译服务商")
 	}
 	if secs := patch.TranslationTimeoutSec; secs != nil && !validTranslationTimeout(*secs) {
 		return apperr.New(apperr.CodeInvalidInput, "翻译请求超时应为 1 至 30 秒")

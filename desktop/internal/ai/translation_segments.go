@@ -49,7 +49,7 @@ func mailTranslationSegments(markup, text string) ([]string, error) {
 	}
 	nodes, err := html.ParseFragment(strings.NewReader(markup), &html.Node{Type: html.ElementNode, Data: "div", DataAtom: atom.Div})
 	if err != nil {
-		return nil, apperr.New(apperr.CodeInvalidInput, "无法读取邮件正文排版")
+		return nil, apperr.New(apperr.CodeInvalidInput, "无法解析邮件正文格式")
 	}
 	var walk func(*html.Node)
 	walk = func(node *html.Node) {

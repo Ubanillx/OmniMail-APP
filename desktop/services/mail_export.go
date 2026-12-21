@@ -22,7 +22,7 @@ func (s *MailService) RespondMeetingInvite(mailID string, rsvp string) (search.M
 		return search.MeetingInviteDTO{}, err
 	}
 	if s.rsvp == nil {
-		return search.MeetingInviteDTO{}, apperr.New(apperr.CodeInternal, "日程回复处理器未就绪")
+		return search.MeetingInviteDTO{}, apperr.New(apperr.CodeInternal, "日程回复功能尚未就绪，请稍后重试")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()

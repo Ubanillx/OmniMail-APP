@@ -29,7 +29,7 @@ func AiPresetBaseURL(provider string) string {
 
 func ResolveAiEndpoint(provider, baseURL string) (string, string, error) {
 	if len(provider) > 32 {
-		return "", "", apperr.New(apperr.CodeInvalidInput, "不支持该 AI 服务提供方")
+		return "", "", apperr.New(apperr.CodeInvalidInput, "不支持该 AI 服务商")
 	}
 	provider = strings.ToLower(strings.TrimSpace(provider))
 	if provider == "" {
@@ -40,7 +40,7 @@ func ResolveAiEndpoint(provider, baseURL string) (string, string, error) {
 		return provider, official, nil
 	}
 	if provider != "custom" && provider != "ollama" {
-		return "", "", apperr.New(apperr.CodeInvalidInput, "不支持该 AI 服务提供方")
+		return "", "", apperr.New(apperr.CodeInvalidInput, "不支持该 AI 服务商")
 	}
 	if len(baseURL) > 2048 {
 		return "", "", invalidAiBaseURL()
@@ -64,7 +64,7 @@ func ResolveAiEndpoint(provider, baseURL string) (string, string, error) {
 }
 
 func invalidAiBaseURL() error {
-	return apperr.New(apperr.CodeInvalidInput, "请输入有效的 HTTP(S) Base URL，不含用户名、密码、查询参数或锚点")
+	return apperr.New(apperr.CodeInvalidInput, "请输入有效的 HTTP 或 HTTPS 服务地址，不含用户名、密码或参数")
 }
 
 func LegacyAiVaultKey(provider string) string {

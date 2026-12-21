@@ -64,6 +64,17 @@ export function MailContextMenu({ state, onClose }: MailContextMenuProps) {
         workspace.setOverlay({ type: "snooze", mailIds: [mail.id] }),
     },
     {
+      label: t("workflow.run"),
+      icon: "zap",
+      onSelect: () =>
+        workspace.setOverlay({
+          type: "manual-automation",
+          ids: mailStore.checkedIds.includes(mail.id)
+            ? mailStore.checkedIds
+            : [mail.id],
+        }),
+    },
+    {
       label: t("labels.ctxApplyLabel"),
       icon: "tag",
       shortcut: "L",

@@ -17,11 +17,11 @@ func (s *AiService) SaveAiProviderConfig(req ai.SaveConfigRequest) (config.AppSe
 		return config.AppSettings{}, err
 	}
 	if config.AiPresetBaseURL(cfg.Provider) != "" && cfg.APIKey == "" {
-		return config.AppSettings{}, apperr.New(apperr.CodeInvalidInput, "请先填写此服务提供方的 API 密钥")
+		return config.AppSettings{}, apperr.New(apperr.CodeInvalidInput, "请先填写该服务商的 API 密钥")
 	}
 	if strings.TrimSpace(req.APIKey) != "" {
 		if sess.Vault == nil || sess.Vault.Set(config.AiVaultKey(cfg.Provider, cfg.BaseURL), cfg.APIKey) != nil {
-			return config.AppSettings{}, apperr.New(apperr.CodeInternal, "无法写入当前空间的加密凭据盒")
+			return config.AppSettings{}, apperr.New(apperr.CodeInternal, "无法保存当前工作空间的 API 密钥")
 		}
 	}
 	return s.mgr.UpdateSessionSettings(sess, config.AppSettingsPatch{
@@ -54,10 +54,10 @@ func (s *AiService) ClearAiApiKey(provider, baseURL string) (config.AppSettings,
 		return config.AppSettings{}, err
 	}
 	if sess.Vault != nil && sess.Vault.Delete(config.AiVaultKey(provider, baseURL)) != nil {
-		return config.AppSettings{}, apperr.New(apperr.CodeInternal, "无法清除当前空间的加密密钥")
+		return config.AppSettings{}, apperr.New(apperr.CodeInternal, "无法清除当前工作空间的 API 密钥")
 	}
 	if sess.Ctx.Err() != nil {
-		return config.AppSettings{}, apperr.New(apperr.CodeInvalidInput, "活动空间已切换，请重新打开设置")
+		return config.AppSettings{}, apperr.New(apperr.CodeInvalidInput, "当前工作空间已切换，请重新打开设置")
 	}
 	return s.mgr.GetAppSettings()
 }

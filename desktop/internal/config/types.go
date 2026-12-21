@@ -69,6 +69,10 @@ type AppSettings struct {
 	TranslationTimeoutSec      int    `json:"translationTimeoutSec"`
 	AiAutoSummarizeOnOpen      bool   `json:"aiAutoSummarizeOnOpen"`
 	AiRequireConfirmEachTime   bool   `json:"aiRequireConfirmEachTime"`
+	OmniRevision               uint64 `json:"omniRevision,omitempty"`
+	OmniMemory                 bool   `json:"omniMemory"`
+	AgentEngineChosen          bool   `json:"agentEngineChosen"`
+	AiPersonalMemory           string `json:"aiPersonalMemory"`
 	AiProvider                 string `json:"aiProvider"`
 	AiModel                    string `json:"aiModel"`
 	AiBaseURL                  string `json:"aiBaseUrl"`
@@ -140,6 +144,8 @@ type AppSettingsPatch struct {
 	TranslationTimeoutSec         *int             `json:"translationTimeoutSec,omitempty"`
 	AiAutoSummarizeOnOpen         *bool            `json:"aiAutoSummarizeOnOpen,omitempty"`
 	AiRequireConfirmEachTime      *bool            `json:"aiRequireConfirmEachTime,omitempty"`
+	OmniMemory                    *bool            `json:"omniMemory,omitempty"`
+	AiPersonalMemory              *string          `json:"aiPersonalMemory,omitempty"`
 	AiProvider                    *string          `json:"aiProvider,omitempty"`
 	AiModel                       *string          `json:"aiModel,omitempty"`
 	AiBaseURL                     *string          `json:"aiBaseUrl,omitempty"`

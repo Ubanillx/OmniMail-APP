@@ -38,11 +38,13 @@ export function ReaderToolbar({
   onNavigate: (delta: -1 | 1) => void;
 }) {
   const { lang, t } = useI18n();
-  const reservedToggleWidth = showHtmlThemeToggle
-    ? lang === "en-US"
-      ? 206
-      : 162
-    : 0;
+  // 为正文主题切换器和相邻按钮间距一起预留空间。
+  const reservedToggleWidth =
+    showHtmlThemeToggle && onHtmlThemeModeChange
+      ? lang === "en-US"
+        ? 217
+        : 166
+      : 0;
   const { ref, layout } = useReaderToolbarLayout(reservedToggleWidth);
   const labelBtnRef = useRef<HTMLButtonElement | null>(null);
   const moreBtnRef = useRef<HTMLButtonElement | null>(null);

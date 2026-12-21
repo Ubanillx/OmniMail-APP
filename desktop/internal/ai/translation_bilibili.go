@@ -122,7 +122,7 @@ func freeSourceLabel(source string) string {
 func callFreeTranslation(ctx context.Context, client *http.Client, endpoint string, payload []byte) (string, time.Duration, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(payload))
 	if err != nil {
-		return "", noTranslationRetry, markFatalEngine(translationServiceFailure("无法建立翻译请求"))
+		return "", noTranslationRetry, markFatalEngine(translationServiceFailure("无法发起翻译请求，请稍后重试"))
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", "Index-Translate-Client/1.0")
@@ -169,7 +169,7 @@ func callFreeTranslation(ctx context.Context, client *http.Client, endpoint stri
 		return "", noTranslationRetry, malformed
 	}
 	if result.Choices[0].FinishReason == "length" {
-		return "", noTranslationRetry, markTruncated(translationServiceFailure("翻译输出长度受限截断"))
+		return "", noTranslationRetry, markTruncated(translationServiceFailure("译文过长已被截断"))
 	}
 	return result.Choices[0].Message.Content, noTranslationRetry, nil
 }
@@ -180,7 +180,7 @@ func freeTranslationNetworkError(ctx context.Context, err error) (string, time.D
 	}
 	var networkErr net.Error
 	if errors.As(err, &networkErr) && networkErr.Timeout() {
-		return "", translationRetryDelay, markSingleTimeout(translationServiceFailure("翻译请求超时，可调整请求超时时间"))
+		return "", translationRetryDelay, markSingleTimeout(translationServiceFailure("翻译请求超时，可适当调大超时时间后重试"))
 	}
 	return "", noTranslationRetry, markFatalEngine(translationServiceFailure("无法连接翻译服务，请检查网络"))
 }

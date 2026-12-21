@@ -187,4 +187,8 @@ html[data-theme-sync="true"] .btn {
   .quick-reply-expand-grid {
     transition-duration: var(--dur-instant) !important;
   }
+
+  .quick-reply-wrap.is-open {
+    animation: none !important;
+  }
 }

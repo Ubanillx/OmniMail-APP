@@ -1,41 +1,24 @@
-/* MCP 最近调用记录折叠卡与单状态行样式（V2 渐进披露风格） */
+/* 本地客户端调用记录 */
 .mcp-audit-head-left {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  flex-direction: column;
+  gap: 5px;
   flex-wrap: wrap;
   min-width: 0;
 }
 
 .mcp-audit-inline-stats {
-  font-size: 11.5px;
+  font-size: var(--ui-text-sm);
+  line-height: 1.6;
   color: var(--text-secondary);
 }
 
 .mcp-audit-filters {
+  justify-content: space-between;
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.mcp-audit-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 4px;
-  background: transparent;
-  border: none;
-  color: var(--brand-accent);
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.mcp-audit-scroll {
-  max-height: 240px;
-  flex: 0 0 auto;
-  --mcp-audit-fade-bg: var(--bg-surface);
 }
 
 .mcp-audit-row {
@@ -43,8 +26,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 36px;
-  padding: 4px 12px;
+  min-height: 42px;
+  padding: 8px 12px;
   border-radius: var(--corner-8);
   background: var(--bg-card);
   border: 1px solid var(--border-default);
@@ -57,7 +40,8 @@
 .mcp-audit-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
+  flex-wrap: wrap;
   min-width: 0;
   flex: 1;
 }
@@ -71,16 +55,16 @@
   font-size: 11.5px;
   font-weight: 700;
   color: var(--text-ink);
-  flex-shrink: 0;
+  max-width: 100%;
 }
 .mcp-audit-tool {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--brand-ai);
-  flex-shrink: 0;
+  max-width: 100%;
 }
 .mcp-audit-summary {
-  flex: 1;
+  flex: 1 1 140px;
   min-width: 0;
   font-size: 11.5px;
   color: var(--text-body);

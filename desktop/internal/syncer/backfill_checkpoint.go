@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-var errBackfillMailboxChanged = errors.New("历史邮箱 UID 代际已变化，请重试")
+var errBackfillMailboxChanged = errors.New("邮箱文件夹状态已变化，请重试")
 
 func loadBackfillMailbox(ctx context.Context, db *sql.DB, id string) (backfillMailboxRow, error) {
 	var mb backfillMailboxRow

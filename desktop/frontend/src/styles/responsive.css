@@ -88,6 +88,10 @@
     font-size: 16px;
   }
 
+  .reader-zoom.has-footer-start {
+    padding: 5px 12px;
+  }
+
   .quick-reply-wrap {
     padding: 4px 12px 10px;
   }
@@ -101,15 +105,15 @@
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.1fr) 110px 84px 100px;
   }
 
-  .onboarding-page {
-    --scroll-padding: 14px 20px;
+  .onboarding-scroll {
+    --scroll-padding: 8px 20px 24px;
   }
 
-  .onboarding-grid {
+  .onboarding-stage {
     gap: 22px;
   }
 
-  .onboarding-hero-title {
-    font-size: 28px;
+  .onboarding-title {
+    font-size: 24px;
   }
 }

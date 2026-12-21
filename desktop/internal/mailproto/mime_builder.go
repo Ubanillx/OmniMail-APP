@@ -38,7 +38,14 @@ type BuildMessageInput struct {
 	InlineImages   []InlineImage
 }
 
+// BuiltAttachment 记录实际写入 MIME 的文件名和字节数，避免发件后依赖草稿路径。
+type BuiltAttachment struct {
+	Filename, Ext string
+	RemoteSize    int64
+}
+
 type BuiltMessage struct {
+	Files              []BuiltAttachment
 	RFCMessageID       string
 	FromEnvelope       string
 	EnvelopeRecipients []string
@@ -66,11 +73,13 @@ func BuildRFC5322(in BuildMessageInput) (*BuiltMessage, error) {
 
 	h := buildMessageHeader(in, fromAddr, cleanMsgID, toList, ccList)
 	var buf bytes.Buffer
-	if err := writeMimeBodyHierarchy(&buf, h, in); err != nil {
+	files := make([]BuiltAttachment, len(in.Attachments))
+	if err := writeMimeBodyHierarchy(&buf, h, in, files); err != nil {
 		return nil, err
 	}
 
 	return &BuiltMessage{
+		Files:              files,
 		RFCMessageID:       cleanMsgID,
 		FromEnvelope:       fromAddr,
 		EnvelopeRecipients: mergeEnvelopeRecipients(toList, ccList, bccList),

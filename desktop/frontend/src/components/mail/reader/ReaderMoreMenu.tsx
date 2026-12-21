@@ -47,6 +47,12 @@ export function ReaderMoreMenu({
         }),
     },
     {
+      label: t("workflow.run"),
+      icon: "zap",
+      onSelect: () =>
+        workspace.setOverlay({ type: "manual-automation", ids: [mail.id] }),
+    },
+    {
       label: t("automation.fromSender"),
       icon: "zap",
       disabled: !mail.senderEmail,

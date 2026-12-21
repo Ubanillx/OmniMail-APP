@@ -120,9 +120,9 @@ it("停用后仍可查看缓存目录并切换本机通讯录，且不触发联�
   expect(document.body.textContent).toContain("王明");
   expect(document.querySelector('button[aria-label="刷新通讯录"]')).toBeNull();
   expect(api.sync).not.toHaveBeenCalled();
-  await act(async () => button("本机通讯录").click());
+  await act(async () => button("本地通讯录").click());
   expect(document.body.textContent).toContain("本机联系人");
   expect(document.body.textContent).not.toContain("联网同步已停用");
   await act(async () => button("本机联系人 local@example.test").click());
-  expect(button("确定").disabled).toBe(false);
+  expect(button("添加").disabled).toBe(false);
 });

@@ -108,7 +108,7 @@ func (s *Scheduler) deliverSingleJob(ctx context.Context, sess *profilemgr.Sessi
 	start := time.Now()
 	accDTO, err := accounts.GetByID(sess.DB, nil, job.accountID)
 	if err != nil {
-		s.markJobFailed(sess.DB, job, isPermanentSendError(err), security.RedactSensitive(err.Error()), 0, false)
+		s.markJobFailed(sess.DB, job, isPermanentSendError(err), apperr.MessageOf(err, humanizeSendError(security.RedactSensitive(err.Error()))), 0, false)
 		return
 	}
 	if accDTO.SendMode == accounts.SendReceiveOnly {
@@ -117,7 +117,7 @@ func (s *Scheduler) deliverSingleJob(ctx context.Context, sess *profilemgr.Sessi
 	}
 	rawBytes, err := sess.Blobs.GetRawEML(job.rawSHA)
 	if err != nil {
-		s.markJobFailed(sess.DB, job, true, "读取本地归档邮件失败: "+err.Error(), 0, false)
+		s.markJobFailed(sess.DB, job, true, "无法读取待发送的邮件内容", 0, false)
 		return
 	}
 	var env EnvelopeMeta
@@ -132,7 +132,7 @@ func (s *Scheduler) deliverSingleJob(ctx context.Context, sess *profilemgr.Sessi
 	defer cancel()
 	sendCtx, err = accounts.ContextWithProxy(sendCtx, sess.DB, job.accountID)
 	if err != nil {
-		s.markJobFailed(sess.DB, job, false, security.RedactSensitive(err.Error()), 0, apperr.CodeOf(err) == apperr.CodeProxyUnreachable)
+		s.markJobFailed(sess.DB, job, false, apperr.MessageOf(err, humanizeSendError(security.RedactSensitive(err.Error()))), 0, apperr.CodeOf(err) == apperr.CodeProxyUnreachable)
 		return
 	}
 	var ep mailproto.EndpointConfig
@@ -163,25 +163,28 @@ func (s *Scheduler) deliverSingleJob(ctx context.Context, sess *profilemgr.Sessi
 
 	durMs := time.Since(start).Milliseconds()
 	if sendErr != nil {
-		redacted := humanizeSendError(security.RedactSensitive(sendErr.Error()))
+		redacted := apperr.MessageOf(sendErr, humanizeSendError(security.RedactSensitive(sendErr.Error())))
 		waitForProxy := apperr.CodeOf(sendErr) == apperr.CodeProxyUnreachable
 		s.markJobFailed(sess.DB, job, isPermanentSendError(sendErr), redacted, durMs, waitForProxy)
 		return
 	}
 
 	nowMs := time.Now().UnixMilli()
-	_, _ = sess.DB.Exec(`UPDATE outbox_jobs SET state='sent', last_error='', updated_at=? WHERE id=?`, nowMs, job.id)
-	_, _ = sess.DB.Exec(`
-		UPDATE messages SET folder='sent', scheduled_at=0, outbox_error='', sent_at=?, received_at=?, is_unread=0
-		WHERE id=?
-	`, nowMs, nowMs, job.msgID)
+	if err = markDelivered(sess.DB, job, nowMs); err != nil {
+		// 远端已经接受。只修复本地状态，避免再次投递。
+		const msg = "邮件已发出，本地已发送副本更新失败"
+		_, _ = sess.DB.Exec(`UPDATE outbox_jobs SET state='sent',last_error=?,updated_at=? WHERE id=?`, msg, nowMs, job.id)
+		recordSendLog(sess.DB, job.accountID, "ERROR", msg, err.Error(), durMs)
+		s.emitOutboxAndDelta(sess.DB, job.accountID, job.id, "sent", nowMs, msg)
+		return
+	}
 	if jmapSentID != "" {
 		mergeJMAPSentMirror(sess.DB, job, jmapSentID)
 	}
 	if job.draftID != "" {
 		_ = DeleteDraft(sess.DB, job.draftID)
 	}
-	recordSendLog(sess.DB, job.accountID, "INFO", transport+" 已受理邮件", "", durMs)
+	recordSendLog(sess.DB, job.accountID, "INFO", transport+" 已发送邮件", "", durMs)
 	if sentHook != nil {
 		sentHook(sess.DB, job.accountID, env.ToAddrs, env.CcAddrs)
 	}

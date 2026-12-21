@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import type { SettingsTabId } from "../../types/settings";
+import type { AiSettingsSection } from "../../types/ui";
 import { AccountsTab } from "./AccountsTab";
 import { AiSettingsModeBadge, AiSettingsTab } from "./AiSettingsTab";
 import { AutoReplyTab } from "./AutoReplyTab";
@@ -19,17 +20,29 @@ import { SyncTab } from "./SyncTab";
 import { TranslationSettingsTab } from "./TranslationSettingsTab";
 import { McpHeaderStatusBadge, McpSettingsTab } from "./mcp/McpSettingsTab";
 import { getSettingsNav } from "./settingsNav";
+import {
+  aiTopics,
+  mcpTopics,
+  findSection,
+  type McpSettingsSection,
+} from "./settingsTopics";
 
 export function SettingsModal({
   initialTab,
+  initialAiSection,
+  initialMcpSection,
   initialAccountId,
   automationSender,
+  automationSeed,
   automationHistory,
   focusProxy,
 }: {
   initialTab: SettingsTabId;
+  initialAiSection?: AiSettingsSection;
+  initialMcpSection?: McpSettingsSection;
   initialAccountId?: string;
   automationSender?: string;
+  automationSeed?: import("./automation/workflow").Seed;
   automationHistory?: boolean;
   focusProxy?: boolean;
 }) {
@@ -41,7 +54,13 @@ export function SettingsModal({
   const [accountId, setAccountId] = useState<string | undefined>(
     initialAccountId,
   );
-  const [aiTarget, setAiTarget] = useState<"otp" | "model">();
+  const [aiTarget, setAiTarget] = useState<AiSettingsSection>(
+    initialAiSection ?? "model",
+  );
+  const [mcpTarget, setMcpTarget] = useState<McpSettingsSection>(
+    initialMcpSection ?? "keys",
+  );
+  const [seed, setSeed] = useState(automationSeed);
   const [sender, setSender] = useState(automationSender);
   const [query, setQuery] = useState("");
   const navItems = getSettingsNav(t);
@@ -78,7 +97,13 @@ export function SettingsModal({
       case "auto-reply":
         return <AutoReplyTab />;
       case "ai":
-        return <AiSettingsTab initialSection={aiTarget} />;
+        return (
+          <AiSettingsTab
+            key={workspace.activeProfileId}
+            section={aiTarget}
+            onSectionChange={setAiTarget}
+          />
+        );
       case "translation":
         return (
           <TranslationSettingsTab
@@ -89,18 +114,19 @@ export function SettingsModal({
           />
         );
       case "mcp":
-        return <McpSettingsTab />;
+        return (
+          <McpSettingsTab
+            key={workspace.activeProfileId}
+            section={mcpTarget}
+            onSectionChange={setMcpTarget}
+          />
+        );
       case "privacy":
         return (
           <PrivacyTab
             openOtp={() => {
               setAiTarget("otp");
               setTab("ai");
-              requestAnimationFrame(() =>
-                document
-                  .getElementById("otp-settings")
-                  ?.scrollIntoView({ block: "start" }),
-              );
             }}
           />
         );
@@ -126,7 +152,10 @@ export function SettingsModal({
           onQueryChange={setQuery}
           onSelectTab={(nextTab) => {
             setSender(undefined);
-            setAiTarget(undefined);
+            setSeed(undefined);
+            if (nextTab === "ai") setAiTarget(findSection(query, aiTopics(t)));
+            if (nextTab === "mcp")
+              setMcpTarget(findSection(query, mcpTopics(t)));
             setTab(nextTab);
             if (nextTab !== "accounts") setAccountId(undefined);
           }}
@@ -135,11 +164,14 @@ export function SettingsModal({
         {tab === "automation" ? (
           <AutomationTab
             key={workspace.activeProfileId}
+            seed={seed}
             sender={sender}
             initialHistory={automationHistory}
             accountId={initialAccountId}
             onConnect={() => {
               setSender(undefined);
+              setSeed(undefined);
+              setMcpTarget("connect");
               setTab("mcp");
             }}
           />
@@ -150,7 +182,7 @@ export function SettingsModal({
             onBack={accountSelected ? () => setAccountId(undefined) : undefined}
             backLabel={t("settings.backToAccountsList")}
             badge={
-              tab === "ai" ? (
+              tab === "ai" && aiTarget === "model" ? (
                 <AiSettingsModeBadge />
               ) : tab === "mcp" ? (
                 <McpHeaderStatusBadge />

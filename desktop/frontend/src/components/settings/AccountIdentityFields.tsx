@@ -117,63 +117,60 @@ export function AccountIdentityFields({
         />
       </div>
 
-      <div className="settings-row settings-save-bar">
-        <div className="text-xs text-muted">{t("settings.renameQuickTip")}</div>
-        <div className="settings-actions">
-          {!isLocalArchive &&
-            (detail.authMode === "oauth" ? (
+      <div className="settings-actions settings-save-bar">
+        {!isLocalArchive &&
+          (detail.authMode === "oauth" ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() =>
+                onOpenOverlay({
+                  type: "oauth-flow",
+                  provider: detail.provider,
+                  stage: "waiting",
+                  accountId: detail.id,
+                })
+              }
+            >
+              {t("settings.reauthorizeOAuthBtn")}
+            </Button>
+          ) : (
+            detail.protocol !== "jmap" && (
               <Button
                 variant="secondary"
                 size="sm"
                 onClick={() =>
                   onOpenOverlay({
-                    type: "oauth-flow",
-                    provider: detail.provider,
-                    stage: "waiting",
+                    type: "account-server",
                     accountId: detail.id,
                   })
                 }
               >
-                {t("settings.reauthorizeOAuthBtn")}
+                {t("settings.editServerParams")}
               </Button>
-            ) : (
-              detail.protocol !== "jmap" && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() =>
-                    onOpenOverlay({
-                      type: "account-server",
-                      accountId: detail.id,
-                    })
-                  }
-                >
-                  {t("settings.editServerParams")}
-                </Button>
-              )
-            ))}
-          {!isLocalArchive && (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() =>
-                onOpenOverlay({ type: "diagnostics", accountId: detail.id })
-              }
-            >
-              {t("settings.connDiagnostics")}
-            </Button>
-          )}
-          <AsyncActionButton
+            )
+          ))}
+        {!isLocalArchive && (
+          <Button
+            variant="secondary"
             size="sm"
-            status={saveStatus}
-            idleLabel={t("settings.saveIdentityIdle")}
-            loadingLabel={t("settings.saveIdentityLoading")}
-            successLabel={t("settings.saveIdentitySuccess")}
-            errorLabel={t("settings.saveIdentityError")}
-            onSuccessHoldEnd={onResetSaveStatus}
-            onClick={onSave}
-          />
-        </div>
+            onClick={() =>
+              onOpenOverlay({ type: "diagnostics", accountId: detail.id })
+            }
+          >
+            {t("settings.connDiagnostics")}
+          </Button>
+        )}
+        <AsyncActionButton
+          size="sm"
+          status={saveStatus}
+          idleLabel={t("settings.saveIdentityIdle")}
+          loadingLabel={t("settings.saveIdentityLoading")}
+          successLabel={t("settings.saveIdentitySuccess")}
+          errorLabel={t("settings.saveIdentityError")}
+          onSuccessHoldEnd={onResetSaveStatus}
+          onClick={onSave}
+        />
       </div>
     </>
   );

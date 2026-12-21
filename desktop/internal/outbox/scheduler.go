@@ -100,6 +100,13 @@ func (s *Scheduler) OnSettingsChanged(sess *profilemgr.Session, _ config.AppSett
 
 // SendDraft 校验身份锁与收件人有效性、构建 RFC5322 MIME 落盘 CAS，并进入 undo_pending 或 scheduled 状态。
 func (s *Scheduler) SendDraft(sess *profilemgr.Session, req SendDraftRequest) (OutboxJobDTO, error) {
+	return s.sendDraft(sess, req, nil)
+}
+
+func (s *Scheduler) sendDraft(sess *profilemgr.Session, req SendDraftRequest, guard *approvedDraft) (OutboxJobDTO, error) {
+	if req.ProfileID != "" && req.ProfileID != sess.Meta.ID {
+		return OutboxJobDTO{}, errApprovalChanged
+	}
 	draft, err := prepareDraftForSend(sess, req)
 	if err != nil {
 		return OutboxJobDTO{}, err
@@ -108,6 +115,9 @@ func (s *Scheduler) SendDraft(sess *profilemgr.Session, req SendDraftRequest) (O
 	acc, err := accounts.GetByID(sess.DB, sess.Vault, draft.AccountID)
 	if err != nil {
 		return OutboxJobDTO{}, err
+	}
+	if guard != nil && (!guard.matches(draft) || guard.from != acc.Email) {
+		return OutboxJobDTO{}, errApprovalChanged
 	}
 	inReplyTo, refs := resolveReplyHeaders(sess.DB, draft.ReplyToMailID)
 	var outAtts []mailproto.OutgoingAttachment
@@ -153,7 +163,7 @@ func (s *Scheduler) SendDraft(sess *profilemgr.Session, req SendDraftRequest) (O
 		state = "scheduled"
 		notBefore = req.ScheduledAtUnixMs
 	}
-	return s.persistJob(sess, draft.AccountID, draft.ID, draft.Subject, draft.Body, draft.BodyHTML, built, state, notBefore, invite, nil)
+	return s.persistJob(sess, draft.AccountID, &draft, input, built, state, notBefore, invite, nil, guard, req.CheckVersion)
 }
 
 func resolveReplyHeaders(db *sql.DB, origMailID string) (string, []string) {

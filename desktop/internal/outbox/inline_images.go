@@ -182,7 +182,7 @@ func decodeBase64Payload(rawB64 string, maxBytes int, allowEmpty bool, tooLargeM
 	}
 	raw, err := base64.StdEncoding.DecodeString(clean)
 	if err != nil {
-		return nil, apperr.New(apperr.CodeInvalidInput, "无效的 Base64 文件数据")
+		return nil, apperr.New(apperr.CodeInvalidInput, "无效的文件数据")
 	}
 	if len(raw) == 0 && !allowEmpty {
 		return nil, apperr.New(apperr.CodeInvalidInput, "文件内容为空")

@@ -126,7 +126,7 @@ function useAppController() {
     resetConnectRef.current = connectStore.resetAllTasks;
   }, [connectStore.resetAllTasks]);
   const sendMailWithUndo = useSendMailAction(
-    workspace.accounts,
+    workspace,
     workspace.settings.undoSendSeconds,
     mailStore,
     composeStore,

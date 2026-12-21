@@ -31,6 +31,16 @@ export function MailListBatchBar() {
         <Button
           variant="secondary"
           size="sm"
+          onClick={() =>
+            workspace.setOverlay({ type: "manual-automation", ids: checkedIds })
+          }
+        >
+          <Icon name="zap" size={14} />
+          {t("automation.title")}
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => {
             mailStore.markRead(checkedIds, false);
             pushInfo(t("toasts.markedReadCount", { count: checkedIds.length }));

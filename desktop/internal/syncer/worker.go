@@ -140,7 +140,7 @@ func (w *SyncWorker) runSyncCycleWithMode(mode triggerMode, source string) error
 	}
 	defer func() { closeIMAPQuietly(workConn, false) }()
 
-	w.state.updateStage("正在同步离线操作队列…", "")
+	w.state.updateStage("正在同步本地操作…", "")
 	flushIMAPOps(cycleCtx, w.sess.DB, workConn, w.accountID, w.bus)
 
 	boxes, err := w.resolveCycleMailboxes(cycleCtx, workConn, mode)

@@ -54,6 +54,7 @@ type MailDraftOptions struct {
 	SourceLanguage         string `json:"sourceLanguage"`
 	TargetLanguage         string `json:"targetLanguage"`
 	Tone                   string `json:"tone"`
+	Direction              string `json:"direction,omitempty"`
 	AllowSensitiveOverride bool   `json:"allowSensitiveOverride,omitempty"`
 }
 

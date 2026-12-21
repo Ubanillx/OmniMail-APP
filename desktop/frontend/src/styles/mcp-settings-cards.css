@@ -1,4 +1,4 @@
-/* MCP 授权客户端密钥列表与一次性片段样式（V2 单胶囊收敛风格） */
+/* 接入权限和一次性密钥 */
 .mcp-mono-pill {
   padding: 2px 8px;
   border-radius: var(--radius-pill);
@@ -22,7 +22,7 @@
 .mcp-client-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   padding-top: var(--settings-gap);
@@ -88,7 +88,8 @@
   max-width: 100%;
   align-items: center;
   gap: 6px;
-  flex-shrink: 0;
+  justify-content: flex-end;
+  margin-inline-start: auto;
 }
 .mcp-row-btn,
 .mcp-snippet-tab {

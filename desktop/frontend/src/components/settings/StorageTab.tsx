@@ -96,10 +96,7 @@ export function StorageTab() {
 
       <div className="settings-card">
         <div className="settings-row">
-          <SettingDescription
-            heading={t("settings.storageCasTitle")}
-            desc={t("mailWorkflow.storage")}
-          />
+          <SettingDescription heading={t("settings.storageCasTitle")} />
           <div className="settings-actions">
             <strong style={{ whiteSpace: "nowrap" }}>
               {formatBytes(totalBytes)}
