@@ -65,8 +65,6 @@ export function ProfileSwitchList({
             >
               <SpaceChoice
                 name={name}
-                color={profile.color}
-                badge={localizeText(profile.badge)}
                 current={current}
                 locked={profile.locked}
               />

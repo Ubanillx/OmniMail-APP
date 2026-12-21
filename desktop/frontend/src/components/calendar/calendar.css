@@ -81,8 +81,14 @@
   display: inline-flex;
   gap: 5px;
   align-items: center;
+  min-width: 70px;
   max-width: min(220px, 15vw);
+  overflow: hidden;
   cursor: pointer;
+}
+
+.cal-countdown svg {
+  flex-shrink: 0;
 }
 
 .cal-nav-icon-btn {

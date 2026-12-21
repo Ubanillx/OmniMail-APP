@@ -1,29 +1,21 @@
 import { useI18n } from "../../i18n";
 import { Icon } from "../common/Icon";
 
-export function SpaceMark({
-  label,
-  color,
-  badge,
-  className = "space-avatar space-avatar-trigger",
-}: {
-  label: string;
-  color?: string;
-  badge?: string;
-  className?: string;
-}) {
-  const text =
-    badge?.trim() ||
-    Array.from(label.trim())[0]?.toUpperCase() ||
-    Array.from(label.trim())[0] ||
-    "·";
+export function SpaceMark({ label, color }: { label: string; color?: string }) {
+  const tint =
+    color && /^#[a-f0-9]{6}$/i.test(color) ? color : "var(--brand-accent)";
   return (
     <span
       aria-hidden="true"
-      className={className}
-      style={{ background: color || "#141E2E" }}
+      className="space-symbol"
+      style={{
+        backgroundColor:
+          "color-mix(in srgb, " + tint + " 16%, var(--bg-popover))",
+      }}
     >
-      {text}
+      {Array.from(label.trim())[0]?.toUpperCase() || (
+        <Icon name="workspace" size={14} />
+      )}
     </span>
   );
 }
@@ -31,29 +23,20 @@ export function SpaceMark({
 export function SpaceChoice({
   name,
   color,
-  badge,
   accounts,
   current,
   locked,
 }: {
   name: string;
   color?: string;
-  badge?: string;
   accounts?: number;
   current: boolean;
   locked: boolean;
 }) {
   const { t, plural, isEn } = useI18n();
-  const fallbackBadge = Array.from(name.trim())[0] || "·";
   return (
     <>
-      <span
-        className="space-avatar"
-        style={{ background: color || "#141E2E" }}
-        aria-hidden="true"
-      >
-        {badge?.trim() || fallbackBadge}
-      </span>
+      {accounts !== undefined && <SpaceMark label={name} color={color} />}
       <span className="space-identity">
         <span
           className="truncate"

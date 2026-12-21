@@ -94,6 +94,15 @@ test("后台同步闭环：syncing -> connected 后，即使残留『正在同�
   });
   assert.equal(chipJustDone.tone, "done");
   assert.equal(chipJustDone.text, "全部已同步");
+  const laptop = buildSyncChipModel({
+    accounts: doneList,
+    bannerMode: "none",
+    syncLabel: "",
+    viewport: "laptop",
+    showJustDone: true,
+    lang: "en-US",
+  });
+  assert.equal(laptop.text, "Synced");
 
   const chipHealthy = buildSyncChipModel({
     accounts: doneList,
