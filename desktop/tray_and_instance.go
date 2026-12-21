@@ -99,14 +99,11 @@ func rebuildTrayMenu(app *application.App, tray *application.SystemTray, svc *De
 				}
 				sub.Add(label).OnClick(func(_ *application.Context) {
 					wake()
-					if prof.PinEnabled && prof.Locked {
-						app.Event.Emit(events.DesktopIntent, events.DesktopIntentPayload{
-							Type:    "switch-profile",
-							Payload: prof.ID,
-						})
-						return
-					}
-					_, _ = profMgr.SwitchProfile(prof.ID, "")
+					// 由前端先保存当前空间的设置，再通过 ProfileService 切换并校验 PIN。
+					app.Event.Emit(events.DesktopIntent, events.DesktopIntentPayload{
+						Type:    "switch-profile",
+						Payload: prof.ID,
+					})
 				})
 			}
 		}

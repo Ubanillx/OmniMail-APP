@@ -19,6 +19,7 @@ import {
   upsertLiveSyncProgress,
   type LiveSyncProgress,
 } from "./syncProgress";
+import { switchTrayProfile } from "./trayProfile";
 import { useDesktopBootstrap } from "./useDesktopBootstrap";
 import { useDesktopStorageOps } from "./useDesktopStorageOps";
 import { useMailtoIntentQueue } from "./useMailtoIntentQueue";
@@ -182,12 +183,7 @@ export function useDesktopBridge(deps: DesktopBridgeDeps) {
           detail: p.lastError,
         });
     },
-    onTrayUnlockProfile: (profileId: string) =>
-      deps.setOverlay({
-        type: "profile-manage",
-        mode: "unlock",
-        targetProfileId: profileId,
-      }),
+    onTraySwitchProfile: (profileId) => void switchTrayProfile(profileId, deps),
   });
 
   return {
