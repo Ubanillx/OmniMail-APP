@@ -38,6 +38,7 @@ func runTailMigrations(db *sql.DB) error {
 		{workflowVersion, migrateWorkflows},
 		{automationEditsVersion, migrateAutomationEdits},
 		{automationSchemaRepairVersion, migrateAutomationSchemaRepair},
+		{previewSchemaRepairVersion, migratePreviewSchemaRepair},
 	}
 	for _, m := range tailMigrations {
 		if !hasMigrationVersion(db, m.ver) {

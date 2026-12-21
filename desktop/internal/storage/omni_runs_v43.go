@@ -14,6 +14,17 @@ func migrateOmniRuns(db *sql.DB) error {
 		return err
 	}
 	defer tx.Rollback()
+	if err := ensureOmniRunsSchema(tx); err != nil {
+		return err
+	}
+	if _, err = tx.Exec(`INSERT OR IGNORE INTO schema_migrations(version,applied_at) VALUES(?,?)`, omniRunsVersion, time.Now().UnixMilli()); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// ensureOmniRunsSchema 建齐 Omni 运行、步骤、审批动作与模型选择结构，供 v43 与旧结构修复复用。
+func ensureOmniRunsSchema(tx *sql.Tx) error {
 	for _, stmt := range []string{
 		`CREATE TABLE IF NOT EXISTS omni_runs(
    id TEXT PRIMARY KEY REFERENCES agent_turns(id) ON DELETE CASCADE,
@@ -39,12 +50,9 @@ func migrateOmniRuns(db *sql.DB) error {
   END`,
 		`CREATE TABLE IF NOT EXISTS omni_models(target TEXT PRIMARY KEY,mode TEXT NOT NULL)`,
 	} {
-		if _, err = tx.Exec(stmt); err != nil {
+		if _, err := tx.Exec(stmt); err != nil {
 			return err
 		}
 	}
-	if _, err = tx.Exec(`INSERT OR IGNORE INTO schema_migrations(version,applied_at) VALUES(?,?)`, omniRunsVersion, time.Now().UnixMilli()); err != nil {
-		return err
-	}
-	return tx.Commit()
+	return nil
 }
