@@ -90,6 +90,7 @@ export function ConditionRow({ node, scope, update, remove }: Props) {
               value,
               t("conditionUi.choose"),
               t("conditionUi.missing"),
+              field,
             )}
             onChange={set}
           />

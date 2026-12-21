@@ -10,7 +10,7 @@
 
 263 企业目录的自动、手动和账户接入联网刷新已封停：协议无法验证目标身份且使用固定密钥，刷新入口在读取凭据或拨号前返回停用错误，不再包含可调用的 263EA 网络实现。
 
-`internal/contacts/enterprise` 仍保留 `enterprise_directory` 与 `enterprise_members` 缓存结构，按工作空间和邮箱校验后读取本地名单、版本与更新时间。写信联想查询本地缓存并过滤拦截项，选人结果按最新草稿去重。桌面端目录界面跳过自动刷新、隐藏刷新按钮并持续展示停用说明，保留缓存名单、本机通讯录与分组来源。普通邮箱登录、收发和独立的 IMAP 通讯录同步不受影响。详见[企业通讯录](../development/ENTERPRISE_DIRECTORY.md)。
+打开企业通讯录或点击「重新读取本机名单」时，`internal/contacts/enterprise` 校验工作空间和邮箱，从 `enterprise_directory` 与 `enterprise_members` 读取缓存名单、版本与上次同步时间。界面提示联网同步停用，重读时复核已选成员、拦截状态和草稿已有地址。写信联想按同一邮箱查询本机缓存。详见[企业通讯录](../development/ENTERPRISE_DIRECTORY.md)。
 
 ### 工作空间隔离与桌面体验
 

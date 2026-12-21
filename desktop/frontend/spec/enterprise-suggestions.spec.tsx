@@ -86,4 +86,16 @@ it("组名联想按统一组名合并成员，跳过重复、已选别名和屏�
   expect(groups[0]?.members.map((m) => m.email)).toEqual(
     contacts.slice(0, 3).map((c) => c.email),
   );
+  const variants = ["Σ", "ς", "σ"].map((group, i) => ({
+    ...contacts[i]!,
+    groups: [group],
+  }));
+  expect(
+    groupSuggestions(
+      localDirectory(variants),
+      "ς",
+      new Set(),
+      (name) => name,
+    )[0]?.members,
+  ).toHaveLength(3);
 });
