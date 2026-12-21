@@ -111,6 +111,7 @@ export function EventFields({
               value,
               t("conditionUi.choose"),
               t("conditionUi.missing"),
+              target,
             )}
             searchLabel={
               items.length > 6 ? t("conditionUi.searchValue") : undefined

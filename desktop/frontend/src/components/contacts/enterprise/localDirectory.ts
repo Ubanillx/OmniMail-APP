@@ -57,7 +57,8 @@ export function groupSuggestions(
   localize: (group: string) => string,
 ) {
   const matches = new Map<string, GroupSuggestion>();
-  if (!query) return [];
+  const search = groupKey(query);
+  if (!search) return [];
   const included = new Set(used);
   for (const member of contacts) {
     if (member.blocked || alreadyIncluded(member, included)) continue;
@@ -67,10 +68,7 @@ export function groupSuggestions(
       if (!key || seen.has(key)) continue;
       seen.add(key);
       const group = raw.trim();
-      if (
-        !key.includes(query) &&
-        !localize(group).toLowerCase().includes(query)
-      )
+      if (!key.includes(search) && !groupKey(localize(group)).includes(search))
         continue;
       const suggestion = matches.get(key) ?? { group, members: [] };
       suggestion.members.push(member);
@@ -82,8 +80,8 @@ export function groupSuggestions(
   return Array.from(matches.values())
     .sort(
       (a, b) =>
-        Number(localize(b.group).toLowerCase() === query) -
-        Number(localize(a.group).toLowerCase() === query),
+        Number(groupKey(localize(b.group)) === search) -
+        Number(groupKey(localize(a.group)) === search),
     )
     .slice(0, 3);
 }
