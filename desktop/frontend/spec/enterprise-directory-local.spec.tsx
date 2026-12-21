@@ -127,6 +127,40 @@ it("停用后仍可查看缓存目录并切换本机通讯录，且不触发联�
   expect(button("添加").disabled).toBe(false);
 });
 
+it("本机名单读取失败后可以重试，重读会核对已选成员与拦截状态", async () => {
+  const reload = "重新读取本机名单";
+  const person = member.name + " " + member.email;
+  api.load.mockRejectedValueOnce(new Error("read failed"));
+  await act(async () => root.render(<EnterpriseDirectoryModal />));
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain(
+    "读取失败",
+  );
+  await act(async () => button(reload).click());
+  await act(async () => button(person).click());
+  api.load.mockRejectedValueOnce(new Error("retry"));
+  await act(async () => button(reload).click());
+  expect(button("写邮件").disabled).toBe(false);
+  let finish!: (value: unknown) => void;
+  api.load.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  await act(async () => button(reload).click());
+  expect(button(reload).disabled).toBe(true);
+  expect(button("写邮件").disabled).toBe(true);
+  await act(async () =>
+    finish({ members: [{ ...member, blocked: true }], updatedAt: 1 }),
+  );
+  expect(button(person).disabled).toBe(true);
+  expect(document.querySelector('[role="alert"]')).toBeNull();
+  await act(async () => button(reload).click());
+  expect(button(person).disabled).toBe(false);
+  expect(button("写邮件").disabled).toBe(true);
+  expect(api.load).toHaveBeenLastCalledWith("p", "b");
+  expect(api.sync).not.toHaveBeenCalled();
+});
+
 it("写信时按分组全选包含大小写差异的成员，跳过屏蔽地址", async () => {
   const contact = workspace.contacts[0]!;
   workspace.contacts = ["Team", "team", "TEAM", "team", "Other"].map(

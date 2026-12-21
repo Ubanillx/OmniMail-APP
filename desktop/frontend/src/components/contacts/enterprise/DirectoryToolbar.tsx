@@ -6,7 +6,6 @@ import { Input } from "../../ui/input";
 
 interface Props {
   local?: boolean;
-  disabled?: boolean;
   query: string;
   setQuery: (value: string) => void;
   busy: boolean;
@@ -18,7 +17,6 @@ interface Props {
 
 export function DirectoryToolbar({
   local,
-  disabled,
   query,
   setQuery,
   busy,
@@ -67,31 +65,27 @@ export function DirectoryToolbar({
           <>
             <span role="status" className="ed-status">
               {busy
-                ? disabled
-                  ? null
-                  : t("enterprise.syncing")
+                ? t("enterprise.reading")
                 : date
                   ? t("enterprise.stats", { date })
                   : null}
             </span>
-            {!disabled && (
-              <Button
-                variant="icon"
-                title={t("enterprise.refresh")}
-                aria-label={t("enterprise.refresh")}
-                disabled={busy}
-                onClick={refresh}
-              >
-                <Icon name="refresh" size={16} />
-              </Button>
-            )}
+            <Button
+              variant="icon"
+              title={t("enterprise.reloadLocal")}
+              aria-label={t("enterprise.reloadLocal")}
+              disabled={busy}
+              onClick={refresh}
+            >
+              <Icon name="refresh" size={16} />
+            </Button>
           </>
         )}
       </div>
-      {!local && disabled && (
+      {!local && (
         <div role="status" className="ed-error ed-notice">
           <Icon name="alertCircle" size={16} />
-          {t("enterprise.disabledNotice")} {date && t("enterprise.cached")}
+          {t("enterprise.disabledNotice")}
         </div>
       )}
       {!local && error && (
