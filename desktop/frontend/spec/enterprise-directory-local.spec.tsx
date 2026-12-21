@@ -126,3 +126,30 @@ it("停用后仍可查看缓存目录并切换本机通讯录，且不触发联�
   await act(async () => button("本机联系人 local@example.test").click());
   expect(button("添加").disabled).toBe(false);
 });
+
+it("写信时按分组全选包含大小写差异的成员，跳过屏蔽地址", async () => {
+  const contact = workspace.contacts[0]!;
+  workspace.contacts = ["Team", "team", "TEAM", "team", "Other"].map(
+    (name, i) => ({
+      ...contact,
+      id: "member-" + i,
+      email: "member" + i + "@example.test",
+      name: "成员" + i,
+      groups: [name],
+      blocked: i === 3,
+    }),
+  );
+  await act(async () =>
+    root.render(<EnterpriseDirectoryModal draftId="draft" field="to" />),
+  );
+  await act(async () => button("联系人分组").click());
+  await act(async () => button("全选").click());
+  await act(async () => button("添加").click());
+  const update = composeStore.setDraft.mock.calls[0]?.[0];
+  expect(update).toBeTypeOf("function");
+  expect(update(composeStore.draft).to).toEqual([
+    "成员0 <member0@example.test>",
+    "成员1 <member1@example.test>",
+    "成员2 <member2@example.test>",
+  ]);
+});

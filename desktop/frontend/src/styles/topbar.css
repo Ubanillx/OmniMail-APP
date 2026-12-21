@@ -55,7 +55,6 @@
 
 .topbar :is(button, input),
 .topbar-search-wrap,
-.theme-segmented,
 .win-controls,
 .window-drag-region :is(button, input, a, label) {
   --wails-draggable: no-drag;
@@ -105,6 +104,9 @@
     border-color var(--dur-instant) var(--ease-standard),
     color var(--dur-instant) var(--ease-standard);
 }
+.sync-status-chip[data-sync-tone="syncing"] {
+  max-width: 184px;
+}
 .sync-status-chip:hover {
   border-color: var(--border-strong);
   color: var(--text-ink);
@@ -153,6 +155,12 @@
   transition:
     border-color var(--dur-fast) var(--ease-standard),
     background var(--dur-fast) var(--ease-standard);
+}
+@media (max-width: 1440px) {
+  .topbar-search-wrap:has(.topbar-search-input:not(:placeholder-shown)) {
+    gap: 4px;
+    padding-inline: 6px;
+  }
 }
 .topbar-search-wrap:focus-within {
   background: var(--bg-card);
