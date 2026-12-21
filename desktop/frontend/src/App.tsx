@@ -84,6 +84,7 @@ function OmniMailShell() {
     <div onContextMenu={blockChromeContextMenu}>
       <div
         className="app-boot-stage"
+        style={{ "--ai-slide-width": `${aiPanel.width}px` } as CSSProperties}
         data-platform={dataPlatform}
         data-fullscreen={isMac && isFullscreen ? "true" : undefined}
         data-splash-state={splash.workspaceSplashState}
@@ -109,7 +110,6 @@ function OmniMailShell() {
               data-sidebar-resizing={sidebar.isResizing}
               style={
                 {
-                  "--ai-slide-width": `${aiPanel.width}px`,
                   "--mail-sidebar-width": `${sidebar.effectiveWidth}px`,
                 } as CSSProperties
               }
