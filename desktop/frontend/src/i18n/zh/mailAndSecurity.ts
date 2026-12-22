@@ -79,6 +79,8 @@ export const reader = {
   moreAttachmentQueue: "查看附件传输进度",
   calendarInvitePill: "会议邀请",
   threadCountMeta: "共 {count} 封邮件",
+  expandMessage: "展开 {sender} 的邮件",
+  collapseMessage: "收起 {sender} 的邮件",
   recipientsPrefix: "收件人：{to}",
   senderPrefix: "发件人：{name} <{email}>",
   ccPrefix: "抄送：{cc}",

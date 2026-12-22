@@ -61,7 +61,8 @@
   flex: none;
 }
 
-.thread-star-btn {
+.thread-star-btn,
+.thread-toggle-btn {
   width: 26px;
   height: 26px;
 }
@@ -159,6 +160,16 @@
 
 .thread-card.collapsed .thread-card-head {
   border-bottom: none;
+}
+
+.thread-card-head:has(.thread-toggle-btn) {
+  cursor: pointer;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.thread-card-head:hover .thread-toggle-btn {
+  color: var(--brand-accent);
 }
 
 .thread-detail-headers {
