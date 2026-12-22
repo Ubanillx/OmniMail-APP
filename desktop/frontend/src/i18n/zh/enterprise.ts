@@ -75,4 +75,8 @@ export const enterprise = {
   mobile: "手机",
   fax: "传真",
   details: "查看{name}的名片",
+  sourceUrl: "企业名单 HTTPS 地址",
+  configure: "预览并启用",
+  configuring: "正在读取…",
+  configureFailed: "名单读取失败，未启用同步",
 };

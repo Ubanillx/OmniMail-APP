@@ -82,4 +82,8 @@ export const enterprise = {
   mobile: "Mobile",
   fax: "Fax",
   details: "View contact details for {name}",
+  sourceUrl: "Enterprise directory HTTPS URL",
+  configure: "Preview and enable",
+  configuring: "Reading…",
+  configureFailed: "Could not read the directory. Sync remains off.",
 };

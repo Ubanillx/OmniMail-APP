@@ -40,6 +40,7 @@ func runTailMigrations(db *sql.DB) error {
 		{automationSchemaRepairVersion, migrateAutomationSchemaRepair},
 		{previewSchemaRepairVersion, migratePreviewSchemaRepair},
 		{folderCountRepairVersion, migrateFolderCountRepair},
+		{enterpriseSourceVersion, migrateEnterpriseSource},
 	}
 	for _, m := range tailMigrations {
 		if !hasMigrationVersion(db, m.ver) {
