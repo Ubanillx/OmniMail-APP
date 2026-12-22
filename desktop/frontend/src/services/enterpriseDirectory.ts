@@ -8,4 +8,7 @@ export const enterpriseDirectory = {
   load: ContactService.GetEnterpriseDirectory,
   sync: ContactService.SyncEnterpriseDirectory,
   suggest: ContactService.SuggestEnterpriseRecipients,
+  preview: ContactService.PreviewEnterpriseDirectory,
+  confirm: ContactService.ConfirmEnterpriseDirectory,
+  disconnect: ContactService.DisconnectEnterpriseDirectory,
 };
