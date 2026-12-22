@@ -105,7 +105,7 @@ export interface RuntimeEventHandlers {
     notBeforeAt: number;
     lastError?: string;
   }) => void;
-  onTrayUnlockProfile?: (profileId: string) => void;
+  onTraySwitchProfile?: (profileId: string) => void;
 }
 
 export function useDesktopRuntimeEvents(h: RuntimeEventHandlers) {
@@ -181,8 +181,12 @@ export function useDesktopRuntimeEvents(h: RuntimeEventHandlers) {
           handlersRef.current.onOpenExternalFile(d.payload);
         } else if (d.type === "sync-all") {
           handlersRef.current.onTraySyncAll();
-        } else if (d.type === "switch-profile" && d.payload) {
-          handlersRef.current.onTrayUnlockProfile?.(d.payload);
+        } else if (
+          d.type === "switch-profile" &&
+          typeof d.payload === "string"
+        ) {
+          const profileId = d.payload.trim();
+          if (profileId) handlersRef.current.onTraySwitchProfile?.(profileId);
         }
       }),
     ];

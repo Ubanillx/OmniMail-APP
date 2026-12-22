@@ -126,3 +126,64 @@ it("停用后仍可查看缓存目录并切换本机通讯录，且不触发联�
   await act(async () => button("本机联系人 local@example.test").click());
   expect(button("添加").disabled).toBe(false);
 });
+
+it("本机名单读取失败后可以重试，重读会核对已选成员与拦截状态", async () => {
+  const reload = "重新读取本机名单";
+  const person = member.name + " " + member.email;
+  api.load.mockRejectedValueOnce(new Error("read failed"));
+  await act(async () => root.render(<EnterpriseDirectoryModal />));
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain(
+    "读取失败",
+  );
+  await act(async () => button(reload).click());
+  await act(async () => button(person).click());
+  api.load.mockRejectedValueOnce(new Error("retry"));
+  await act(async () => button(reload).click());
+  expect(button("写邮件").disabled).toBe(false);
+  let finish!: (value: unknown) => void;
+  api.load.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  await act(async () => button(reload).click());
+  expect(button(reload).disabled).toBe(true);
+  expect(button("写邮件").disabled).toBe(true);
+  await act(async () =>
+    finish({ members: [{ ...member, blocked: true }], updatedAt: 1 }),
+  );
+  expect(button(person).disabled).toBe(true);
+  expect(document.querySelector('[role="alert"]')).toBeNull();
+  await act(async () => button(reload).click());
+  expect(button(person).disabled).toBe(false);
+  expect(button("写邮件").disabled).toBe(true);
+  expect(api.load).toHaveBeenLastCalledWith("p", "b");
+  expect(api.sync).not.toHaveBeenCalled();
+});
+
+it("写信时按分组全选包含大小写差异的成员，跳过屏蔽地址", async () => {
+  const contact = workspace.contacts[0]!;
+  workspace.contacts = ["Team", "team", "TEAM", "team", "Other"].map(
+    (name, i) => ({
+      ...contact,
+      id: "member-" + i,
+      email: "member" + i + "@example.test",
+      name: "成员" + i,
+      groups: [name],
+      blocked: i === 3,
+    }),
+  );
+  await act(async () =>
+    root.render(<EnterpriseDirectoryModal draftId="draft" field="to" />),
+  );
+  await act(async () => button("联系人分组").click());
+  await act(async () => button("全选").click());
+  await act(async () => button("添加").click());
+  const update = composeStore.setDraft.mock.calls[0]?.[0];
+  expect(update).toBeTypeOf("function");
+  expect(update(composeStore.draft).to).toEqual([
+    "成员0 <member0@example.test>",
+    "成员1 <member1@example.test>",
+    "成员2 <member2@example.test>",
+  ]);
+});

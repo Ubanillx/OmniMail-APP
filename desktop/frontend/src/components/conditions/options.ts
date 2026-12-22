@@ -1,7 +1,7 @@
 import { useApp } from "../../state/AppContext";
 import { useI18n, type Messages } from "../../i18n";
 import { folderPath } from "../../state/cloudFolders";
-import { useContactGroups } from "../contacts/contactViews";
+import { sameGroup, useContactGroups } from "../contacts/contactViews";
 import type { CustomSelectOption } from "../common/CustomSelect";
 import { flags } from "./fields";
 
@@ -116,7 +116,18 @@ export function withPlaceholder(
   value: string,
   prompt: string,
   missing: string,
+  field?: string,
 ) {
   if (options.some((o) => String(o.value) === value)) return options;
+  // 旧规则和任务保存的分组名可能仍是合并前的拼写。显示目录中的新名称，保留原配置值。
+  if (
+    value &&
+    (field === "contact_group" ||
+      field === "recipient_group" ||
+      field === "contactGroup")
+  ) {
+    const group = options.find((o) => sameGroup(String(o.value), value));
+    if (group) return options.map((o) => (o === group ? { ...o, value } : o));
+  }
   return [{ value: "", label: value ? missing : prompt }, ...options];
 }

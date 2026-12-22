@@ -8,6 +8,7 @@ import { CalendarSidebar } from "./CalendarSidebar";
 import { CalendarStageHeader } from "./CalendarStageHeader";
 import { CalendarTimeline } from "./CalendarTimeline";
 import {
+  dayKey,
   eventAnchorDate,
   newInvite,
   newInviteAtHour,
@@ -67,7 +68,7 @@ function CalendarSpace({
 }: {
   readOnly: boolean;
   initialDay?: Date;
-  initialTarget?: { uid: string; accountId?: string };
+  initialTarget?: ReturnType<typeof useCalendarTarget>;
   initialMode?: CalendarMode;
 }) {
   const { workspace } = useApp();
@@ -105,11 +106,14 @@ function CalendarSpace({
       !hidden.includes(eventSourceBucket(ev)) &&
       (!query || matchesCalendarSearch(ev, query)),
   );
+  const moved =
+    initialTarget && dayKey(initialTarget.date) !== dayKey(selectedDay);
   const active = resolveCalendarActive(
     matches,
     selected,
     initialTarget,
     eventsOnDay(matches, selectedDay),
+    Boolean(query || hidden.length || selected || moved),
   );
   const conflictCount = matches.filter(
     (ev) => ev.conflict && ev.method !== "CANCEL",
