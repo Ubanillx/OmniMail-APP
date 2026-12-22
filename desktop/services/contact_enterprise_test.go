@@ -20,7 +20,7 @@ func TestEnterpriseCachedDirectoryAndDraft(t *testing.T) {
 		t.Fatalf("允许向其他空间写入：%v", err)
 	}
 	if _, err := svc.SyncEnterpriseDirectory(profile, "business", false); !errors.Is(err, enterprise.ErrDirectoryDisabled) {
-		t.Fatalf("联网同步未封停：%v", err)
+		t.Fatalf("未配置来源时应停止同步：%v", err)
 	}
 	hits, err := svc.SuggestEnterpriseRecipients(profile, "business", "wm")
 	if err != nil || len(hits) != 1 {

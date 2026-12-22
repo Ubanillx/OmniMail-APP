@@ -15,6 +15,7 @@ import {
   type Selection,
 } from "./selection";
 import { usePickerDirectory } from "./usePickerDirectory";
+import { enterpriseDirectory } from "../../../services/enterpriseDirectory";
 
 export function MailboxDirectory({
   accountId,
@@ -29,13 +30,37 @@ export function MailboxDirectory({
 }) {
   const { t } = useI18n();
   const { workspace, composeStore, toastStore } = useApp();
+  const profileId = workspace.activeProfileId;
   const picker = usePickerDirectory(enterprise ? accountId : "", !!draftId);
   const { query, setQuery, source, members, filtered, remote } = picker;
   const [destination, setDestination] = useState(field);
   const [selection, setSelection] = useState<Selection>(new Map());
   const [opening, setOpening] = useState(false);
   const reloading = remote.busy && !!remote.directory;
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [configuring, setConfiguring] = useState(false);
   const draft = draftId ? composeStore.draft : null;
+  const configure = async () => {
+    if (!sourceUrl.trim() || configuring) return;
+    setConfiguring(true);
+    try {
+      const preview = await enterpriseDirectory.preview(
+        profileId,
+        accountId,
+        sourceUrl.trim(),
+      );
+      await enterpriseDirectory.confirm(profileId, accountId, preview.id);
+      setSourceUrl("");
+      remote.refresh();
+    } catch {
+      toastStore.pushToast({
+        tone: "danger",
+        title: t("enterprise.configureFailed"),
+      });
+    } finally {
+      setConfiguring(false);
+    }
+  };
   const { people, included } = useMemo(
     () => selectedPeople(members, selection, draft),
     [members, selection, draft],
@@ -121,6 +146,14 @@ export function MailboxDirectory({
             setQuery("");
           }
         }}
+        sourceUrl={
+          source === "enterprise" && !remote.directory?.sourceUrl
+            ? sourceUrl
+            : undefined
+        }
+        setSourceUrl={setSourceUrl}
+        configure={() => void configure()}
+        configuring={configuring}
       />
       <div className="ed-grid" data-source={source}>
         {source !== "local" && (

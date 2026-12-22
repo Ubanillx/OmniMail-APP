@@ -2,13 +2,14 @@
 package enterprise
 
 import (
-	"errors"
 	"net/mail"
 	"strings"
 	"unicode"
 	"unicode/utf8"
 
 	pinyin "github.com/mozillazg/go-pinyin"
+
+	"omnimail/internal/apperr"
 )
 
 const (
@@ -17,13 +18,13 @@ const (
 )
 
 var (
-	ErrSource  = errors.New("连接失败，请检查网络后重试。")
-	ErrFormat  = errors.New("名单不完整，请稍后刷新。")
-	ErrLimit   = errors.New("企业通讯录最多 8 MB、10000 条记录")
-	ErrChanged = errors.New("企业通讯录已更新，请重新打开后再试")
-	ErrAccount = errors.New("请选择当前工作空间的 263 邮箱")
-	// ErrDirectoryDisabled 表示 263 企业通讯录联网同步已封停，仅保留本地缓存查询。
-	ErrDirectoryDisabled = errors.New("为保护账号凭据，263 企业通讯录联网同步已停用；已缓存的本地目录仍可查看。")
+	ErrSource            = apperr.New("ERR_DIRECTORY_SOURCE", "无法读取企业名单，请检查同步地址和网络。")
+	ErrAddress           = apperr.New("ERR_DIRECTORY_ADDRESS", "请使用企业邮箱域名或其子域名下的 HTTPS 地址，去掉账号、密码和参数。")
+	ErrFormat            = apperr.New("ERR_DIRECTORY_FORMAT", "名单格式不正确或内容不完整。")
+	ErrLimit             = apperr.New("ERR_DIRECTORY_LIMIT", "企业通讯录最多 8 MB、10000 位成员。")
+	ErrChanged           = apperr.New("ERR_DIRECTORY_CHANGED", "邮箱或名单已变化，请重新打开通讯录。")
+	ErrAccount           = apperr.New("ERR_DIRECTORY_ACCOUNT", "请选择当前工作空间的 263 邮箱。")
+	ErrDirectoryDisabled = apperr.New("ERR_DIRECTORY_DISABLED", "此邮箱尚未设置企业通讯录同步地址。")
 )
 
 type Member struct {

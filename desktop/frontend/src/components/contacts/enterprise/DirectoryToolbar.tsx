@@ -13,6 +13,10 @@ interface Props {
   updatedAt?: number;
   refresh: () => void;
   onEnter: () => void;
+  sourceUrl?: string;
+  setSourceUrl?: (value: string) => void;
+  configure?: () => void;
+  configuring?: boolean;
 }
 
 export function DirectoryToolbar({
@@ -24,6 +28,10 @@ export function DirectoryToolbar({
   updatedAt,
   refresh,
   onEnter,
+  sourceUrl,
+  setSourceUrl,
+  configure,
+  configuring,
 }: Props) {
   const { t, lang } = useI18n();
   const search = t(local ? "enterprise.localSearch" : "enterprise.search");
@@ -82,6 +90,26 @@ export function DirectoryToolbar({
           </>
         )}
       </div>
+      {!local && sourceUrl !== undefined && (
+        <div className="ed-source-config">
+          <Input
+            aria-label={t("enterprise.sourceUrl")}
+            placeholder={t("enterprise.sourceUrl")}
+            value={sourceUrl}
+            onChange={(event) => setSourceUrl?.(event.target.value)}
+            maxLength={2048}
+          />
+          <Button
+            size="sm"
+            disabled={!sourceUrl.trim() || configuring}
+            onClick={configure}
+          >
+            {configuring
+              ? t("enterprise.configuring")
+              : t("enterprise.configure")}
+          </Button>
+        </div>
+      )}
       {!local && (
         <div role="status" className="ed-error ed-notice">
           <Icon name="alertCircle" size={16} />

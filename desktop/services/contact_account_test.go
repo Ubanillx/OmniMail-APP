@@ -47,7 +47,7 @@ func seedDirectory(t *testing.T, sess *profilemgr.Session, id string) {
 	}
 }
 
-func TestDirectorySyncDisabledKeepsCacheAndDoesNotReadCredentials(t *testing.T) {
+func TestUnconfiguredDirectoryKeepsCacheAndDoesNotReadCredentials(t *testing.T) {
 	svc, sess := directoryFixture(t)
 	seedDirectory(t, sess, "business")
 	profile := sess.Meta.ID
@@ -62,7 +62,7 @@ func TestDirectorySyncDisabledKeepsCacheAndDoesNotReadCredentials(t *testing.T) 
 	svc.directory.OnSettingsChanged(sess, config.AppSettings{})
 	for _, force := range []bool{false, true} {
 		if _, err := svc.SyncEnterpriseDirectory(profile, "business", force); !errors.Is(err, enterprise.ErrDirectoryDisabled) {
-			t.Fatalf("手动刷新未封停：%v", err)
+			t.Fatalf("未配置来源时应停止同步：%v", err)
 		}
 	}
 	mail := &AccountService{directory: &svc.directory}
