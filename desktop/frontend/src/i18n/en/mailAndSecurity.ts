@@ -90,6 +90,8 @@ export const reader = {
   moreAttachmentQueue: "View attachment transfers",
   calendarInvitePill: "Meeting invitation",
   threadCountMeta: "{count, plural, one {# message} other {# messages}}",
+  expandMessage: "Expand message from {sender}",
+  collapseMessage: "Collapse message from {sender}",
   recipientsPrefix: "To: {to}",
   senderPrefix: "From: {name} <{email}>",
   ccPrefix: "Cc: {cc}",
