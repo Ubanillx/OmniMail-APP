@@ -77,7 +77,7 @@ export function usePickerDirectory(account: string, compose: boolean) {
     if (byGroup && !tree.size) return t("contacts.noGroups");
     if (byGroup && !tree.get(current)?.count) return t("contacts.noMembers");
     if (company && !enterprise.length) {
-      return remote.busy || remote.error ? "" : t("enterprise.disabledEmpty");
+      return remote.busy || remote.error ? "" : t("enterprise.emptyDirectory");
     }
     if (!company && !local.length) return t("enterprise.emptyLocal");
     return t("contacts.noMatches");
