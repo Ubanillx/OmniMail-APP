@@ -71,6 +71,7 @@ interface ComposeFooterBarProps {
   receiveOnly?: boolean;
   onSend: () => void;
   onSchedule: () => void;
+  onCancelSchedule: () => void;
   onDiscard: () => void;
 }
 
@@ -82,11 +83,15 @@ export function ComposeFooterBar({
   receiveOnly = false,
   onSend,
   onSchedule,
+  onCancelSchedule,
   onDiscard,
 }: ComposeFooterBarProps) {
   const { t } = useI18n();
   return (
-    <DialogFooter className="compose-footer-fixed">
+    <DialogFooter
+      className="compose-footer-fixed"
+      data-scheduled={Boolean(scheduledAt)}
+    >
       <div className="row" style={{ gap: 8, minWidth: 0 }}>
         <Button
           className="compose-send"
@@ -105,8 +110,21 @@ export function ComposeFooterBar({
           disabled={aiBusy || receiveOnly}
           onClick={onSchedule}
         >
-          <Icon name="clock" size={13} /> {t("compose.scheduleSendBtn")}
+          <Icon name="clock" size={13} />
+          {t(
+            scheduledAt ? "compose.editScheduleBtn" : "compose.scheduleSendBtn",
+          )}
         </Button>
+        {scheduledAt && (
+          <Button
+            variant="secondary"
+            disabled={aiBusy}
+            onClick={onCancelSchedule}
+          >
+            <Icon name="x" size={13} />
+            {t("reader.cancelSchedule")}
+          </Button>
+        )}
         {receiveOnly ? (
           <span className="text-xs text-muted">
             {t("onboarding.oauthOutlookSendBlocked")}

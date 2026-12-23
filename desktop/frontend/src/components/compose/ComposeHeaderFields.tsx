@@ -11,7 +11,11 @@ import { ProviderIcon } from "../common/ProviderIcon";
 import { syncDraftSignatureForAccount } from "./composeSignature";
 import { RecipientInputRow } from "./RecipientInputRow";
 
-export function ComposeHeaderFields() {
+export function ComposeHeaderFields({
+  onEditSchedule,
+}: {
+  onEditSchedule: () => void;
+}) {
   const { workspace, composeStore, toastStore } = useApp();
   const { lang, t, formatTime } = useI18n();
   const draft = composeStore.draft;
@@ -138,10 +142,17 @@ export function ComposeHeaderFields() {
           }}
         />
         {draft.scheduledAt && (
-          <Badge variant="accent">
-            {t("compose.scheduledBadge", {
-              time: formatTime(draft.scheduledAt),
-            })}
+          <Badge variant="accent" asChild>
+            <Button
+              variant="plain"
+              onClick={onEditSchedule}
+              title={t("compose.editSchedule")}
+            >
+              {t("compose.scheduledBadge", {
+                time: formatTime(draft.scheduledAt),
+              })}
+              <Icon name="chevronDown" size={12} />
+            </Button>
           </Badge>
         )}
       </div>

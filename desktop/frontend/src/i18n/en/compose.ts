@@ -16,6 +16,8 @@ export const compose = {
   confirmScheduleSend: "Schedule send",
   sendBtn: "Send",
   scheduleSendBtn: "Schedule",
+  editSchedule: "Change scheduled send time",
+  editScheduleBtn: "Edit time",
   quickSendHint: "Quick send",
   deleteDraftTip: "Discard draft",
   fromLabel: "From",

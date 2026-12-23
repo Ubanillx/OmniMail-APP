@@ -67,6 +67,10 @@ func restoreCanceledDraft(db *sql.DB, jobID string, nowMs int64) (ComposeDraftSt
 		if err = checkDraftAvailable(tx, draftID); err != nil {
 			return draft, err
 		}
+		// 与草稿恢复一起提交，避免从草稿箱再次发送时沿用已取消的时间。
+		if _, err = tx.Exec(`UPDATE drafts SET scheduled_at=0, updated_at=? WHERE id=? AND scheduled_at<>0`, nowMs, draftID); err != nil {
+			return draft, err
+		}
 		draft, err = GetDraft(tx, draftID)
 		if err != nil {
 			return draft, err

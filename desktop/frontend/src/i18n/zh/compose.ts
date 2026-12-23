@@ -14,6 +14,8 @@ export const compose = {
   confirmScheduleSend: "确认定时发送",
   sendBtn: "发送",
   scheduleSendBtn: "定时发送",
+  editSchedule: "修改定时发送时间",
+  editScheduleBtn: "修改定时",
   quickSendHint: "快速发送",
   deleteDraftTip: "删除草稿",
   fromLabel: "发件人",
