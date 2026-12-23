@@ -83,6 +83,7 @@ func syncSingleMailboxWithOptions(
 		prevLastUID, prevOldestUID = 0, 0
 	}
 	opts.ExpectedUIDValidity = &validity
+	opts.mailboxID = mbID
 	if opts.bodyFailures == nil {
 		opts.bodyFailures = &imapBodyFailures{}
 	}

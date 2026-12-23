@@ -10,6 +10,7 @@
 @import "../sync-status-popover-cards.css";
 @import "../sync-status-popover-healthy.css";
 @import "../full-sync.css";
+@import "../mail-transfer.css";
 @import "../mail-import.css";
 @import "../sidebar.css";
 @import "../../components/folders/folders.css";

@@ -1,3 +1,4 @@
+import { DownloadProgress } from "../common/DownloadProgress";
 import { Button } from "../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
@@ -129,6 +130,8 @@ export function FullHistorySyncCard({ accountId }: { accountId?: string }) {
                   </Button>
                 )}
               </div>
+              <DownloadProgress scope="full" accountId={acc.id} />
+              <DownloadProgress scope="retry" accountId={acc.id} />
               {(status === "running" ||
                 status === "paused" ||
                 status === "completed") && (

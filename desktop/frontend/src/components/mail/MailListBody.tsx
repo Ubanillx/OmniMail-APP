@@ -139,6 +139,8 @@ export function MailListBody({
           />
         </div>
         <MailListFooter
+          accountId={mailStore.activeAccountId}
+          folder={mailStore.activeFolder}
           loadingMore={mailStore.loadingMore}
           loadingRemoteOlder={mailStore.loadingRemoteOlder}
           loadMoreError={mailStore.loadMoreError}

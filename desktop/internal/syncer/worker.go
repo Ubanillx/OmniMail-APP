@@ -50,9 +50,10 @@ func newSyncWorker(parent context.Context, sess *profilemgr.Session, accountID s
 		accountID: accountID, sess: sess, tm: tm, bus: bus, hooks: hooks, sem: sem,
 		ctx: ctx, cancel: cancel, wakeCh: make(chan struct{}, 1),
 	}
-	w.wg.Add(2)
+	w.wg.Add(3)
 	go w.syncLoop()
 	go w.idleLoop()
+	go w.bodyRetryLoop()
 	return w
 }
 

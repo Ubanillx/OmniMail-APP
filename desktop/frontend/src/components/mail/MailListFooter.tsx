@@ -1,8 +1,11 @@
+import { DownloadProgress } from "../common/DownloadProgress";
 import { Button } from "../ui/button";
 import { useI18n } from "../../i18n";
 import { resolveMailListFooterKind } from "../../state/mailListBackfillPolicy";
 
 interface MailListFooterProps {
+  accountId?: string | null;
+  folder?: string;
   loadingMore: boolean;
   loadingRemoteOlder: boolean;
   loadMoreError: string;
@@ -41,6 +44,8 @@ function MailCardSkeleton({ variant }: { variant: 1 | 2 }) {
 }
 
 export function MailListFooter({
+  accountId,
+  folder,
   loadingMore,
   loadingRemoteOlder,
   loadMoreError,
@@ -87,7 +92,7 @@ export function MailListFooter({
         <MailCardSkeleton variant={2} />
         <div className="mail-list-status-pill is-remote">
           <FooterSpinner tone="accent" />
-          <span className="truncate">
+          <span className="mail-list-status-text">
             {showProgress
               ? t("mailList.loadingRemoteOlderProgress", {
                   synced: displayTotal,
@@ -95,6 +100,11 @@ export function MailListFooter({
                 })
               : t("mailList.loadingRemoteOlder")}
           </span>
+          <DownloadProgress
+            scope="older"
+            accountId={accountId}
+            folder={folder}
+          />
         </div>
       </div>
     );
@@ -150,6 +160,11 @@ export function MailListFooter({
           <span className="truncate">
             {t("mailList.backgroundHistorySyncing", { count: shown })}
           </span>
+          <DownloadProgress
+            scope="full"
+            accountId={accountId}
+            folder={folder}
+          />
         </div>
       </div>
     );

@@ -41,6 +41,7 @@ func runTailMigrations(db *sql.DB) error {
 		{previewSchemaRepairVersion, migratePreviewSchemaRepair},
 		{folderCountRepairVersion, migrateFolderCountRepair},
 		{enterpriseSourceVersion, migrateEnterpriseSource},
+		{imapBodyRetriesVersion, migrateIMAPBodyRetries},
 	}
 	for _, m := range tailMigrations {
 		if !hasMigrationVersion(db, m.ver) {

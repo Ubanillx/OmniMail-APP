@@ -9,10 +9,10 @@ import (
 
 const maxFetchBatchBytes int64 = 20 * 1024 * 1024
 
-func planMemoryBoundedBatches(cli *imapclient.Client, mb mailproto.DiscoveredMailbox, opts syncMailboxOptions,
+func planMemoryBoundedBatches(cli *imapclient.Client, mb mailproto.DiscoveredMailbox, opts *syncMailboxOptions,
 	targetUIDs []imap.UID) ([][]imap.UID, *imapclient.Client, error) {
 	var sizes map[imap.UID]int64
-	if cli != nil && len(targetUIDs) > 4 {
+	if cli != nil && len(targetUIDs) > 0 {
 		meta, err := runIMAPWithTimeout(opts.Ctx, cli, imapControlCmdTimeout, "UID FETCH RFC822.SIZE", func() ([]*imapclient.FetchMessageBuffer, error) {
 			return cli.Fetch(buildCompactUIDSet(targetUIDs), &imap.FetchOptions{UID: true, RFC822Size: true}).Collect()
 		})
@@ -35,6 +35,7 @@ func planMemoryBoundedBatches(cli *imapclient.Client, mb mailproto.DiscoveredMai
 			}
 		}
 	}
+	opts.sizes = sizes
 	return splitUIDsByBatchAndBytes(targetUIDs, sizes), cli, nil
 }
 
@@ -44,7 +45,8 @@ func splitUIDsByBatchAndBytes(targetUIDs []imap.UID, sizes map[imap.UID]int64) [
 	var curBytes int64
 	for _, u := range targetUIDs {
 		sz := sizes[u]
-		if len(cur) > 0 && (len(cur) >= syncBatchSize || (sz > 0 && curBytes+sz > maxFetchBatchBytes)) {
+		large := sz >= lazyMessageSize || (len(cur) == 1 && sizes[cur[0]] >= lazyMessageSize)
+		if len(cur) > 0 && (large || len(cur) >= syncBatchSize || (sz > 0 && curBytes+sz > maxFetchBatchBytes)) {
 			batches = append(batches, cur)
 			cur, curBytes = nil, 0
 		}
