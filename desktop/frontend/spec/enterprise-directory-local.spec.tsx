@@ -109,14 +109,15 @@ afterEach(async () => {
   await act(async () => root.unmount());
   vi.unstubAllGlobals();
 });
-it("停用后仍可查看缓存目录并切换本机通讯录，且不触发联网同步", async () => {
+it("没有联网来源时可查看缓存并切换本机通讯录", async () => {
   await act(async () =>
     root.render(<EnterpriseDirectoryModal draftId="draft" field="to" />),
   );
   expect(api.sync).not.toHaveBeenCalled();
   expect(document.body.textContent).toContain("本机联系人");
   await act(async () => button("企业通讯录").click());
-  expect(document.body.textContent).toContain("联网同步已停用");
+  expect(document.body.textContent).not.toContain("联网同步已停用");
+  expect(button("重新读取本机名单").disabled).toBe(false);
   expect(document.body.textContent).toContain("王明");
   expect(document.querySelector('button[aria-label="刷新通讯录"]')).toBeNull();
   expect(api.sync).not.toHaveBeenCalled();

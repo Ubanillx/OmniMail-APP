@@ -9,14 +9,12 @@ interface Props {
   query: string;
   setQuery: (value: string) => void;
   busy: boolean;
+  connected: boolean;
+  syncing?: boolean;
   error: string;
   updatedAt?: number;
   refresh: () => void;
   onEnter: () => void;
-  sourceUrl?: string;
-  setSourceUrl?: (value: string) => void;
-  configure?: () => void;
-  configuring?: boolean;
 }
 
 export function DirectoryToolbar({
@@ -24,17 +22,18 @@ export function DirectoryToolbar({
   query,
   setQuery,
   busy,
+  connected,
+  syncing,
   error,
   updatedAt,
   refresh,
   onEnter,
-  sourceUrl,
-  setSourceUrl,
-  configure,
-  configuring,
 }: Props) {
   const { t, lang } = useI18n();
   const search = t(local ? "enterprise.localSearch" : "enterprise.search");
+  const refreshLabel = t(
+    connected ? "enterprise.refresh" : "enterprise.reloadLocal",
+  );
   const date = updatedAt
     ? new Date(updatedAt).toLocaleString(lang, {
         month: "numeric",
@@ -73,15 +72,18 @@ export function DirectoryToolbar({
           <>
             <span role="status" className="ed-status">
               {busy
-                ? t("enterprise.reading")
+                ? t(syncing ? "enterprise.syncing" : "enterprise.reading")
                 : date
-                  ? t("enterprise.stats", { date })
+                  ? t(
+                      connected ? "enterprise.stats" : "enterprise.cachedStats",
+                      { date },
+                    )
                   : null}
             </span>
             <Button
               variant="icon"
-              title={t("enterprise.reloadLocal")}
-              aria-label={t("enterprise.reloadLocal")}
+              title={refreshLabel}
+              aria-label={refreshLabel}
               disabled={busy}
               onClick={refresh}
             >
@@ -90,32 +92,6 @@ export function DirectoryToolbar({
           </>
         )}
       </div>
-      {!local && sourceUrl !== undefined && (
-        <div className="ed-source-config">
-          <Input
-            aria-label={t("enterprise.sourceUrl")}
-            placeholder={t("enterprise.sourceUrl")}
-            value={sourceUrl}
-            onChange={(event) => setSourceUrl?.(event.target.value)}
-            maxLength={2048}
-          />
-          <Button
-            size="sm"
-            disabled={!sourceUrl.trim() || configuring}
-            onClick={configure}
-          >
-            {configuring
-              ? t("enterprise.configuring")
-              : t("enterprise.configure")}
-          </Button>
-        </div>
-      )}
-      {!local && (
-        <div role="status" className="ed-error ed-notice">
-          <Icon name="alertCircle" size={16} />
-          {t("enterprise.disabledNotice")}
-        </div>
-      )}
       {!local && error && (
         <div role="alert" className="ed-error">
           <Icon name="alertCircle" size={16} />
