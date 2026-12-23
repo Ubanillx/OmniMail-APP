@@ -26,6 +26,7 @@
 - SQLite v18 `account_proxies` 保存账户级 `custom`（专用代理）与 `off`（强制直连）覆盖项，代理密码独立加密存储于当前空间 `secrets.vault`（`account:<id>:proxy_pass`），无记录即继承工作空间，随账户删除级联清理。路由注册表采用无锁库外 I/O 与代际计数，修改账户策略时仅撤销并重连该账户（含全量历史同步与待发队列唤醒）；修改空间全局代理时仅重连继承策略的账户。
 - 邮件协议、后台全量与联系人历史回填、附件下载、OAuth 令牌刷新及 Gmail/Graph/JMAP 发件共用按账户的 TCP/HTTP 选路；专用模式严格阻断回退、忽略系统绕过列表且禁用本机 MX/SRV 邮箱域名发现。放行邮件外链图片时，`RestoreRemoteImagesProxied` 将 `<img data-omnimail-src>`、`data-omnimail-bg` 与 CSS `omnimail-css-url` 统一改写至 `/omnimail-remote-image/`（保留空格/圆括号百分号编码且避免双重反转义错配），由后端校验邮件归属与公网目标（禁内网/回环 SSRF、直连多 IP 优先 IPv4 并顺序回退、标准浏览器请求头防 CDN/WAF 误拦截、按二进制魔数识别 PNG/JPEG/GIF/WebP/AVIF/BMP/ICO/TIFF、严格 XML 白名单审计静态 SVG 并强制 `sandbox` CSP、拦截脚本/事件/外部引用与 HTML 错误页、剥离敏感头）并经所属账户代理（明文 `http://` 走标准 HTTP 代理转发）流式返回。OAuth 本机回调、外部浏览器自身登录页、Muse Mail、WorkBuddy 与应用级 AI/更新器不属于账户邮件协议连接。
 - OAuth 唤起外部浏览器前对专用代理执行握手与鉴权预检（未就绪立即阻断打开浏览器）；`FlowOptions` 分离普通 `login_hint` 与 Outlook 主邮箱兼容模式以保留 OIDC 身份声明，Outlook 备用 SMTP 节点探测复用同一代理上下文。
+- 撤销倒计时使用发件箱的 `not_before_at`。立即发送按状态和截止时间原子提前原任务，调度器抢占后通过 `omnimail:outbox:progress` 推送发信阶段。SMTP 以 DATA 写入的 MIME 字节除以原始 MIME 大小，提交结束符后等待服务端最终回复。无法计量的通道只显示投递状态。
 - 代理不可达或路由切换撤销连接且确认零字节送出时，`outbox_jobs` 保持退避重试且不消耗重试预算；已提交但未收到最终确认的邮件不自动重发。
 
 ### 收件箱文件夹与自动归类
@@ -40,6 +41,11 @@
 - SQLite v29 的 `smart_filing` 按账户保存收发开关和发信启用时间。`internal/mailfolders.Match` 在本机对目录名、主题和去引用后的正文片段做 NFKC 归一化匹配。智能归类复用检索预览、IMAP 操作队列与冲突回退。本机发送镜像绑定服务器 UID 时与入队一起提交。
 
 ### 历史邮件、图片与未回复提醒
+
+- `omnimail:sync:transfer` 按本轮任务、账户、文件夹及用途区分下载，跨批次累计 IMAP 正文分段实读字节（含重试流量）。每 500 毫秒按实际经过时间采样速度，每批对完整接收的 UID 去重计数。任务结束或取消时回收采样器并清除显示。
+- IMAP 收信和历史回填先查询 `RFC822.SIZE`，每次下载按 45 秒加每 256 KiB 一秒估算，最长 3 分钟。单封超时后重连并核实 UID，使用其他邮件的正文作为连接对照。失败日志包含预计大小、已接收的正文分段字节数和实际耗时。
+- SQLite v48 的 `imap_body_retries` 以文件夹、UIDVALIDITY 和 UID 为键。历史同步累计单封失败次数，普通同步沿用工作线程的连续失败计数。第三轮确认后先保存补拉任务再推进游标。每个账号每分钟检查一次，到期后用独立连接补拉一封，首次等待 5 分钟，失败后延长间隔。远端删除或补拉成功后清除任务，文件夹重建时清理旧代记录。`pendingBodies` 用于显示尚待补拉的数量。
+- 达到 10 MiB 的邮件单独分批。根据 `BODYSTRUCTURE` 读取邮件头、各段 MIME 头、正文及内嵌资源，附件的 `remote_blob_id` 保存 `imap-part:` 和分段路径。服务端无法按段提供完整数据时回退到整封读取。查看源码和导出前补取原件，完整原件才写入原始邮件缓存。
 
 - 文档预览共用附件下载和缓存。`/omnimail-preview/` 仅按当前空间和已缓存的附件 ID 读取，响应设置 `no-store`。PDF 由随应用分发的 PDF.js 在本机渲染，其他支持的格式由 `internal/documentread` 转成只读文本、表格和分页内容。ZIP 只列出文件清单，Office 内嵌图仅解析经过尺寸检查的包内 PNG 和 JPEG。预览文件上限为 48 MiB，解压体积上限为 96 MiB，非 PDF 内容最多展示 32 万字符、160 页或工作表、4 万个单元格，每张工作表最多 4000 行、100 列。
 
