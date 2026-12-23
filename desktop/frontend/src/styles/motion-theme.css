@@ -43,7 +43,7 @@
   animation: omni-toast-countdown var(--toast-dur, 6000ms) linear forwards;
 }
 
-.toast-item:hover .toast-progress-bar {
+.toast-item:not([data-send-window]):hover .toast-progress-bar {
   animation-play-state: paused;
 }
 

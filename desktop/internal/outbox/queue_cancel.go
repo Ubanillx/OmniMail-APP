@@ -24,9 +24,9 @@ func (s *Scheduler) cancelJob(sess *profilemgr.Session, id string, undoOnly bool
 	nowMs := time.Now().UnixMilli()
 	var accountID, msgID string
 	err := sess.DB.QueryRow(`UPDATE outbox_jobs SET state='canceled',updated_at=?,last_error=?
- WHERE id=? AND (state='undo_pending' OR (?=0 AND state IN ('scheduled','failed','failed_retry'))
+ WHERE id=? AND ((state='undo_pending' AND not_before_at>?) OR (?=0 AND state IN ('undo_pending','scheduled','failed','failed_retry'))
  OR (state='canceled' AND last_error=?)) RETURNING account_id,message_id`,
-		nowMs, apperr.CodeDraftRestoreFailed, jobID, undoOnly, apperr.CodeDraftRestoreFailed).Scan(&accountID, &msgID)
+		nowMs, apperr.CodeDraftRestoreFailed, jobID, nowMs, undoOnly, apperr.CodeDraftRestoreFailed).Scan(&accountID, &msgID)
 	if errors.Is(err, sql.ErrNoRows) {
 		if undoOnly {
 			return ComposeDraftState{}, apperr.New(apperr.CodeUndoWindowExpired, "该邮件已不在撤销窗口内")

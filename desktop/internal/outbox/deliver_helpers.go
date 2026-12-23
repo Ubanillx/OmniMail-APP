@@ -153,13 +153,13 @@ func recordSendLog(db *sql.DB, accountID, level, stage, detail string, durMs int
 	`, accountID, level, stage, durMs, stage, security.RedactSensitive(detail), time.Now().UnixMilli())
 }
 
-func sendViaSMTP(ctx context.Context, ep mailproto.EndpointConfig, from string, rcpts []string, raw []byte) error {
+func sendViaSMTP(ctx context.Context, ep mailproto.EndpointConfig, from string, rcpts []string, raw []byte, progress *sendProgress) error {
 	c, err := mailproto.ConnectSMTP(ctx, ep)
 	if err != nil {
 		return err
 	}
 	defer c.Close()
-	return submitSMTPMessage(c, from, rcpts, raw,
+	return submitSMTPMessage(c, from, rcpts, raw, progress,
 		apperr.New(apperr.CodeDeliveryUnconfirmed, "发件结果未确认，请先检查已发送文件夹"))
 }
 

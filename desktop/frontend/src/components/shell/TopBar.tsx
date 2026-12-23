@@ -8,6 +8,7 @@ import { Icon } from "../common/Icon";
 import { Tooltip } from "../common/Tooltip";
 import { TopBarAgentToggle } from "./TopBarAgentControls";
 import { TopBarImportChip } from "./TopBarImportChip";
+import { TopBarSendProgress } from "./TopBarSendProgress";
 import { TopBarSyncChip } from "./TopBarSyncChip";
 import { TopBarUpdateChip } from "./TopBarUpdateChip";
 import { TopBarSearch } from "./TopBarSearch";
@@ -67,6 +68,7 @@ export function TopBar({ sidebar }: TopBarProps) {
           <BrandLogo size={28} showWordmark />
         </Button>
 
+        <TopBarSendProgress />
         <TopBarSyncChip />
         <TopBarImportChip />
         {!isCompact && <CalendarCountdown />}

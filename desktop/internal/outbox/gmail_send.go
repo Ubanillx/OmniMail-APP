@@ -25,12 +25,12 @@ const (
 )
 
 func (s *Scheduler) deliverGmailSMTP(ctx context.Context, sess *profilemgr.Session, job dueJobRow,
-	ep mailproto.EndpointConfig, env EnvelopeMeta, raw []byte,
+	ep mailproto.EndpointConfig, env EnvelopeMeta, raw []byte, progress *sendProgress,
 ) (string, error) {
 	client, resolved, blocked, err := mailproto.ConnectSMTPWithGmailFallback(ctx, ep)
 	if err == nil {
 		defer client.Close()
-		err = submitGmailSMTP(client, env, raw)
+		err = submitGmailSMTP(client, env, raw, progress)
 		if err == nil && resolved.SmtpPort != ep.SmtpPort {
 			_, _ = sess.DB.Exec(`UPDATE accounts SET smtp_port=?, smtp_security=? WHERE id=? AND send_mode=? AND smtp_port=?`,
 				resolved.SmtpPort, resolved.SmtpSecurity, job.accountID, accounts.SendSMTP, ep.SmtpPort)
@@ -49,11 +49,11 @@ func (s *Scheduler) deliverGmailSMTP(ctx context.Context, sess *profilemgr.Sessi
 	return "Gmail HTTPS API", nil
 }
 
-func submitGmailSMTP(client *smtp.Client, env EnvelopeMeta, raw []byte) error {
-	return submitSMTPMessage(client, env.FromEmail, env.EnvelopeRecipients, raw, gmailDeliveryUnconfirmed())
+func submitGmailSMTP(client *smtp.Client, env EnvelopeMeta, raw []byte, progress *sendProgress) error {
+	return submitSMTPMessage(client, env.FromEmail, env.EnvelopeRecipients, raw, progress, gmailDeliveryUnconfirmed())
 }
 
-func submitSMTPMessage(client *smtp.Client, from string, recipients []string, raw []byte, unconfirmed error) error {
+func submitSMTPMessage(client *smtp.Client, from string, recipients []string, raw []byte, progress *sendProgress, unconfirmed error) error {
 	if err := client.Mail(from, nil); err != nil {
 		return err
 	}
@@ -67,7 +67,7 @@ func submitSMTPMessage(client *smtp.Client, from string, recipients []string, ra
 		return err
 	}
 	// DATA 已开始；失去最终响应时不能让出站队列再由另一通道投递。
-	if _, err := io.Copy(body, bytes.NewReader(raw)); err != nil {
+	if err := progress.writeBody(body, raw); err != nil {
 		return unconfirmed
 	}
 	if err := body.Close(); err != nil {

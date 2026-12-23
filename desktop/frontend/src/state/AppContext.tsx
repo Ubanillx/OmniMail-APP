@@ -112,6 +112,7 @@ function useAppController() {
     },
     openPrefilledCompose: composeStore.openPrefilledCompose,
     pushToast: toastStore.pushToast,
+    dismissSendWindow: toastStore.dismissSendWindow,
     onTraySyncAll: triggerSyncAll,
   });
   const connectStore = useAccountConnectStore({

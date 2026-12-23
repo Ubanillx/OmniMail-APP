@@ -139,7 +139,7 @@ func TestGmailSMTPDoesNotRetryAfterDataWithoutResponse(t *testing.T) {
 	}()
 	err := submitGmailSMTP(client, EnvelopeMeta{
 		FromEmail: "sender@example.test", EnvelopeRecipients: []string{"receiver@example.test"},
-	}, []byte("Subject: fixture\r\n\r\nbody\r\n"))
+	}, []byte("Subject: fixture\r\n\r\nbody\r\n"), &sendProgress{})
 	rawClient.Close()
 	<-done
 	if apperr.CodeOf(err) != apperr.CodeDeliveryUnconfirmed || !isPermanentSendError(err) {

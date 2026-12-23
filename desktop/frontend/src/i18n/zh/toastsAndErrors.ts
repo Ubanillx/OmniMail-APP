@@ -1,4 +1,7 @@
 export const toasts = {
+  sendUploading: "上传 {percent}%",
+  sendConfirming: "等待服务器确认",
+  sendCountdown: "{seconds} 秒后发送",
   markedAllReadCount: "已将 {count} 封邮件标为已读",
   undoMarkAllReadDetail: "6 秒内可撤销并恢复原未读状态",
   restoredUnreadCount: "已撤销并恢复 {count} 封未读邮件",

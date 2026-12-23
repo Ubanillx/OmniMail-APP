@@ -4,6 +4,9 @@ import type {
 } from "../zh/toastsAndErrors.ts";
 
 export const toasts = {
+  sendUploading: "Uploading {percent}%",
+  sendConfirming: "Awaiting confirmation",
+  sendCountdown: "Sending in {seconds}s",
   markedAllReadCount: "Marked {count} emails as read",
   undoMarkAllReadDetail: "Undo within 6s to restore unread state",
   restoredUnreadCount: "Restored {count} emails to unread",

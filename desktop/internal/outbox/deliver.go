@@ -106,6 +106,8 @@ func (s *Scheduler) processDueJobs(ctx context.Context, sess *profilemgr.Session
 
 func (s *Scheduler) deliverSingleJob(ctx context.Context, sess *profilemgr.Session, job dueJobRow) {
 	start := time.Now()
+	progress := s.startSending(job.id)
+	defer progress.finish()
 	accDTO, err := accounts.GetByID(sess.DB, nil, job.accountID)
 	if err != nil {
 		s.markJobFailed(sess.DB, job, isPermanentSendError(err), apperr.MessageOf(err, humanizeSendError(security.RedactSensitive(err.Error()))), 0, false)
@@ -154,9 +156,9 @@ func (s *Scheduler) deliverSingleJob(ctx context.Context, sess *profilemgr.Sessi
 			if override != nil {
 				sendErr = override(sendCtx, ep, env.FromEmail, env.EnvelopeRecipients, rawBytes)
 			} else if ep.Provider == "gmail" {
-				transport, sendErr = s.deliverGmailSMTP(sendCtx, sess, job, ep, env, rawBytes)
+				transport, sendErr = s.deliverGmailSMTP(sendCtx, sess, job, ep, env, rawBytes, progress)
 			} else {
-				sendErr = sendViaSMTP(sendCtx, ep, env.FromEmail, env.EnvelopeRecipients, rawBytes)
+				sendErr = sendViaSMTP(sendCtx, ep, env.FromEmail, env.EnvelopeRecipients, rawBytes, progress)
 			}
 		}
 	}
@@ -169,6 +171,7 @@ func (s *Scheduler) deliverSingleJob(ctx context.Context, sess *profilemgr.Sessi
 		return
 	}
 
+	progress.emit("sent")
 	nowMs := time.Now().UnixMilli()
 	if err = markDelivered(sess.DB, job, nowMs); err != nil {
 		// 远端已经接受。只修复本地状态，避免再次投递。
