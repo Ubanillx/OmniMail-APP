@@ -21,6 +21,7 @@ function ComposeSignatureCard({ activeAcc }: { activeAcc: EmailAccount }) {
   const { workspace, toastStore } = useApp();
   const { lang, t } = useI18n();
   const [draftSig, setDraftSig] = useState(activeAcc.signature);
+  const [imageBusy, setImageBusy] = useState(false);
   const [draftSigHtml, setDraftSigHtml] = useState(
     activeAcc.signatureHtml ?? "",
   );
@@ -67,6 +68,8 @@ function ComposeSignatureCard({ activeAcc }: { activeAcc: EmailAccount }) {
         editorKey={`compose-tab-${activeAcc.id}`}
         signature={draftSig}
         signatureHtml={draftSigHtml}
+        imageBusy={imageBusy}
+        onImageBusyChange={setImageBusy}
         ariaLabel={t("settings.defaultSignatureAria")}
         onChange={({ signature, signatureHtml }) => {
           setDraftSig(signature);
@@ -77,7 +80,8 @@ function ComposeSignatureCard({ activeAcc }: { activeAcc: EmailAccount }) {
       <div className="settings-actions settings-save-bar">
         <AsyncActionButton
           size="sm"
-          status={saveStatus}
+          status={imageBusy ? "idle" : saveStatus}
+          disabled={imageBusy}
           idleLabel={t("settings.saveSignatureBtn")}
           loadingLabel={t("settings.saveSignatureLoading")}
           successLabel={t("settings.saveSignatureSuccess")}

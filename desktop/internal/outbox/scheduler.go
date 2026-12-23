@@ -132,12 +132,16 @@ func (s *Scheduler) sendDraft(sess *profilemgr.Session, req SendDraftRequest, gu
 	if senderName == "" {
 		senderName = acc.Name
 	}
+	inline, err := LoadDraftInlineImages(sess, draft.BodyHTML)
+	if err != nil {
+		return OutboxJobDTO{}, err
+	}
 	input := mailproto.BuildMessageInput{
 		FromName: senderName, FromEmail: acc.Email, ReplyTo: acc.ReplyTo,
 		To: draft.To, Cc: draft.Cc, Bcc: draft.Bcc,
 		Subject: draft.Subject, BodyText: draft.Body, BodyHTML: draft.BodyHTML,
 		InReplyTo: inReplyTo, References: refs,
-		Attachments: outAtts, InlineImages: LoadDraftInlineImages(sess, draft.BodyHTML),
+		Attachments: outAtts, InlineImages: inline,
 	}
 	invite, err := prepareDraftCalendar(draft, &input)
 	if err != nil {
