@@ -61,11 +61,11 @@ export function TopBar({ sidebar }: TopBarProps) {
         </Tooltip>
         <Button
           variant="plain"
-          className="topbar-brand-btn"
+          className="topbar-brand-btn topbar-pill"
           onClick={() => workspace.setScreen("mail")}
           aria-label={t("topbar.backToInbox")}
         >
-          <BrandLogo size={28} showWordmark />
+          <BrandLogo size={30} planeOnly />
         </Button>
 
         <TopBarSendProgress />
