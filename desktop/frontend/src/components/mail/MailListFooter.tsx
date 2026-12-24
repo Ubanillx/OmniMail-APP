@@ -31,14 +31,20 @@ function FooterSpinner({ tone }: { tone: "neutral" | "accent" }) {
 
 function MailCardSkeleton({ variant }: { variant: 1 | 2 }) {
   return (
-    <div className={`mail-card-skeleton is-v${variant}`} aria-hidden="true">
-      <div className="mail-card-skeleton-row">
-        <span className="mail-card-skeleton-bar sk-sender" />
-        <span className="mail-card-skeleton-bar sk-time" />
+    <div
+      className={`mail-card-skeleton mail-message-row is-v${variant}`}
+      aria-hidden="true"
+    >
+      <span className="mail-card-skeleton-bar mail-skel-dot" />
+      <span className="mail-card-skeleton-bar mail-card-avatar" />
+      <div className="mail-card-content">
+        <div className="mail-card-skeleton-row">
+          <span className="mail-card-skeleton-bar sk-sender" />
+          <span className="mail-card-skeleton-bar sk-time" />
+        </div>
+        <span className="mail-card-skeleton-bar sk-subject" />
+        <span className="mail-card-skeleton-bar sk-snippet" />
       </div>
-      <span className="mail-card-skeleton-bar sk-subject" />
-      <span className="mail-card-skeleton-bar sk-snippet" />
-      {variant === 1 && <span className="mail-card-skeleton-bar sk-tag" />}
     </div>
   );
 }

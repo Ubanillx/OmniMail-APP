@@ -174,7 +174,7 @@ export function ComposeEditor({ popup }: { popup: boolean }) {
   if (!popup) {
     return (
       <section
-        className="panel-card compose-pane"
+        className="panel-card compose-pane sheet-pane"
         aria-label={label}
         {...drop.dropZoneProps}
       >

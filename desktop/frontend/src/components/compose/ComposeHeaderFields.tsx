@@ -131,15 +131,7 @@ export function ComposeHeaderFields({
             composeStore.updateDraft({ subject: e.target.value })
           }
           placeholder={t("compose.subjectPlaceholder")}
-          style={{
-            flex: 1,
-            border: "none",
-            background: "transparent",
-            outline: "none",
-            color: "var(--text-ink)",
-            fontSize: 14,
-            fontWeight: 600,
-          }}
+          className="compose-subject"
         />
         {draft.scheduledAt && (
           <Badge variant="accent" asChild>
