@@ -3,16 +3,12 @@ package syncer
 import (
 	"context"
 	"database/sql"
-	"errors"
-	"strconv"
 	"strings"
 
 	"github.com/emersion/go-imap/v2"
-	"github.com/emersion/go-imap/v2/imapclient"
 
 	"omnimail/internal/accounts"
 	"omnimail/internal/apperr"
-	"omnimail/internal/mailproto"
 	"omnimail/internal/oauth"
 	"omnimail/internal/profilemgr"
 	"omnimail/internal/security"
@@ -35,7 +31,7 @@ func EnsureIMAPOriginal(sess *profilemgr.Session, tm *oauth.TokenManager, id str
 }
 
 func downloadIMAPData(ctx context.Context, db *sql.DB, vault *security.Vault, blobs *storage.BlobStore, tm *oauth.TokenManager,
-	msgID, remotePart, filename string) ([]byte, *mailproto.ParsedAttachment, error) {
+	msgID, remotePart, filename string) ([]byte, *storedIMAPAttachment, error) {
 	var account, mailbox, name string
 	var validity uint32
 	var uid imap.UID
@@ -60,8 +56,12 @@ func downloadIMAPData(ctx context.Context, db *sql.DB, vault *security.Vault, bl
 	}
 	defer closeIMAPQuietly(cli, true)
 	if strings.HasPrefix(remotePart, imapPartPrefix) {
-		att, err := fetchIMAPAttachmentPart(ctx, cli, uid, size, remotePart, filename)
-		if err == nil || isConnectionLevelError(err) || ctx.Err() != nil {
+		att, err := fetchIMAPAttachmentPart(ctx, cli, blobs, uid, size, remotePart, filename)
+		if err == nil {
+			att.mailbox, att.uid, att.uidValidity = mailbox, uint32(uid), validity
+			return nil, att, nil
+		}
+		if !canFetchOriginalAfterPartError(err) || ctx.Err() != nil {
 			return nil, att, err
 		}
 	}
@@ -87,38 +87,4 @@ func downloadIMAPData(ctx context.Context, db *sql.DB, vault *security.Vault, bl
 		return nil, nil, errBackfillMailboxChanged
 	}
 	return raw, nil, nil
-}
-
-func fetchIMAPAttachmentPart(ctx context.Context, cli *imapclient.Client, uid imap.UID, size int64, ref, filename string) (*mailproto.ParsedAttachment, error) {
-	invalid := errors.New("服务器返回的附件分段不完整")
-	nums := strings.Split(strings.TrimPrefix(ref, imapPartPrefix), ".")
-	if len(nums) > 16 {
-		return nil, invalid
-	}
-	var path []int
-	for _, num := range nums {
-		n, err := strconv.Atoi(num)
-		if err != nil || n < 1 || n > 64 {
-			return nil, invalid
-		}
-		path = append(path, n)
-	}
-	header := &imap.FetchItemBodySection{Part: path, Specifier: imap.PartSpecifierMIME, Peek: true}
-	body := &imap.FetchItemBodySection{Part: path, Peek: true}
-	msgs, _, err := fetchSections(ctx, cli, []imap.UID{uid}, []*imap.FetchItemBodySection{header, body}, size, downloadTimeout(size), nil)
-	if err != nil {
-		return nil, err
-	}
-	if len(msgs) != 1 {
-		return nil, invalid
-	}
-	h, b := msgs[0].FindBodySection(header), msgs[0].FindBodySection(body)
-	if len(h) == 0 || len(b) == 0 {
-		return nil, invalid
-	}
-	parsed, err := mailproto.ParseRawMessage(append(h, b...))
-	if err != nil || len(parsed.Attachments) != 1 || parsed.Attachments[0].Filename != filename || len(parsed.Attachments[0].Data) == 0 {
-		return nil, invalid
-	}
-	return &parsed.Attachments[0], nil
 }

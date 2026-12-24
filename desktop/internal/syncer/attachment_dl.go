@@ -71,7 +71,7 @@ func DownloadAttachment(
 	if rawBlobSHA != "" {
 		rawEML, _ = blobs.GetRawEML(rawBlobSHA)
 	}
-	var part *mailproto.ParsedAttachment
+	var part *storedIMAPAttachment
 	if len(rawEML) == 0 && remoteUID > 0 {
 		emitAttProgress(bus, attachmentID, "downloading", 45, 0, sizeBytes)
 		rawEML, part, err = downloadIMAPData(ctx, db, vault, blobs, tm, msgID, remoteBlobID, fn)
@@ -91,23 +91,29 @@ func DownloadAttachment(
 			emitAttProgress(bus, attachmentID, "failed", 0, 0, sizeBytes)
 			return search.AttachmentDTO{}, matchErr
 		}
-		part = &target
+		if err := ctx.Err(); err != nil {
+			return search.AttachmentDTO{}, err
+		}
+		sha, written, dstPath, err := blobs.PutAttachment(bytes.NewReader(target.Data))
+		if err != nil {
+			emitAttProgress(bus, attachmentID, "failed", 0, 0, sizeBytes)
+			return search.AttachmentDTO{}, err
+		}
+		part = &storedIMAPAttachment{sha: sha, path: dstPath, size: written, preview: target.PreviewText}
 	}
 	if err := ctx.Err(); err != nil {
 		return search.AttachmentDTO{}, err
 	}
-	targetData := part.Data
 	if prevTxt == "" {
-		prevTxt = part.PreviewText
+		prevTxt = part.preview
 	}
 
-	sha, written, dstPath, err := blobs.PutAttachment(bytes.NewReader(targetData))
-	if err != nil {
-		emitAttProgress(bus, attachmentID, "failed", 0, 0, sizeBytes)
-		return search.AttachmentDTO{}, err
-	}
-	result, err := db.ExecContext(ctx, `UPDATE attachments SET status='ready', blob_sha256=?, size_bytes=?, local_path=?, preview_text=?, last_access_at=? WHERE id=? AND message_id=?`,
-		sha, written, dstPath, prevTxt, nowMs, attachmentID, msgID)
+	result, err := db.ExecContext(ctx, `UPDATE attachments SET status='ready', blob_sha256=?, size_bytes=?, local_path=?, preview_text=?, last_access_at=?
+		WHERE id=? AND message_id=? AND remote_blob_id=? AND (?='' OR EXISTS (
+			SELECT 1 FROM messages m JOIN remote_mailboxes b ON b.id=m.remote_mailbox_id
+			WHERE m.id=attachments.message_id AND m.remote_mailbox_id=? AND m.remote_uid=? AND b.uid_validity=?
+		))`, part.sha, part.size, part.path, prevTxt, nowMs, attachmentID, msgID, remoteBlobID,
+		part.mailbox, part.mailbox, part.uid, part.uidValidity)
 	if err != nil {
 		emitAttProgress(bus, attachmentID, "failed", 0, 0, sizeBytes)
 		return search.AttachmentDTO{}, err
@@ -117,8 +123,8 @@ func DownloadAttachment(
 		return search.AttachmentDTO{}, apperr.New(apperr.CodeNotFound, "附件记录已变化，请重试")
 	}
 	_, _ = blobs.EnforceAttachmentLimit(db, cacheLimitBytes)
-	emitAttProgress(bus, attachmentID, "ready", 100, written, written)
-	return buildAttDTO(attachmentID, fn, ext, kind, "ready", prevTxt, written), nil
+	emitAttProgress(bus, attachmentID, "ready", 100, part.size, part.size)
+	return buildAttDTO(attachmentID, fn, ext, kind, "ready", prevTxt, part.size), nil
 }
 
 func emitAttProgress(bus *events.Bus, id, status string, pct int, dl, total int64) {

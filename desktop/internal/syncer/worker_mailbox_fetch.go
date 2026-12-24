@@ -19,13 +19,29 @@ func shouldSkipIncrementalDiscovery(prevLastUID uint32, uidNext imap.UID) bool {
 	return prevLastUID > 0 && uidNext > 0 && uint32(uidNext) <= prevLastUID+1
 }
 
-// discoverIncrementalUIDs 优先使用 UID SEARCH 发现大于 prevLastUID 的新邮件，不支持时再安全回退 UID FETCH。
+// 小范围增量一次查询 UID 和大小。UIDNEXT 只给出上界，缺号时必须通过 SEARCH 确认实际集合。
 func discoverIncrementalUIDs(
 	cli *imapclient.Client,
 	remoteName string,
 	prevLastUID uint32,
-	opts syncMailboxOptions,
+	uidNext imap.UID,
+	opts *syncMailboxOptions,
 ) ([]imap.UID, *imapclient.Client, error) {
+	count := int64(uidNext) - int64(prevLastUID) - 1
+	if count > 0 && count <= syncBatchSize {
+		candidates := make([]imap.UID, count)
+		for i := range candidates {
+			candidates[i] = imap.UID(prevLastUID) + 1 + imap.UID(i)
+		}
+		var err error
+		opts.sizes, cli, err = fetchMailboxSizes(cli, remoteName, candidates, *opts)
+		if err != nil {
+			return nil, cli, err
+		}
+		if haveAllSizes(candidates, opts.sizes) {
+			return candidates, cli, nil
+		}
+	}
 	ctx := opts.Ctx
 	var newSet imap.UIDSet
 	newSet.AddRange(imap.UID(prevLastUID+1), 0)

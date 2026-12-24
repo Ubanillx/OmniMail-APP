@@ -2,6 +2,10 @@ package syncer
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"io"
+	"os"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -62,6 +66,21 @@ func TestIMAPLargeMailFetchesBodyBeforeAttachment(t *testing.T) {
 	part, err := DownloadAttachment(sess.Ctx, sess.DB, sess.Vault, sess.Blobs, nil, nil, attID, 0)
 	if err != nil || part.SizeBytes != size || part.Status != "ready" || full.Load() != 0 || attachment.Load() != 1 {
 		t.Fatalf("按需下载错误：%v", err)
+	}
+	var cachedPath, cachedSHA string
+	if err := sess.DB.QueryRow(`SELECT local_path, blob_sha256 FROM attachments WHERE id=?`, attID).Scan(&cachedPath, &cachedSHA); err != nil {
+		t.Fatal(err)
+	}
+	cached, err := os.Open(cachedPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := sha256.Sum256([]byte(strings.Repeat("abc", lazyMessageSize/4)))
+	hash := sha256.New()
+	read, err := io.Copy(hash, cached)
+	_ = cached.Close()
+	if digest := hex.EncodeToString(hash.Sum(nil)); err != nil || read != size || digest != cachedSHA || digest != hex.EncodeToString(want[:]) {
+		t.Fatalf("落盘附件内容不符，读取 %d 字节，错误 %v", read, err)
 	}
 	if err := EnsureIMAPOriginal(sess, nil, msgID); err != nil {
 		t.Fatal(err)

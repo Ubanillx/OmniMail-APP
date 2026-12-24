@@ -117,6 +117,9 @@ func fetchAndIngestTargetUIDs(cli *imapclient.Client, db *sql.DB, blobs *storage
 			}
 		}
 		report()
+		if len(ids) > 0 && opts.Changes != nil && opts.Changes.onBatchAdded != nil {
+			opts.Changes.onBatchAdded(ids)
+		}
 		if cli == nil || imapContextErr(opts.Ctx) != nil {
 			break
 		}
