@@ -38,7 +38,7 @@
   height: 3px;
   border: 0;
   appearance: none;
-  border-radius: 3px;
+  border-radius: var(--radius-pill);
   background: var(--border-default);
   overflow: hidden;
   accent-color: var(--brand-accent);
@@ -48,7 +48,7 @@
 }
 .download-progress progress::-webkit-progress-value {
   background: var(--brand-accent);
-  border-radius: 3px;
+  border-radius: var(--radius-pill);
 }
 .mail-list-status-pill.is-remote:has(.download-progress) {
   flex-wrap: wrap;
@@ -97,7 +97,7 @@
 }
 .send-ring::before {
   inset: 3px;
-  background: var(--bg-card);
+  background: var(--bg-sheet);
 }
 .send-ring svg {
   position: relative;

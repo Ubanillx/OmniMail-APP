@@ -94,7 +94,11 @@ export function SyncingAccountRows({
 
   return (
     <div className="ssp-syncing-section">
-      <FadeScroll className="ssp-card-list" style={{ maxHeight: 240 }}>
+      <FadeScroll
+        surface="--bg-popover"
+        className="ssp-card-list"
+        style={{ maxHeight: 240 }}
+      >
         {accounts.map((acc) => {
           const prog = progressMap?.get(acc.id);
           const startedAt = prog?.startedAt ?? 0;
