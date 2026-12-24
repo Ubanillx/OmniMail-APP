@@ -29,6 +29,8 @@ func (b *BlobStore) CleanOrphanBlobs(db *sql.DB) (int64, error) {
 	if db == nil {
 		return 0, nil
 	}
+	b.rawWriteMu.Lock()
+	defer b.rawWriteMu.Unlock()
 	// 编辑中的新上传保留一天。替换签名后，旧草稿和本地发件副本仍可引用原图。
 	_, err := db.Exec(`DELETE FROM draft_inline_images AS img
 		WHERE draft_id='' AND id GLOB 'simg-*' AND created_at < ?
