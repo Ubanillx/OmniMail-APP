@@ -41,6 +41,7 @@ function useAppController() {
   const mailStore = useMailStore(
     workspace.settings.blockRemoteImages,
     mailListActive,
+    workspace.activeProfile?.locked ? "" : workspace.activeProfile?.id,
   );
   const aiStore = useAiStore();
   const toastStore = useToasts();
