@@ -158,7 +158,7 @@ function OmniMailShell() {
             )}
           </>
         )}
-        <ConnectSyncDock />
+        {!isOnboarding && <ConnectSyncDock />}
         <OverlayRouter />
         {!isOnboarding && <OtpFloatingOverlay />}
         <ToastStack
