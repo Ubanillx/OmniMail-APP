@@ -50,6 +50,13 @@
   color: var(--text-ink);
   border-radius: var(--radius-control);
 }
+/* 将高亮和点击区域延伸到两侧留白，标题仍与相邻分组对齐。 */
+.settings-tab-stage .settings-group-toggle {
+  --toggle-inset: min(12px, var(--settings-indent));
+  padding-inline: var(--toggle-inset);
+  margin-inline: calc(-1 * var(--toggle-inset));
+  width: calc(100% + 2 * var(--toggle-inset));
+}
 .settings-group-toggle:hover {
   background: var(--bg-subtle);
 }
