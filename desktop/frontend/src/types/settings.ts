@@ -36,7 +36,8 @@ export interface AutoReplyConfig {
   repliedCount: number;
 }
 
-export type TranslationProvider = "bilibili" | "ai";
+export type TranslationProvider =
+  "bilibili" | "google" | "mymemory" | "libretranslate" | "ai";
 export type ProxyMode = "system" | "custom" | "off";
 export type ProxyProtocol = "http" | "socks5";
 export interface ProxySettings {
@@ -92,6 +93,7 @@ export interface AppSettings extends ProxySettings, OtpSettings {
   translationEnabled: boolean;
   translationProvider: TranslationProvider;
   translationEndpoint: string;
+  translationLibreEndpoint: string;
   translationTimeoutSec: number;
   aiAutoSummarizeOnOpen: boolean;
   aiRequireConfirmEachTime: boolean;
