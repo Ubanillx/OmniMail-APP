@@ -12,6 +12,7 @@ export type SettingsTabId =
   | "accounts"
   | "account-detail"
   | "sync"
+  | "reading"
   | "compose"
   | "rules"
   | "automation"

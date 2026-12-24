@@ -9,8 +9,6 @@ import {
   formatFullSyncStatusText,
 } from "../../utils/fullSyncDisplay";
 import { Checkbox } from "../common/Checkbox";
-import { Icon } from "../common/Icon";
-import { ProviderIcon } from "../common/ProviderIcon";
 
 export function FullHistorySyncCard({ accountId }: { accountId?: string }) {
   const { workspace, fullSyncStore } = useApp();
@@ -63,7 +61,6 @@ export function FullHistorySyncCard({ accountId }: { accountId?: string }) {
                   void fullSyncStore.startFullSync("", includeJunk)
                 }
               >
-                <Icon name="download" size={13} />{" "}
                 {anyPaused
                   ? t("fullSync.resumeAllBtn")
                   : t("fullSync.startAllBtn")}
@@ -88,7 +85,6 @@ export function FullHistorySyncCard({ accountId }: { accountId?: string }) {
           return (
             <div key={acc.id} className="full-sync-account-row">
               <div className="full-sync-account-meta">
-                <ProviderIcon provider={acc.provider} size={20} />
                 <div className="truncate">
                   <div className="full-sync-account-name truncate">{title}</div>
                   <div className="full-sync-account-sub" data-state={status}>
@@ -150,7 +146,6 @@ export function FullHistorySyncCard({ accountId }: { accountId?: string }) {
 
       {hasDomesticProvider && (
         <div className="full-sync-provider-tip">
-          <Icon name="info" size={14} />
           <span>{t("fullSync.providerRangeTip")}</span>
         </div>
       )}

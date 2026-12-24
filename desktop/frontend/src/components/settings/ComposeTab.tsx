@@ -1,4 +1,3 @@
-import { SettingsGroup } from "./SettingsGroup";
 import { SettingsChoice } from "./SettingsChoice";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
@@ -11,8 +10,6 @@ import {
   type AsyncActionStatus,
 } from "../common/AsyncActionButton";
 import { CustomSelect } from "../common/CustomSelect";
-import { ToggleSwitch } from "../common/ModalShell";
-import { ProviderIcon } from "../common/ProviderIcon";
 import { SignatureEditor } from "./SignatureEditor";
 import { SettingDescription } from "./SettingDescription";
 import { SwitchRow } from "./SwitchRow";
@@ -52,18 +49,16 @@ function ComposeSignatureCard({ activeAcc }: { activeAcc: EmailAccount }) {
 
   return (
     <div className="settings-card compose-signature-card">
-      <div className="settings-row">
-        <strong className="settings-section-title">
-          {t("settings.defaultAccountSignatureHeading", {
-            tag: resolveSidebarAccountTitle(activeAcc, lang),
-          })}
-        </strong>
-        <ToggleSwitch
-          checked={workspace.settings.autoAppendSignature}
-          ariaLabel={t("settings.autoAppendSignatureAria")}
-          onChange={(v) => workspace.updateSettings({ autoAppendSignature: v })}
-        />
-      </div>
+      <h3 className="settings-section-title">
+        {t("settings.defaultAccountSignatureHeading", {
+          tag: resolveSidebarAccountTitle(activeAcc, lang),
+        })}
+      </h3>
+      <SwitchRow
+        checked={workspace.settings.autoAppendSignature}
+        heading={t("settings.autoAppendSignatureAria")}
+        onChange={(v) => workspace.updateSettings({ autoAppendSignature: v })}
+      />
       <SignatureEditor
         editorKey={`compose-tab-${activeAcc.id}`}
         signature={draftSig}
@@ -105,6 +100,9 @@ export function ComposeTab() {
   return (
     <>
       <div className="settings-card">
+        <h3 className="settings-section-title">
+          {t("settings.composeHeading")}
+        </h3>
         <SettingsChoice
           title={t("settings.composeDisplayMode")}
           value={s.composeDisplayMode ?? "pane"}
@@ -116,9 +114,9 @@ export function ComposeTab() {
         />
       </div>
       <div className="settings-card">
-        <strong className="settings-section-title">
+        <h3 className="settings-section-title">
           {t("settings.composeSafetyHeading")}
-        </strong>
+        </h3>
         <div className="settings-row">
           <SettingDescription heading={t("settings.defaultSendAccountTitle")} />
           <CustomSelect
@@ -132,7 +130,6 @@ export function ComposeTab() {
                 value: acc.id,
                 label: resolveSidebarAccountTitle(acc, lang),
                 sublabel: acc.email,
-                icon: <ProviderIcon provider={acc.provider} size={18} />,
               }))}
             onChange={(val) => updateSettings({ defaultSendAccountId: val })}
           />
@@ -140,16 +137,12 @@ export function ComposeTab() {
 
         <SwitchRow
           heading={t("settings.lockReplyAccountTitle")}
-          desc={t("settings.lockReplyAccountDesc")}
           checked={s.lockReplyToOriginalAccount}
           onChange={(v) => updateSettings({ lockReplyToOriginalAccount: v })}
         />
 
         <div className="settings-row">
-          <SettingDescription
-            heading={t("settings.undoWindowTitle")}
-            desc={t("settings.undoWindowDesc")}
-          />
+          <SettingDescription heading={t("settings.undoWindowTitle")} />
           <CustomSelect
             value={s.undoSendSeconds}
             ariaLabel={t("settings.undoWindowTitle")}
@@ -172,16 +165,10 @@ export function ComposeTab() {
       </div>
 
       {activeAcc && (
-        <SettingsGroup
-          title={t("settings.signatureGroup")}
-          icon="pencil"
-          summary={resolveSidebarAccountTitle(activeAcc, lang)}
-        >
-          <ComposeSignatureCard
-            key={`${activeAcc.id}:${activeAcc.signature}:${activeAcc.signatureHtml ?? ""}`}
-            activeAcc={activeAcc}
-          />
-        </SettingsGroup>
+        <ComposeSignatureCard
+          key={`${activeAcc.id}:${activeAcc.signature}:${activeAcc.signatureHtml ?? ""}`}
+          activeAcc={activeAcc}
+        />
       )}
     </>
   );
