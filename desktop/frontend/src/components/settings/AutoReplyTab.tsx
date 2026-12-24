@@ -6,6 +6,7 @@ import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
 import { resolveSidebarAccountTitle } from "../../utils/accountDisplay";
 import { AsyncActionButton } from "../common/AsyncActionButton";
+import { Icon } from "../common/Icon";
 import { CustomSelect } from "../common/CustomSelect";
 import { DateTimePicker } from "../common/DateTimePicker";
 import { FadeTextarea } from "../common/scroll-fade/FadeTextarea";
@@ -38,6 +39,12 @@ export function AutoReplyTab() {
             disabled={saveStatus === "loading"}
             onChange={toggle}
           />
+          <div className="settings-row" role="note">
+            <div className="settings-resident-hint">
+              <Icon name="info" size={14} />
+              <span>{t("settings.autoReplyResidentHint")}</span>
+            </div>
+          </div>
           {error && (
             <div role="alert" className="settings-form-error">
               {error}

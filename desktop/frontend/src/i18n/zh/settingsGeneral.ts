@@ -154,6 +154,8 @@ export const settingsGeneral = {
   rulesEmptyTitle: "还没有自定义规则",
   autoReplyEnableTitle: "启用定时回复",
   autoReplyEnableDesc: "在指定时段内回复新邮件。",
+  autoReplyResidentHint:
+    "需保持应用常驻（可最小化到托盘）；关闭期间收到的邮件将在下次启动后处理。",
   autoReplyAccountLabel: "生效账户",
   autoReplyAccountAria: "自动回复生效账户",
   autoReplyCountLabel: "已回复",

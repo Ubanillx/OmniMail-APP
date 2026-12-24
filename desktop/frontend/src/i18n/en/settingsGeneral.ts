@@ -163,6 +163,8 @@ export const settingsGeneral = {
   rulesEmptyTitle: "No custom rules yet",
   autoReplyEnableTitle: "Enable scheduled replies",
   autoReplyEnableDesc: "Reply to incoming messages during the selected period.",
+  autoReplyResidentHint:
+    "Keep the app running (it can stay in the tray). Messages received while it is closed are handled on the next launch.",
   autoReplyAccountLabel: "Target account",
   autoReplyAccountAria: "Auto-reply target account",
   autoReplyCountLabel: "Replies sent",

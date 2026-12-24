@@ -63,7 +63,7 @@ export const compose = {
   recipientPlaceholder: "输入姓名、邮箱或分组",
   scheduleHeading: "选择定时发送时间",
   scheduleSubtitle: "将按指定时间从当前邮箱发送。",
-  scheduleFooterHint: "若发送时应用已关闭，将在下次启动时补发",
+  scheduleFooterHint: "需保持应用常驻；若发送时应用已关闭，将在下次启动后补发",
   confirmTimeBtn: "确认时间",
   customScheduleLabel: "自定义日期与发送时间",
   customScheduleAria: "选择定时发送日期与时间",

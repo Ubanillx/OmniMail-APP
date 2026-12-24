@@ -93,7 +93,7 @@ export const toasts = {
   ruleExecutedDetail: "已处理收件箱中 {count} 封符合条件的邮件",
   runRuleFailed: "执行规则失败",
   autoReplySavedTitle: "自动回复设置已保存",
-  autoReplyActiveDetail: "将按指定的时间和范围回复来信。",
+  autoReplyActiveDetail: "将按指定的时间和范围回复来信，需保持应用常驻。",
   autoReplyInactiveDetail: "当前处于未启用状态",
   saveFailedGeneric: "保存失败",
   clearedAttCacheTitle: "已释放 {size} 附件缓存空间",

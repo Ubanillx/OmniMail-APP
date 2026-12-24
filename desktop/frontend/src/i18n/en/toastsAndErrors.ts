@@ -107,7 +107,7 @@ export const toasts = {
   runRuleFailed: "Failed to run rule",
   autoReplySavedTitle: "Auto-reply settings saved",
   autoReplyActiveDetail:
-    "Replies will follow the selected schedule and recipient rules.",
+    "Replies will follow the selected schedule and recipient rules. Keep the app running.",
   autoReplyInactiveDetail: "Auto-reply is currently turned off",
   saveFailedGeneric: "Save failed",
   clearedAttCacheTitle: "Freed {size} from the attachment cache",
