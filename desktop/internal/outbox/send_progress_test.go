@@ -22,18 +22,19 @@ func TestSendNowOwnsUndoWindow(t *testing.T) {
 	sess := openTestOutboxSession(t)
 	bus := events.NewBus()
 	scheduler := NewScheduler(nil, bus)
-	t.Cleanup(scheduler.asyncWG.Wait)
 	var calls atomic.Int32
 	scheduler.SetTransportOverride(func(context.Context, mailproto.EndpointConfig, string, []string, []byte) error {
 		calls.Add(1)
 		return nil
 	})
-	var stages []string
+	stages := make(chan string, 8)
 	bus.Subscribe(func(name string, payload any) {
 		if name == events.SendProgress {
-			stages = append(stages, payload.(events.SendProgressPayload).Stage)
+			stages <- payload.(events.SendProgressPayload).Stage
 		}
 	})
+	scheduler.OnSessionOpened(sess)
+	t.Cleanup(func() { scheduler.OnSessionClosing(sess) })
 	enqueue := func() OutboxJobDTO {
 		draft, err := CreateDraft(sess.DB, config.LoadProfileSettings(sess.ProfileDir), CreateDraftRequest{Mode: "new", PrefillTo: []string{"test@example.test"}, Subject: "fixture", Body: "hello"})
 		if err != nil {
@@ -65,9 +66,18 @@ func TestSendNowOwnsUndoWindow(t *testing.T) {
 	if _, err := scheduler.UndoSend(sess, job.ID); err == nil {
 		t.Fatal("立即发送后窗口应已关闭")
 	}
-	scheduler.asyncWG.Wait()
-	if calls.Load() != 1 || len(stages) != 2 || stages[0] != "sending" || stages[1] != "sent" || time.Now().UnixMilli() >= job.NotBeforeAt {
-		t.Fatalf("未在窗口内完成唯一一次投递 calls=%d stages=%v", calls.Load(), stages)
+	for _, want := range []string{"sending", "sent"} {
+		select {
+		case got := <-stages:
+			if got != want {
+				t.Fatalf("发件进度 %s，期望 %s", got, want)
+			}
+		case <-time.After(2 * time.Second):
+			t.Fatalf("立即发送未唤醒队列，等待状态 %s", want)
+		}
+	}
+	if calls.Load() != 1 || time.Now().UnixMilli() >= job.NotBeforeAt {
+		t.Fatalf("未在撤销窗口内完成唯一一次投递，投递次数 %d", calls.Load())
 	}
 }
 
@@ -88,7 +98,8 @@ func TestSMTPTransferWaitsForFinalReply(t *testing.T) {
 		go func() {
 			defer client.Close()
 			progress := NewScheduler(nil, bus).startSending("fixture")
-			err := submitSMTPMessage(client, "sender@example.test", []string{"receiver@example.test"}, raw, progress, gmailDeliveryUnconfirmed())
+			payload := mimePayload{reader: bytes.NewReader(raw), size: int64(len(raw))}
+			err := submitSMTPMessage(client, "sender@example.test", []string{"receiver@example.test"}, payload, progress, gmailDeliveryUnconfirmed())
 			if err == nil {
 				progress.emit("sent")
 			}

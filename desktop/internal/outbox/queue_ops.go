@@ -60,7 +60,6 @@ func (s *Scheduler) expediteJob(sess *profilemgr.Session, jobID string, retry bo
 	}
 	s.bus.Emit(events.OutboxUpdated, events.OutboxUpdatedPayload{JobID: jobID, State: "undo_pending", NotBeforeAt: nowMs})
 	s.notifyWake()
-	s.spawnProcessDueJobs(sess)
 	return nil
 }
 

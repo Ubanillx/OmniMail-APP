@@ -143,6 +143,24 @@ it("按真实字节显示上传比例，等待服务器时不展示虚构百分�
   expect(document.body.textContent).toContain("正在发送");
 });
 
+it("另一封邮件完成后保留正在上传的邮件及其进度", () => {
+  act(() => root.render(<TopBarSendProgress />));
+  const a = { jobId: "a", stage: "uploading", writtenBytes: 1, totalBytes: 4 };
+  const b = { jobId: "b", stage: "uploading", writtenBytes: 3, totalBytes: 4 };
+  act(() => {
+    updateSending(a);
+    updateSending(b);
+    updateSending({ ...b, stage: "sent", writtenBytes: 4 });
+    vi.advanceTimersByTime(2000);
+  });
+  expect(document.body.textContent).toContain("上传 25%");
+  act(() => {
+    updateSending(b);
+    updateSending({ ...a, stage: "finished" });
+  });
+  expect(document.body.textContent).toContain("上传 75%");
+});
+
 it("下载按任务、账号和文件夹筛选，停顿时速度归零，结束时清理", () => {
   const event = {
     id: "a",

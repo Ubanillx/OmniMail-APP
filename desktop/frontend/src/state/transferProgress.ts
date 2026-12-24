@@ -96,7 +96,14 @@ const downloads = snapshot<readonly (Download & { lastActivity: number })[]>(
 const sending = snapshot<Sending | null>(null);
 export const useDownloads = downloads.useValue;
 export const useSending = sending.useValue;
+const activeSends = new Map<string, Sending>();
+let lastSent: Sending | null = null;
 let clearSent: number | undefined;
+
+function showSending() {
+  const next = activeSends.values().next().value ?? lastSent;
+  if (sending.get() !== next) sending.set(next);
+}
 
 export function updateDownload(value: unknown) {
   if (!isDownload(value)) return;
@@ -115,17 +122,26 @@ export function updateDownload(value: unknown) {
 
 export function updateSending(value: unknown) {
   if (!isSending(value)) return;
-  const current = sending.get();
-  if (current && current.jobId !== value.jobId && value.stage !== "sending")
-    return;
-  window.clearTimeout(clearSent);
-  sending.set(value.stage === "finished" ? null : value);
-  if (value.stage === "sent")
-    clearSent = window.setTimeout(() => sending.set(null), 1400);
+  if (value.stage === "finished" || value.stage === "sent") {
+    activeSends.delete(value.jobId);
+  } else {
+    activeSends.set(value.jobId, value);
+  }
+  if (value.stage === "sent") {
+    window.clearTimeout(clearSent);
+    lastSent = value;
+    clearSent = window.setTimeout(() => {
+      lastSent = null;
+      showSending();
+    }, 1400);
+  }
+  showSending();
 }
 
 export function clearTransfers() {
   window.clearTimeout(clearSent);
+  activeSends.clear();
+  lastSent = null;
   sending.set(null);
   downloads.set([]);
 }
