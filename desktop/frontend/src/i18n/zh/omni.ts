@@ -21,6 +21,8 @@ export const omni = {
   calendar_preview: "准备日程",
   automation_preview: "准备自动化任务",
   invalid_call: "工具请求无效",
+  invalidArguments: "参数需修正",
+  argumentCorrections: "含参数修正",
   localOnly: "自动整理暂不可用，已使用本地记录。",
   earlier: "查看更早的消息",
   currentMail: "当前邮件",

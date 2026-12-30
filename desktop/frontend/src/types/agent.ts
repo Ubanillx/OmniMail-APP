@@ -138,18 +138,11 @@ export interface AgentTurnDeltaEvent {
   durationMs?: number;
 }
 
-export interface AgentToolTraceEvent {
-  callId?: string;
+export interface AgentToolTraceEvent extends AgentToolTraceItem {
   profileId: string;
   sessionId?: string;
   turnId?: string;
   engine: string;
-  toolName: string;
-  summary: string;
-  status: string;
-  durationMs: number;
-  draftId?: string;
-  approvalId?: string;
   errorCode?: string;
   createdAt: number;
 }

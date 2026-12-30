@@ -21,6 +21,8 @@ export const omni = {
   calendar_preview: "Preview event",
   automation_preview: "Preview automation",
   invalid_call: "Invalid tool request",
+  invalidArguments: "Check parameters",
+  argumentCorrections: "Includes parameter corrections",
   localOnly: "Automatic summarization is unavailable. Using local history.",
   earlier: "Show earlier messages",
   currentMail: "Current email",

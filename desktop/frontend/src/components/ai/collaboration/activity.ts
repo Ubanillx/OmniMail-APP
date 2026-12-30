@@ -69,6 +69,8 @@ export function mergeActivity(steps: Activity[], event: Activity) {
   return next;
 }
 export function stepStatus(step: CompanionStep) {
+  if (step.status === "invalid" || step.tool === "invalid_call")
+    return t("omni.invalidArguments");
   if (step.status === "running") return t("collab.running");
   if (step.status === "interrupted") return t("collab.interrupted");
   if (step.status === "denied" || step.status === "blocked_sensitive")
