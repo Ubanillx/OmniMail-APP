@@ -10,7 +10,11 @@ import { Icon } from "../common/Icon";
 import { FadeTextarea } from "../common/scroll-fade/FadeTextarea";
 import { AgentModelPicker } from "./AgentModelPicker";
 import { OmniApprovalPicker } from "./omni/OmniApprovalPicker";
+import { AgentUploadButtons } from "./AgentUploadButtons";
+import { useOmniUploads } from "./omni/useOmniUploads";
+import { useAgentComposerDrop } from "./useAgentComposerDrop";
 import { AgentContextBar } from "./AgentContextBar";
+import { AgentComposerDropOverlay } from "./AgentComposerDropOverlay";
 
 import { EffortPicker } from "./codex/EffortPicker";
 import type { useComposer } from "./codex/useComposer";
@@ -45,6 +49,9 @@ export function AgentComposerBox({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const picker = useReferencePicker(textareaRef, promptInput, onChangePrompt);
+  const uploads = useOmniUploads();
+  const uploadDisabled = composer.sending || agentStore.maintaining;
+  const drop = useAgentComposerDrop(uploads, uploadDisabled);
   useLayoutEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
@@ -71,7 +78,8 @@ export function AgentComposerBox({
         isRunning={isRunning}
         textareaRef={textareaRef}
       />
-      <div className="ai-composer agent-composer-box">
+      <div {...drop.dropZoneProps}>
+        <AgentComposerDropOverlay visible={drop.dragging} />
         <ReferencePicker picker={picker} composer={composer} />
         <SelectedSkill
           selectedSkillId={selectedSkillId}
@@ -114,6 +122,7 @@ export function AgentComposerBox({
 
         <div className="agent-composer-bar" data-running={isRunning}>
           <div className="agent-composer-left">
+            <AgentUploadButtons disabled={uploadDisabled} />
             {agentStore?.activeEngine === "omni" ? (
               <OmniApprovalPicker
                 key={agentStore.activeSessionId}

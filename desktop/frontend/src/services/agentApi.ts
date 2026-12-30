@@ -66,6 +66,10 @@ export const agentApi = {
     if (!isWailsDesktop()) return [];
     return (await AgentService.PickOmniUploads()) ?? [];
   },
+  async pickOmniImages(): Promise<AgentOmniUpload[]> {
+    if (!isWailsDesktop()) return [];
+    return (await AgentService.PickOmniImages()) ?? [];
+  },
   async stageOmniUploads(paths: string[]): Promise<AgentOmniUpload[]> {
     if (!isWailsDesktop() || paths.length === 0) return [];
     return (await AgentService.StageOmniUploads(paths)) ?? [];
