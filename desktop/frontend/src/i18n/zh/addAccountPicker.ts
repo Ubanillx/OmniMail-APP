@@ -15,7 +15,6 @@ export const addAccountPicker = {
 
   pickerManualCardTitle: "手动 IMAP / SMTP",
   pickerManualCardSub: "适用于自建和其他企业邮箱",
-  pickerVaultFootnote: "授权信息加密保存在当前工作空间。",
 
   pickerSearchPlaceholder: "搜索服务商、域名或服务器",
   pickerSearchAria: "搜索邮箱服务商",

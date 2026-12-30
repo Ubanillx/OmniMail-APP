@@ -43,13 +43,6 @@
   color: var(--text-muted);
 }
 
-.aam-vault-footnote {
-  margin: 2px 10px 0;
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
 .aam-directory {
   display: flex;
   flex-direction: column;
