@@ -26,6 +26,7 @@ export const mapEngine = (raw: EngineStatusDTO): AgentEngineStatus => ({
   executablePath: raw.executablePath,
   version: raw.version,
   authenticated: Boolean(raw.authenticated),
+  authMode: raw.authMode,
   credentialMode:
     raw.credentialMode === "isolated" ? "isolated" : "reuse_local",
   statusSummary: raw.statusSummary,

@@ -25,6 +25,7 @@ export interface AgentEngineStatus {
   executablePath?: string;
   version?: string;
   authenticated: boolean;
+  authMode?: string;
   credentialMode: AgentCredentialMode;
   statusSummary: string;
   errorMessage?: string;

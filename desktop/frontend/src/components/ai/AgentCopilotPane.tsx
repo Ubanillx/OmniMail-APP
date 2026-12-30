@@ -28,7 +28,12 @@ export function AgentCopilotPane({
   const isReady = Boolean(
     activeEngine === "omni"
       ? engineStatus?.ready
-      : engineStatus?.installed && engineStatus?.authenticated,
+      : engineStatus?.installed &&
+          (engineStatus?.authenticated ||
+            (activeEngine === "codex" &&
+              ["api_key", "api_gateway"].includes(
+                engineStatus.authMode ?? "",
+              ))),
   );
   const isRunning = Boolean(agentStore.runningTurn);
   const { probing, sessionLoad, loggingInEngine } = agentStore;

@@ -141,7 +141,11 @@ export function LocalAgentEnginesCard() {
         </div>
 
         {agentStore.engines.some(
-          (eng) => eng.id === "codex" && eng.authenticated,
+          (eng) =>
+            eng.id === "codex" &&
+            eng.authenticated &&
+            eng.authMode !== "api_key" &&
+            eng.authMode !== "api_gateway",
         ) && (
           <CodexQuota
             key={
