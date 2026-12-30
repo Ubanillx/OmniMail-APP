@@ -191,6 +191,7 @@ export interface AgentToolPermissionRequest {
   summary: string;
   detail?: string;
   riskLevel: "normal" | "elevated" | string;
+  perCommand?: boolean;
   createdAt: number;
 }
 

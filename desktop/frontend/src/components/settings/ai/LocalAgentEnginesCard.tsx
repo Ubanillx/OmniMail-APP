@@ -2,6 +2,7 @@ import { OmniEngine } from "../../ai/omni/OmniSetup";
 import { useEffect } from "react";
 import { CodexQuota } from "../../ai/codex/CodexQuota";
 import { Button } from "../../ui/button";
+import { SwitchRow } from "../SwitchRow";
 import { useI18n } from "../../../i18n";
 import { useApp } from "../../../state/AppContext";
 import {
@@ -98,6 +99,16 @@ export function LocalAgentEnginesCard() {
             })}
           </div>
         </div>
+
+        <SwitchRow
+          heading={t("omni.advancedPermissions")}
+          desc={t("omni.advancedPermissionsDesc")}
+          checked={Boolean(workspace.settings.omniAdvancedPermissions)}
+          disabled={agentStore.maintaining}
+          onChange={(enabled) =>
+            void agentStore.setOmniAdvancedPermissions(enabled)
+          }
+        />
 
         <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
           {agentStore.engines.map((eng) =>
