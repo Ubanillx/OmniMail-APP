@@ -73,7 +73,15 @@ export function AgentTurnList({
           return (
             <div
               key={turn.id}
-              className="ai-chat-bubble user agent-user-bubble"
+              className="ai-chat-bubble user agent-user-bubble selectable"
+              onContextMenu={(event) => {
+                const selection = window.getSelection();
+                if (
+                  selection?.type === "Range" &&
+                  selection.getRangeAt(0).intersectsNode(event.currentTarget)
+                )
+                  event.stopPropagation();
+              }}
             >
               {turn.skillId && (
                 <span className="agent-user-skill-tag">
