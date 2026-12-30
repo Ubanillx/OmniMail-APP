@@ -31,6 +31,9 @@ export const omni = {
   uploadLimitFiles: "单次最多添加 8 个上传文件",
   uploadLimitImages: "单次最多发送 4 张图片",
   uploadFailed: "上传失败，请检查文件格式和大小。",
+  advancedPermissions: "命令行与高级权限",
+  advancedPermissionsDesc:
+    "允许 Omni AI 和本地智能体在你逐条确认后执行本机命令，前台会话和后台自动化均适用。命令以当前用户权限运行，可读取或修改本机文件。",
   invalid_call: "工具请求无效",
   invalidArguments: "参数需修正",
   argumentCorrections: "含参数修正",

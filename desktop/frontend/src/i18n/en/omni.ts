@@ -31,6 +31,9 @@ export const omni = {
   uploadLimitFiles: "Up to 8 uploaded files per turn",
   uploadLimitImages: "Up to 4 images per turn",
   uploadFailed: "Upload failed. Check the file type and size.",
+  advancedPermissions: "Command line and advanced permissions",
+  advancedPermissionsDesc:
+    "Allow Omni AI and local agents to run local commands after per-command confirmation, in chats and background automations. Commands use your user permissions and can read or modify local files.",
   invalid_call: "Invalid tool request",
   invalidArguments: "Check parameters",
   argumentCorrections: "Includes parameter corrections",

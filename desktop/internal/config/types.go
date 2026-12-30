@@ -1,5 +1,7 @@
 package config
 
+const CurrentSettingsVersion = 1
+
 type ProfileMeta struct {
 	ID              string `json:"id"`
 	Name            string `json:"name"`
@@ -34,6 +36,7 @@ type AutoReplyConfig struct {
 
 type AppSettings struct {
 	OtpSettings
+	SettingsVersion            int    `json:"settingsVersion,omitempty"`
 	ProxyMode                  string `json:"proxyMode"`
 	ProxyProtocol              string `json:"proxyProtocol"`
 	ProxyAddress               string `json:"proxyAddress"`
