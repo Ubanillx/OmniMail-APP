@@ -14,6 +14,7 @@ import type {
 import { AgentEmptyWelcome } from "./AgentEmptyWelcome";
 import { AgentPermissionCard } from "./AgentPermissionCard";
 import { AgentToolTraceCard } from "./AgentToolTraceCard";
+import { AgentTurnAttachments } from "./AgentTurnAttachments";
 
 function skillLabel(id: string) {
   if (id === "reply-with-kb") return "/reply-with-library";
@@ -89,6 +90,9 @@ export function AgentTurnList({
                 </span>
               )}
               <span>{cleanBody}</span>
+              {!!turn.attachments?.length && (
+                <AgentTurnAttachments attachments={turn.attachments} />
+              )}
             </div>
           );
         }

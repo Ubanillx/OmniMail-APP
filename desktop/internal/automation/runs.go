@@ -137,7 +137,7 @@ func claimAt(ctx context.Context, db *sql.DB, kb string, now time.Time) (*Job, e
 	if err != nil {
 		return nil, err
 	}
-	user, assistant, err := agentharness.BeginTurnTx(tx, job.Session.ID, "", job.Prompt)
+	user, assistant, err := agentharness.BeginTurnTx(tx, job.Session.ID, "", job.Prompt, nil)
 	if err != nil {
 		return nil, err
 	}

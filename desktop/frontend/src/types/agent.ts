@@ -83,9 +83,17 @@ export interface CodexProgress {
   mcpStatus?: string;
   canSteer: boolean;
 }
+export interface AgentTurnAttachment {
+  id: string;
+  name: string;
+  mimeType: string;
+  isImage: boolean;
+}
+
 export interface AgentTurn {
   hasEarlier?: boolean;
   progress?: CodexProgress;
+  attachments?: AgentTurnAttachment[];
   id: string;
   sessionId: string;
   role: "user" | "assistant";

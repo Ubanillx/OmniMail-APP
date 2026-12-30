@@ -44,6 +44,7 @@ func runTailMigrations(db *sql.DB) error {
 		{imapBodyRetriesVersion, migrateIMAPBodyRetries},
 		{senderGroupsVersion, migrateSenderGroups},
 		{omniUploadsVersion, migrateOmniUploads},
+		{agentTurnAttachmentsVersion, migrateAgentTurnAttachments},
 	}
 	for _, m := range tailMigrations {
 		if !hasMigrationVersion(db, m.ver) {

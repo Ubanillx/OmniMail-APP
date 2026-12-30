@@ -53,6 +53,7 @@ export const mapTurn = (raw: AgentTurnDTO): AgentTurn => ({
   role: raw.role === "user" ? "user" : "assistant",
   skillId: raw.skillId,
   content: raw.content,
+  attachments: raw.attachments ?? [],
   progress: raw.progress
     ? {
         ...raw.progress,

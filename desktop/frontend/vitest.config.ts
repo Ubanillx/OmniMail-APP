@@ -18,6 +18,7 @@ export default defineConfig({
       "src/components/settings/AiSettingsTab.agent.test.tsx",
       "src/components/ai/AgentCopilotPane.test.tsx",
       "src/components/ai/AgentUploadImageThumbs.test.tsx",
+      "src/components/ai/AgentTurnAttachments.test.tsx",
       "src/components/ai/useAgentComposerDrop.test.tsx",
       "src/components/ai/omni/OmniUploadButton.test.tsx",
       "src/state/useAgentUiBridge.test.tsx",
