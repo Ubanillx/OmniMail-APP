@@ -1,0 +1,187 @@
+/* 首次引导双锚框槽位、内部滑片虚化转场与无障碍降级 */
+.ob-intro-anchor {
+  display: flex;
+  flex-direction: column;
+}
+
+.ob-brand-anchor {
+  flex: none;
+}
+
+.ob-slide-slot {
+  position: relative;
+  min-width: 0;
+}
+
+.ob-intro-slot {
+  flex: 1 0 auto;
+  min-height: 358px;
+}
+
+.ob-header-slot {
+  flex: 1 1 auto;
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+}
+
+.ob-step-counter {
+  flex: none;
+  white-space: nowrap;
+}
+
+.ob-panel-body-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.ob-panel > footer.ob-panel-footer {
+  position: relative;
+  display: block;
+  padding: 0;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.ob-slide-pane {
+  --ob-dir-sign: 1;
+  --ob-in-x: 26px;
+  --ob-out-x: -20px;
+  --ob-in-blur: 4.5px;
+  --ob-out-blur: 3.5px;
+  min-width: 0;
+}
+
+.ob-slide-pane[data-dir="back"] {
+  --ob-dir-sign: -1;
+}
+
+.ob-intro-pane {
+  --ob-in-x: 24px;
+  --ob-out-x: -18px;
+  --ob-in-blur: 4.5px;
+  --ob-out-blur: 3.5px;
+}
+
+.ob-head-pane {
+  --ob-in-x: 16px;
+  --ob-out-x: -12px;
+  --ob-in-blur: 3px;
+  --ob-out-blur: 2.5px;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+}
+
+.ob-body-pane {
+  --ob-in-x: 30px;
+  --ob-out-x: -22px;
+  --ob-in-blur: 5px;
+  --ob-out-blur: 4px;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ob-foot-pane {
+  --ob-in-x: 12px;
+  --ob-out-x: -10px;
+  --ob-in-blur: 2px;
+  --ob-out-blur: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+.ob-slide-pane[data-phase="exiting"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform, opacity, filter;
+  animation: ob-slide-out var(--ob-exit-dur) var(--ease-exit) both;
+}
+
+.ob-slide-pane[data-phase="entering"] {
+  position: relative;
+  z-index: 1;
+  will-change: transform, opacity, filter;
+  animation: ob-slide-in var(--ob-enter-dur) var(--ease-spring)
+    var(--ob-enter-delay) both;
+}
+
+.ob-foot-pane[data-phase="entering"] {
+  animation-duration: 280ms;
+  animation-delay: 20ms;
+}
+
+@keyframes ob-slide-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(calc(var(--ob-in-x) * var(--ob-dir-sign)), 0, 0)
+      scale(0.992);
+    filter: blur(var(--ob-in-blur));
+  }
+  65% {
+    opacity: 1;
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes ob-slide-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--ob-out-x) * var(--ob-dir-sign)), 0, 0)
+      scale(0.988);
+    filter: blur(var(--ob-out-blur));
+  }
+}
+
+@media (max-width: 870px), (max-height: 700px) {
+  .ob-intro-slot {
+    min-height: 0;
+  }
+}
+
+@media (max-height: 700px) {
+  .ob-foot-pane {
+    padding-block: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-mist::before,
+  .onboarding-mist::after,
+  .ob-progress-dot,
+  .ob-progress-thumb {
+    transition: none !important;
+  }
+
+  .ob-slide-pane[data-phase="entering"] {
+    will-change: auto;
+    animation: omni-fade-in var(--dur-instant) linear both !important;
+    animation-delay: 0ms !important;
+  }
+
+  .ob-slide-pane[data-phase="exiting"] {
+    will-change: auto;
+    animation: omni-fade-out var(--dur-instant) linear both !important;
+  }
+}

@@ -23,9 +23,15 @@ interface MailStepProps {
   manual: ManualController;
   onBack: () => void;
   onNext: () => void;
+  exiting?: boolean;
 }
 
-export function MailStep({ manual, onBack, onNext }: MailStepProps) {
+export function MailStep({
+  manual,
+  onBack,
+  onNext,
+  exiting = false,
+}: MailStepProps) {
   const { workspace, connectStore } = useApp();
   const { lang, t } = useI18n();
   const tasks = connectStore.tasks;
@@ -45,8 +51,8 @@ export function MailStep({ manual, onBack, onNext }: MailStepProps) {
   );
   const busy = tasks.some((task) => !task.exiting && task.phase === "testing");
   useEffect(() => {
-    if (connected && workspace.overlay.type === "none") onNext();
-  }, [connected, workspace.overlay.type, onNext]);
+    if (!exiting && connected && workspace.overlay.type === "none") onNext();
+  }, [connected, exiting, workspace.overlay.type, onNext]);
   const { form, proxy } = manual;
   const ready =
     validProxyDraft(proxy) &&
