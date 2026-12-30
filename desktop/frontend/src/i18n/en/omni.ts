@@ -92,6 +92,8 @@ export const omni = {
   selected: "Sources and evidence",
   unread: "(not read)",
   resume: "Task interrupted. Continue?",
+  timeout:
+    "Time limit reached. Progress saved. Click Continue or type “continue” to resume.",
   wait: "Respond to the task above first",
   check: "Review before sending",
   source: "Open source email",

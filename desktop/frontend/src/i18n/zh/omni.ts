@@ -86,6 +86,7 @@ export const omni = {
   selected: "资料与依据",
   unread: "（未读取）",
   resume: "任务已中断，要继续吗？",
+  timeout: "本次执行超时，已保存进度。点下方按钮或输入“继续”接着处理。",
   wait: "请先处理上方的任务",
   check: "核对发送内容",
   source: "查看原邮件",

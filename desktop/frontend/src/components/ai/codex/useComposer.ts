@@ -1,6 +1,7 @@
 import { useOmniInput } from "../omni/useOmniInput";
 import { useState } from "react";
 import {
+  ResolveRunDecision,
   SteerTurn,
   SteerWithReferences,
 } from "../../../../bindings/omnimail/services/agentservice";
@@ -39,7 +40,7 @@ export function useComposer() {
   const [sending, setSending] = useState(false);
   const items = agentStore.items;
   const refs = agentStore.references;
-  const { target, paused, showHistory, includeChat, setIncludeChat } =
+  const { target, paused, resume, showHistory, includeChat, setIncludeChat } =
     useOmniInput(promptInput, setPromptInput);
   const model = getSelectedEngineModel(workspace.settings, activeEngine);
   const current = engine?.models?.find(
@@ -88,6 +89,19 @@ export function useComposer() {
 
   const sendWithReferences = async (text: string, skill?: string) => {
     if (paused) return false;
+    if (resume) {
+      if (skill || text.trim() !== promptInput.trim()) return false;
+      try {
+        await ResolveRunDecision(resume.id, resume.seq, "resume", "");
+        return true;
+      } catch (err) {
+        toastStore.pushToast({
+          tone: "warning",
+          title: parseBackendError(err).message,
+        });
+        return false;
+      }
+    }
     const workspace = target();
     const ok = workspace
       ? await agentStore.sendTurn(text, skill, effort, {
