@@ -29,7 +29,7 @@ func powerShellBinary() string {
 func newShellCommand(ctx context.Context, command string) *exec.Cmd {
 	script := powerShellEncoding + command + powerShellExitFooter
 	cmd := exec.CommandContext(ctx, powerShellBinary(),
-		"-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script)
+		"-NoLogo", "-NoProfile", "-NonInteractive", "-InputFormat", "None", "-ExecutionPolicy", "Bypass", "-Command", script)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	cmd.Cancel = func() error {
 		if cmd.Process == nil {

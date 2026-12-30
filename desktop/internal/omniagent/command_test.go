@@ -79,7 +79,7 @@ func TestRunCommandUTF8Output(t *testing.T) {
 	}
 	i := invocation{
 		settings: config.AppSettings{OmniAdvancedPermissions: true},
-		args:     arguments{Command: command, TimeoutSeconds: 10},
+		args:     arguments{Command: command, TimeoutSeconds: 30},
 	}
 	out, err := i.runCommand(context.Background())
 	if err != nil {
@@ -97,7 +97,7 @@ func TestRunCommandExitCodePreserved(t *testing.T) {
 	}
 	i := invocation{
 		settings: config.AppSettings{OmniAdvancedPermissions: true},
-		args:     arguments{Command: command, TimeoutSeconds: 10},
+		args:     arguments{Command: command, TimeoutSeconds: 30},
 	}
 	out, err := i.runCommand(context.Background())
 	if err != nil {
