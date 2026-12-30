@@ -6,6 +6,7 @@ import type { NotificationMailIntent } from "../state/notificationMailIntent";
 import type {
   AgentEngineStatus,
   AgentKnowledgeScan,
+  AgentOmniUpload,
   AgentPermissionDecision,
   AgentSession,
   AgentToolPermissionRequest,
@@ -60,6 +61,14 @@ export const agentApi = {
       };
     }
     return mapKb(await AgentService.PickKnowledgeDirectory());
+  },
+  async pickOmniUploads(): Promise<AgentOmniUpload[]> {
+    if (!isWailsDesktop()) return [];
+    return (await AgentService.PickOmniUploads()) ?? [];
+  },
+  async stageOmniUploads(paths: string[]): Promise<AgentOmniUpload[]> {
+    if (!isWailsDesktop() || paths.length === 0) return [];
+    return (await AgentService.StageOmniUploads(paths)) ?? [];
   },
   async listSessions(engine: AgentEngineId): Promise<AgentSession[]> {
     if (!isWailsDesktop()) return [];

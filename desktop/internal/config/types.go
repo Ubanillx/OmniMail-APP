@@ -72,6 +72,7 @@ type AppSettings struct {
 	AiRequireConfirmEachTime   bool   `json:"aiRequireConfirmEachTime"`
 	OmniRevision               uint64 `json:"omniRevision,omitempty"`
 	OmniMemory                 bool   `json:"omniMemory"`
+	OmniAdvancedPermissions    bool   `json:"omniAdvancedPermissions"`
 	AgentEngineChosen          bool   `json:"agentEngineChosen"`
 	AiPersonalMemory           string `json:"aiPersonalMemory"`
 	AiProvider                 string `json:"aiProvider"`
@@ -147,6 +148,7 @@ type AppSettingsPatch struct {
 	AiAutoSummarizeOnOpen         *bool            `json:"aiAutoSummarizeOnOpen,omitempty"`
 	AiRequireConfirmEachTime      *bool            `json:"aiRequireConfirmEachTime,omitempty"`
 	OmniMemory                    *bool            `json:"omniMemory,omitempty"`
+	OmniAdvancedPermissions       *bool            `json:"omniAdvancedPermissions,omitempty"`
 	AiPersonalMemory              *string          `json:"aiPersonalMemory,omitempty"`
 	AiProvider                    *string          `json:"aiProvider,omitempty"`
 	AiModel                       *string          `json:"aiModel,omitempty"`

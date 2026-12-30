@@ -114,6 +114,15 @@ export interface SendAgentTurnResult {
 
 export type OmniApprovalMode = "manual" | "auto";
 
+export interface AgentOmniUpload {
+  id: string;
+  name: string;
+  sizeBytes: number;
+  sizeText: string;
+  mimeType: string;
+  isImage: boolean;
+}
+
 export interface AgentWorkspaceSnapshot {
   profileId?: string;
   references?: { kind: string; id: string; accountId?: string }[];

@@ -20,6 +20,8 @@ export const omni = {
   reply_preview: "生成回复预览",
   calendar_preview: "准备日程",
   automation_preview: "准备自动化任务",
+  run_command: "执行本机命令",
+  upload: "上传文件或图片",
   invalid_call: "工具请求无效",
   invalidArguments: "参数需修正",
   argumentCorrections: "含参数修正",

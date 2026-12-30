@@ -27,6 +27,7 @@ export function activityLabel(step: Pick<CompanionStep, "tool">) {
       "reply_preview",
       "calendar_preview",
       "automation_preview",
+      "run_command",
       "invalid_call",
     ] as const
   ).find((tool) => tool === name);
@@ -39,6 +40,8 @@ export function activityIcon(
 ): IconName {
   if (step.image) return "image";
   const name = workspaceToolName(step.tool);
+  if (name === "read_selected_mail") return "mail";
+  if (name === "run_command") return "command";
   if (!isMailTool(name)) return "plug";
   if (name === "search_messages") return "search";
   if (name === "search_contacts") return "users";

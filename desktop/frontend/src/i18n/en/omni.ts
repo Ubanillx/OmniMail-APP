@@ -20,6 +20,8 @@ export const omni = {
   reply_preview: "Preview reply",
   calendar_preview: "Preview event",
   automation_preview: "Preview automation",
+  run_command: "Run local command",
+  upload: "Upload files or images",
   invalid_call: "Invalid tool request",
   invalidArguments: "Check parameters",
   argumentCorrections: "Includes parameter corrections",
