@@ -2,6 +2,7 @@ import { mapEngine, mapSession, mapTurn, mapKb } from "./agentMapping";
 import { OpenExternalURL } from "../../bindings/omnimail/desktopservice";
 import * as AgentService from "../../bindings/omnimail/services/agentservice";
 import { isWailsDesktop } from "../state/storageHelpers";
+import type { NotificationMailIntent } from "../state/notificationMailIntent";
 import type {
   AgentEngineStatus,
   AgentKnowledgeScan,
@@ -119,6 +120,14 @@ export const agentApi = {
   async cancelTurn(turnId: string): Promise<void> {
     if (!isWailsDesktop()) return;
     await AgentService.CancelTurn(turnId);
+  },
+  async confirmMailNavigation(
+    requestId: string,
+    target: NotificationMailIntent,
+    opened: boolean,
+  ) {
+    if (isWailsDesktop())
+      await AgentService.ConfirmMailNavigation(requestId, target, opened);
   },
   async syncWorkspaceContext(snapshot: AgentWorkspaceSnapshot): Promise<void> {
     if (!isWailsDesktop()) return;

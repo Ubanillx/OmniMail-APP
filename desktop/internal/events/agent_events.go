@@ -44,6 +44,9 @@ type AgentToolTracePayload struct {
 }
 
 type AgentUINavigatePayload struct {
+	RequestID    string `json:"requestId,omitempty"`
+	AccountID    string `json:"accountId,omitempty"`
+	ExpiresAt    int64  `json:"expiresAt,omitempty"`
 	ProfileID    string `json:"profileId"`
 	Engine       string `json:"engine"`
 	Route        string `json:"route"` // "mail" | "chat" | "calendar" | "contacts"

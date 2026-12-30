@@ -26,6 +26,8 @@ export const omni = {
   localOnly: "Automatic summarization is unavailable. Using local history.",
   earlier: "Show earlier messages",
   currentMail: "Current email",
+  openMailFailed:
+    "Could not open this message. Check that it’s still in the current workspace.",
   detach: "Stop following selection",
   follow: "Resume following selection",
   noSource: "No sources",

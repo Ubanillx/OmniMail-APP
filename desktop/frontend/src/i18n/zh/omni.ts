@@ -26,6 +26,7 @@ export const omni = {
   localOnly: "自动整理暂不可用，已使用本地记录。",
   earlier: "查看更早的消息",
   currentMail: "当前邮件",
+  openMailFailed: "无法打开这封邮件，请检查邮件是否仍在当前工作空间。",
   detach: "取消自动引用",
   follow: "恢复自动引用",
   noSource: "未引用资料",

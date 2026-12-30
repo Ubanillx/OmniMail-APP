@@ -161,6 +161,16 @@ func (s *AgentService) abortAllActive() {
 	}
 }
 
+func (s *AgentService) ConfirmMailNavigation(requestID string, target events.OpenMailIntent, opened bool) {
+	if s.mcpMgr == nil || !target.Valid() || len(requestID) > 128 {
+		return
+	}
+	sess, profileID, locked := s.mgr.InspectActiveState()
+	if !locked && sess != nil && profileID == target.ProfileID {
+		s.mcpMgr.ConfirmMailNavigation(requestID, target, opened)
+	}
+}
+
 func (s *AgentService) SyncWorkspaceContext(ctxSnapshot mcpserver.WorkspaceContextDTO) error {
 	if err := ctxSnapshot.Validate(); err != nil {
 		return err

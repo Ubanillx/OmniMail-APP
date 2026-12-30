@@ -149,6 +149,9 @@ export interface AgentToolTraceEvent extends AgentToolTraceItem {
 }
 
 export interface AgentUINavigateEvent {
+  requestId?: string;
+  accountId?: string;
+  expiresAt?: number;
   profileId: string;
   engine: string;
   route: "mail" | "chat" | "calendar" | "contacts";
