@@ -12,11 +12,9 @@ import { AgentModelPicker } from "./AgentModelPicker";
 import { OmniApprovalPicker } from "./omni/OmniApprovalPicker";
 import { AgentContextBar } from "./AgentContextBar";
 
-import { CustomSelect } from "../common/CustomSelect";
+import { EffortPicker } from "./codex/EffortPicker";
 import type { useComposer } from "./codex/useComposer";
 import { useApp } from "../../state/AppContext";
-
-import { localizedEffort } from "./codex/effort";
 
 export function AgentComposerBox({
   skills,
@@ -132,20 +130,14 @@ export function AgentComposerBox({
                 onChange={onChangeModel}
               />
             )}
-            {composer.efforts.length > 0 && !isRunning && (
-              <CustomSelect
-                compact
-                value={composer.effort}
-                minMenuWidth={128}
-                ariaLabel={t("codexUi.effort")}
-                options={[
-                  { value: "", label: t("codexUi.auto") },
-                  ...composer.efforts.map((id) => ({
-                    value: id,
-                    label: localizedEffort(id, t),
-                  })),
-                ]}
-                onChange={composer.setChoice}
+            {!isRunning && (
+              <EffortPicker
+                omni={agentStore.activeEngine === "omni"}
+                effort={composer.effort}
+                efforts={composer.efforts}
+                defaultEffort={composer.defaultEffort}
+                setChoice={composer.setChoice}
+                disabled={composer.sending}
               />
             )}
           </div>

@@ -1,4 +1,5 @@
 import { useOmniInput } from "../omni/useOmniInput";
+import { useEffort } from "./useEffort";
 import { useState } from "react";
 import {
   ResolveRunDecision,
@@ -14,12 +15,7 @@ import type { AgentSkillMeta } from "../../../types/agent";
 export function useComposer() {
   const { agentStore, workspace, toastStore } = useApp();
   const { t } = useI18n();
-  const {
-    activeEngine,
-    activeEngineStatus: engine,
-    runningTurn,
-    activeSessionId,
-  } = agentStore;
+  const { activeEngine, runningTurn, activeSessionId } = agentStore;
   const [drafts, setDrafts] = useState<
     Record<string, { text?: string; skill?: string }>
   >({});
@@ -36,18 +32,14 @@ export function useComposer() {
       ...prev,
       [draftId]: { ...prev[draftId], skill },
     }));
-  const [choice, setChoice] = useState("");
   const [sending, setSending] = useState(false);
   const items = agentStore.items;
   const refs = agentStore.references;
   const { target, paused, resume, showHistory, includeChat, setIncludeChat } =
     useOmniInput(promptInput, setPromptInput);
   const model = getSelectedEngineModel(workspace.settings, activeEngine);
-  const current = engine?.models?.find(
-    (m) => m.id === (model || engine.defaultModel),
-  );
-  const efforts = activeEngine === "codex" ? (current?.efforts ?? []) : [];
-  const effort = efforts.includes(choice) ? choice : "";
+  const selection = useEffort(model);
+  const { effort } = selection;
   const running = agentStore.activeTurns.find(
     (x) => x.id === runningTurn?.turnId,
   );
@@ -183,9 +175,7 @@ export function useComposer() {
     handleSend,
     sendWithReferences,
     model,
-    effort,
-    efforts,
-    setChoice,
+    ...selection,
     canSteer,
     sending,
   };

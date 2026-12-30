@@ -1,4 +1,5 @@
 import { OmniTurn } from "./omni/OmniTurn";
+import { OmniThinking } from "./omni/OmniThinking";
 import { CodexQuestions } from "./codex/CodexQuestions";
 import { TurnProgress, TurnUsage } from "./codex/TurnProgress";
 import { TurnConnection } from "./AgentConnection";
@@ -85,6 +86,8 @@ export function AgentTurnList({
         }
 
         const isRunning = turn.id === latestRunningId;
+        const omni = turn.progress?.omni;
+        const active = isRunning && !turn.content && !omni?.waiting && omni;
         const statusMessage =
           turn.progress?.omni && !isRunning && turn.status !== "completed";
         const turnPerms = pendingPermissions.filter(
@@ -117,7 +120,9 @@ export function AgentTurnList({
                 turnId={turn.id}
               />
             )}
+            {active && <OmniThinking progress={active} />}
             <AgentToolTraceCard
+              live={!!active}
               traces={turn.toolTraces}
               onOpenDraft={onOpenDraft}
               onFocusApproval={onFocusApproval}
@@ -130,11 +135,12 @@ export function AgentTurnList({
                   onResolve={onResolvePermission}
                 />
               ))}
-            {stage ? (
-              <TurnConnection stage={stage} />
-            ) : (
-              <ReasoningBlock text={turn.reasoningText} running={thinking} />
-            )}
+            {!omni &&
+              (stage ? (
+                <TurnConnection stage={stage} />
+              ) : (
+                <ReasoningBlock text={turn.reasoningText} running={thinking} />
+              ))}
             {turn.content &&
               !(turn.progress?.omni && turn.status === "interrupted") && (
                 <AiMarkdown

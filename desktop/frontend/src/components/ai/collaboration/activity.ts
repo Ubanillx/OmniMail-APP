@@ -85,6 +85,8 @@ export function taskStatus(turn: AgentTurn, waiting: boolean, step?: Activity) {
   if (turn.status === "cancelled") return t("collab.interrupted");
   if (turn.status !== "running") return t(`collab.${turn.status}`);
   if (waiting || turn.progress?.requestId) return t("collab.waiting");
+  if (turn.progress?.omni?.activeTool)
+    return activityLabel({ tool: turn.progress.omni.activeTool });
   if (step?.status === "running") return activityLabel(step);
   const plan = turn.progress?.plan?.find(
     (x) => x.status === "inProgress" || x.status === "in_progress",

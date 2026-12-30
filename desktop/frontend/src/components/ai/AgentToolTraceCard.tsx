@@ -106,8 +106,9 @@ function TraceStep({
 
 export function AgentToolTraceCard({
   traces,
+  live,
   ...actions
-}: Actions & { traces: AgentToolTraceItem[] }) {
+}: Actions & { traces: AgentToolTraceItem[]; live?: boolean }) {
   const { t, isEn } = useI18n();
   const id = useId();
   const [open, setOpen] = useState<boolean>();
@@ -132,15 +133,29 @@ export function AgentToolTraceCard({
         : activityLabel({ tool: current.toolName });
     summary = title + " · " + t("agentCopilot.toolTraceRunning");
   } else if (failed) summary += " · " + t("agentCopilot.toolTraceIssue");
+  const last =
+    live && !expanded && !pending && !current ? steps.at(-1) : undefined;
+  if (last) {
+    summary = t("omni.lastStep", {
+      count: steps.length,
+      tool: activityLabel({ tool: last.toolName }),
+    });
+    if (last.status !== "allowed")
+      summary += " · " + t(traceStatus(traceState(last)));
+  }
   return (
     <div className="agent-trace-card" data-open={expanded}>
       <Button
         variant="plain"
         className="agent-trace-head"
+        title={last ? summary : undefined}
         aria-expanded={expanded}
         aria-controls={id}
         onClick={() => setOpen(!expanded)}
       >
+        {last && (
+          <Icon name={needsReview(last) ? "alertCircle" : "check"} size={14} />
+        )}
         <span className="truncate">{summary}</span>
         <AgentCollapseChevron open={expanded} />
       </Button>
