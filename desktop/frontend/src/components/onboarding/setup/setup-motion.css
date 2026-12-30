@@ -1,0 +1,159 @@
+/* 顶部进度条：固定状态点防抖 + 底部连续滑轨与横向滑动胶囊 */
+.ob-progress {
+  margin: 4px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.ob-progress-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.ob-progress-list li {
+  display: flex;
+  align-items: center;
+}
+
+.ob-progress-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  color: inherit;
+  opacity: 1;
+  border-radius: var(--corner-6, 6px);
+  cursor: default;
+  transition: color var(--dur-base) var(--ease-standard);
+}
+
+.ob-progress-btn:disabled {
+  opacity: 1;
+  color: inherit;
+}
+
+.ob-progress-btn[data-clickable="true"] {
+  cursor: pointer;
+}
+
+.ob-progress-btn[data-clickable="true"]:hover {
+  color: var(--text-ink);
+}
+
+.ob-progress-btn:focus-visible {
+  outline: 2px solid var(--focus-stroke);
+  outline-offset: 2px;
+}
+
+.ob-progress-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  transition:
+    background-color 260ms var(--ease-standard),
+    transform 260ms var(--ease-spring),
+    box-shadow 260ms var(--ease-standard);
+}
+
+.ob-progress-list .is-reached {
+  color: var(--text-body);
+}
+
+.ob-progress-list .is-reached .ob-progress-dot {
+  background: var(--text-ink);
+}
+
+.ob-progress-list .is-active {
+  color: var(--text-ink);
+}
+
+.ob-progress-list .is-active .ob-progress-dot {
+  background: var(--brand-primary);
+  transform: scale(1.18);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--brand-primary) 18%, transparent);
+}
+
+[data-theme="dark"] .ob-progress-list .is-active .ob-progress-dot {
+  background: var(--brand-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-accent) 24%, transparent);
+}
+
+/* 隐藏加粗占位确保切步时字重变化不引起文字宽度横跳 */
+.ob-progress-label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.35;
+}
+
+.ob-progress-label::after {
+  content: attr(data-label);
+  font-weight: 600;
+  height: 0;
+  visibility: hidden;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+
+.ob-progress-list .is-active .ob-progress-label {
+  font-weight: 600;
+}
+
+.ob-progress-track {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--border-default);
+}
+
+.ob-progress-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    var(--brand-primary),
+    color-mix(in srgb, var(--brand-primary) 76%, var(--text-ink))
+  );
+  opacity: 0;
+  will-change: transform, width;
+}
+
+[data-theme="dark"] .ob-progress-thumb {
+  background: linear-gradient(
+    90deg,
+    var(--brand-accent),
+    color-mix(in srgb, var(--brand-accent) 72%, #ffffff)
+  );
+}
+
+.ob-progress-thumb[data-ready="true"] {
+  opacity: 1;
+}
+
+.ob-progress-thumb[data-animated="true"] {
+  transition:
+    transform var(--ob-enter-dur) var(--ease-spring),
+    width var(--ob-enter-dur) var(--ease-spring),
+    opacity var(--dur-fast) var(--ease-standard);
+}
