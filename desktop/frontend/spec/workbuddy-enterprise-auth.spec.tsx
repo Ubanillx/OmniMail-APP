@@ -122,17 +122,19 @@ it("识别本机已装 WorkBuddy 桌面端时展示清晰引导，并支持切�
   );
   expect(document.body.textContent).toContain("待添加组件");
 
-  // 展开侧栏账号环境 CustomSelect 并切换至「企业专属域名 / 私有化部署」
+  // 展开侧栏账号环境 CustomSelect 并切换至「企业专属域名」
   const modeBtn = document.querySelector<HTMLButtonElement>(
     'button[aria-label="选择 WorkBuddy 账号版本与登录环境"]',
   )!;
   expect(modeBtn).toBeTruthy();
+  expect(modeBtn.textContent).toBe("国内标准版");
   await act(async () => modeBtn.click());
 
   const selfHostedOption = [
     ...document.querySelectorAll<HTMLElement>('[role="option"]'),
-  ].find((el) => el.textContent?.includes("企业专属域名 / 私有化部署"))!;
+  ].find((el) => el.textContent?.includes("企业专属域名"))!;
   expect(selfHostedOption).toBeTruthy();
+  expect(selfHostedOption.textContent).toContain("私有化部署");
   await act(async () => selfHostedOption.click());
   expect(mocks.updateSettings).toHaveBeenCalledWith("work", {
     agentCodebuddyAuthMode: "selfhosted",

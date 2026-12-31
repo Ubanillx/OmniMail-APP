@@ -71,7 +71,7 @@ func runMockAgyProcess() {
 }
 
 func runMockClaudeProcess() {
-	var cfgPath, chosenModel string
+	var cfgPath, chosenModel, chosenEffort string
 	for i, a := range os.Args {
 		switch a {
 		case "--version":
@@ -90,6 +90,10 @@ func runMockClaudeProcess() {
 		case "--model":
 			if i+1 < len(os.Args) {
 				chosenModel = os.Args[i+1]
+			}
+		case "--effort":
+			if i+1 < len(os.Args) {
+				chosenEffort = os.Args[i+1]
 			}
 		}
 	}
@@ -115,6 +119,9 @@ func runMockClaudeProcess() {
 	reply := "周二 15:00 空闲可用。"
 	if chosenModel != "" {
 		reply += "[" + chosenModel + "]"
+	}
+	if chosenEffort != "" {
+		reply += "@" + chosenEffort
 	}
 	enc := json.NewEncoder(os.Stdout)
 	_ = enc.Encode(map[string]any{"type": "stream_event", "session_id": "claude-sess-42", "event": map[string]any{"delta": map[string]string{"type": "thinking_delta", "thinking": "分析日历冲突"}}})

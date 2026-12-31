@@ -49,21 +49,26 @@ func (d *CodeBuddyDriver) Probe(ctx context.Context, credMode string, profileDir
 		return st, nil
 	}
 	st.Version = ProbeVersionLine(ctx, bin, env, "--version")
-	st.DefaultModel, st.Models = discoverCodeBuddyModels(credMode, isoHome)
 
 	if authMode == config.CodebuddyAuthSelfHosted && endpoint == "" {
+		st.DefaultModel, st.Models = discoverCodeBuddySettingsDefault(credMode, isoHome)
 		st.StatusSummary = strings.TrimSpace(st.Version + " · " + modeLabel + " · 请填写企业专属域名")
 		return st, nil
 	}
 
-	pCtx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	pCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	authed, pErr := d.probeACPAuth(pCtx, bin, env, profileDir, authMode, endpoint)
-	st.Authenticated = authed
+	probeRes, pErr := d.probeACP(pCtx, bin, env, profileDir, authMode, endpoint)
+	st.Authenticated = probeRes.authenticated
+	if len(probeRes.models) > 0 {
+		st.DefaultModel, st.Models = probeRes.defaultModel, probeRes.models
+	} else {
+		st.DefaultModel, st.Models = discoverCodeBuddySettingsDefault(credMode, isoHome)
+	}
 	if pErr != nil && !errors.Is(pErr, ErrLoginRequired) {
 		st.ErrorMessage = pErr.Error()
 	}
-	if authed {
+	if probeRes.authenticated {
 		st.StatusSummary = strings.TrimSpace(st.Version + " · " + modeLabel + " · 已登录")
 	} else {
 		st.StatusSummary = strings.TrimSpace(st.Version + " · " + modeLabel + " · 待登录授权")

@@ -18,8 +18,13 @@ export function useEffort(model: string) {
   );
   const current = useOmniModel(option);
   const omni = activeEngine === "omni";
-  const efforts =
-    omni || activeEngine === "codex" ? (current?.efforts ?? []) : [];
+  const isCodeBuddy = activeEngine === "codebuddy";
+  const rawEfforts =
+    omni || activeEngine === "codex" || isCodeBuddy
+      ? (current?.efforts ?? [])
+      : [];
+  // WorkBuddy 单档模型（如仅支持 high）沿用默认即可，仅在提供多档时展示选择器。
+  const efforts = isCodeBuddy && rawEfforts.length <= 1 ? [] : rawEfforts;
   const key =
     omni && current
       ? "omni.effort." +
@@ -28,7 +33,10 @@ export function useEffort(model: string) {
           workspace.settings.aiProvider,
           current.id,
         ])
-      : "";
+      : isCodeBuddy && current
+        ? "codebuddy.effort." +
+          JSON.stringify([workspace.activeProfileId, current.id])
+        : "";
   const saved = useMemo(() => loadChoice(key), [key]);
   const [choices, setChoices] = useState<Record<string, string>>({});
   const scope = key || activeEngine;

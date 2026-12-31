@@ -1,4 +1,3 @@
-import { Button } from "../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import type { AgentEngineStatus } from "../../types/agent";
@@ -6,11 +5,14 @@ import type {
   AgentCredentialMode,
   CodebuddyAuthMode,
 } from "../../types/settings";
+import { AsyncActionButton } from "../common/AsyncActionButton";
 import { Icon } from "../common/Icon";
+import { Button } from "../ui/button";
 import {
   AgentCancelLoginButton,
   AgentLoginUrlFallback,
 } from "./AgentLoginPendingActions";
+import { AgentLogo } from "./AgentLogo";
 import { WorkBuddyAuthFields } from "./WorkBuddyAuthFields";
 
 export function AgentSetupGuideCard({
@@ -58,6 +60,9 @@ export function AgentSetupGuideCard({
   const canAutoInstall = !installed && Boolean(status?.canAutoInstall);
   const desktopDetected = !installed && Boolean(status?.desktopDetected);
   const canActionLogin = installed || canAutoInstall;
+  const showPrimaryLogin = canActionLogin && !isCodex;
+  const showSwitchReuse =
+    !loggingIn && installed && credentialMode === "isolated";
 
   const titleText = installed
     ? isCodex
@@ -75,14 +80,6 @@ export function AgentSetupGuideCard({
       ? "agentCopilot.guideAutoInstallDesc"
       : "agentCopilot.guideNotInstalledDesc";
 
-  const loginBtnKey = canAutoInstall
-    ? loggingIn
-      ? "agentCopilot.guideAutoInstallingBtn"
-      : "agentCopilot.guideAutoInstallBtn"
-    : loggingIn
-      ? "agentCopilot.guideLoggingInBtn"
-      : "agentCopilot.guideLoginBtn";
-
   const handleLoginClick = async () => {
     if (
       isWorkBuddy &&
@@ -97,60 +94,95 @@ export function AgentSetupGuideCard({
   };
 
   return (
-    <div className="ai-card ai-card-tinted" style={{ margin: "10px 12px" }}>
-      <div className="ai-card-head">
-        <span className="row" style={{ gap: 6 }}>
-          <Icon
-            name={installed || desktopDetected ? "lock" : "terminal"}
-            size={14}
-          />
-          <span>{titleText}</span>
+    <section className="agent-setup-card">
+      <div className="agent-setup-head">
+        <span className="agent-setup-badge" aria-hidden="true">
+          {status?.id ? (
+            <AgentLogo engine={status.id} size={20} />
+          ) : (
+            <Icon
+              name={installed || desktopDetected ? "lock" : "terminal"}
+              size={16}
+            />
+          )}
         </span>
+        <div className="agent-setup-copy">
+          <h3 className="agent-setup-title">{titleText}</h3>
+          <p className="agent-setup-desc">{t(descKey)}</p>
+        </div>
       </div>
-      <p className="ai-card-text">{t(descKey)}</p>
+
       {isWorkBuddy && canActionLogin && onChangeWbAuth && (
-        <div style={{ margin: "6px 0 4px" }}>
-          <WorkBuddyAuthFields
-            authMode={wbAuthMode}
-            endpoint={wbEndpoint}
-            disabled={loggingIn}
-            onChange={(m, ep) => void onChangeWbAuth(m, ep)}
-            onDraftChange={setDraftEndpoint}
-          />
+        <WorkBuddyAuthFields
+          authMode={wbAuthMode}
+          endpoint={wbEndpoint}
+          disabled={loggingIn}
+          onChange={(m, ep) => void onChangeWbAuth(m, ep)}
+          onDraftChange={setDraftEndpoint}
+        />
+      )}
+
+      {status?.errorMessage && (
+        <div className="agent-setup-error" role="alert">
+          {status.errorMessage}
         </div>
       )}
-      {status?.errorMessage && (
-        <div className="text-xs text-muted">{status.errorMessage}</div>
-      )}
-      <div className="row" style={{ gap: 6, flexWrap: "wrap", marginTop: 4 }}>
-        {canActionLogin && !isCodex && (
-          <Button
+
+      <div className="agent-setup-actions">
+        {showPrimaryLogin && (
+          <AsyncActionButton
+            status={loggingIn ? "loading" : "idle"}
+            variant="primary"
             size="sm"
-            disabled={loggingIn}
+            className="agent-setup-primary-btn"
+            style={{ minWidth: 0 }}
+            idleLabel={t(
+              canAutoInstall
+                ? "agentCopilot.guideAutoInstallBtn"
+                : "agentCopilot.guideLoginBtn",
+            )}
+            loadingLabel={t(
+              canAutoInstall
+                ? "agentCopilot.guideAutoInstallingBtn"
+                : "agentCopilot.guideLoggingInBtn",
+            )}
             onClick={() => void handleLoginClick()}
-          >
-            {t(loginBtnKey)}
-          </Button>
+          />
         )}
+
+        <AgentLoginUrlFallback loggingIn={loggingIn} authUrl={loginAuthUrl} />
+
         <AgentCancelLoginButton
           loggingIn={loggingIn}
           onCancel={onCancelLogin}
+          className="agent-setup-cancel-btn"
         />
-        {installed && credentialMode === "isolated" && (
-          <Button variant="secondary" size="sm" onClick={onSwitchReuse}>
-            {t("agentCopilot.guideSwitchReuseBtn")}
-          </Button>
+
+        {!loggingIn && (
+          <div className="agent-setup-secondary-row">
+            {showSwitchReuse && (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="agent-setup-secondary-btn"
+                onClick={onSwitchReuse}
+              >
+                {t("agentCopilot.guideSwitchReuseBtn")}
+              </Button>
+            )}
+            <Button
+              variant={showPrimaryLogin ? "ghost" : "secondary"}
+              size="sm"
+              className="agent-setup-secondary-btn"
+              disabled={probing}
+              onClick={onReprobe}
+            >
+              <Icon name="refresh" size={13} />
+              <span>{t("agentCopilot.guideReprobeBtn")}</span>
+            </Button>
+          </div>
         )}
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={probing}
-          onClick={onReprobe}
-        >
-          {t("agentCopilot.guideReprobeBtn")}
-        </Button>
       </div>
-      <AgentLoginUrlFallback loggingIn={loggingIn} authUrl={loginAuthUrl} />
-    </div>
+    </section>
   );
 }

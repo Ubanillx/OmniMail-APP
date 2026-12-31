@@ -1,9 +1,10 @@
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import type { CodebuddyAuthMode } from "../../types/settings";
 import { CustomSelect, type CustomSelectOption } from "../common/CustomSelect";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
 
 export function WorkBuddyAuthFields({
   authMode,
@@ -29,10 +30,26 @@ export function WorkBuddyAuthFields({
   }
 
   const options: CustomSelectOption[] = [
-    { value: "internal", label: t("agentCopilot.wbAuthInternal") },
-    { value: "selfhosted", label: t("agentCopilot.wbAuthSelfhosted") },
-    { value: "ioa", label: t("agentCopilot.wbAuthIoa") },
-    { value: "external", label: t("agentCopilot.wbAuthExternal") },
+    {
+      value: "internal",
+      label: t("agentCopilot.wbAuthInternal"),
+      sublabel: t("agentCopilot.wbAuthInternalSub"),
+    },
+    {
+      value: "selfhosted",
+      label: t("agentCopilot.wbAuthSelfhosted"),
+      sublabel: t("agentCopilot.wbAuthSelfhostedSub"),
+    },
+    {
+      value: "ioa",
+      label: t("agentCopilot.wbAuthIoa"),
+      sublabel: t("agentCopilot.wbAuthIoaSub"),
+    },
+    {
+      value: "external",
+      label: t("agentCopilot.wbAuthExternal"),
+      sublabel: t("agentCopilot.wbAuthExternalSub"),
+    },
   ];
 
   const commitEndpoint = () => {
@@ -43,15 +60,12 @@ export function WorkBuddyAuthFields({
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <div
-        className="row"
-        style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}
-      >
-        <span className="text-xs text-muted" style={{ flexShrink: 0 }}>
+    <div className="wb-auth-fields">
+      <div className={compact ? "wb-auth-field-inline" : "wb-auth-field-stack"}>
+        <Label className="wb-auth-field-label">
           {t("agentCopilot.wbAuthModeLabel")}
-        </span>
-        <div style={{ flex: 1, minWidth: compact ? 200 : 180 }}>
+        </Label>
+        <div className="wb-auth-select-wrap">
           <CustomSelect
             value={authMode}
             options={options}
@@ -66,11 +80,10 @@ export function WorkBuddyAuthFields({
       </div>
 
       {authMode === "selfhosted" && (
-        <div className="row" style={{ gap: 6 }}>
+        <div className="wb-auth-endpoint-row">
           <Input
             type="url"
-
-            style={{ flex: 1, minWidth: 0, height: 30, fontSize: 12 }}
+            className="wb-auth-endpoint-input"
             value={draftUrl}
             disabled={disabled}
             placeholder={t("agentCopilot.wbEndpointPlaceholder")}
