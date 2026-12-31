@@ -34,7 +34,7 @@ func TestHelperProcess(t *testing.T) {
 	case "codex_crash":
 		_, _ = os.Stderr.WriteString("Error: invalid config token secret-tok\n")
 		os.Exit(1)
-	case "claude", "codebuddy":
+	case "claude", "codebuddy", "codebuddy_empty_models":
 		runMockClaudeProcess()
 	}
 	os.Exit(0)
@@ -186,14 +186,14 @@ func TestCodexAntigravityAndClaudeDriversWithMockSubprocesses(t *testing.T) {
 	}
 	t.Setenv("MOCK_CBC_UNAUTH", "")
 	cbSt, err := cbc.Probe(context.Background(), config.AgentCredentialIsolated, profDir)
-	if err != nil || !cbSt.Installed || !cbSt.Authenticated || cbSt.DefaultModel != "auto" || len(cbSt.Models) < 6 {
-		t.Fatalf("CodeBuddy 登录态 Probe 失败: %+v err=%v", cbSt, err)
+	if err != nil || !cbSt.Installed || !cbSt.Authenticated || cbSt.DefaultModel != "hy4std" || len(cbSt.Models) != 3 {
+		t.Fatalf("CodeBuddy 登录态 Probe 未返回 ACP 实时模型列表: %+v err=%v", cbSt, err)
 	}
 	out4, err := cbc.RunTurn(context.Background(), TurnRequest{
-		Prompt: "核对周二日程", Model: "hy4-preview", ProfileDir: profDir, CredentialMode: config.AgentCredentialIsolated,
+		Prompt: "核对周二日程", Model: "glm-5.4", ProfileDir: profDir, CredentialMode: config.AgentCredentialIsolated,
 		McpEndpointURL: "http://127.0.0.1:42891/mcp", McpBearerToken: "tok",
 	}, &collectSink{})
-	if err != nil || out4.RemoteSessionID != "claude-sess-42" || out4.Content != "周二 15:00 空闲可用。[hy4-preview]" {
+	if err != nil || out4.RemoteSessionID != "claude-sess-42" || out4.Content != "周二 15:00 空闲可用。[glm-5.4]" {
 		t.Fatalf("CodeBuddy RunTurn 失败: %+v err=%v", out4, err)
 	}
 }

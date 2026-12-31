@@ -37,8 +37,20 @@ func runMockCodeBuddyACP() {
 		case "session/new":
 			if unauth {
 				_ = enc.Encode(map[string]any{"jsonrpc": "2.0", "id": req.ID, "error": map[string]any{"code": -32000, "message": "Authentication required"}})
+			} else if os.Getenv("GO_AGENTHARNESS_MOCK_MODE") == "codebuddy_empty_models" {
+				_ = enc.Encode(map[string]any{"jsonrpc": "2.0", "id": req.ID, "result": map[string]any{"sessionId": "cbc-acp-1"}})
 			} else {
-				_ = enc.Encode(map[string]any{"jsonrpc": "2.0", "id": req.ID, "result": map[string]string{"sessionId": "cbc-acp-1"}})
+				_ = enc.Encode(map[string]any{"jsonrpc": "2.0", "id": req.ID, "result": map[string]any{
+					"sessionId": "cbc-acp-1",
+					"models": map[string]any{
+						"currentModelId": "hy4std",
+						"availableModels": []map[string]any{
+							{"modelId": "hy4std", "name": "Hy4", "_meta": map[string]any{"effortOptions": []map[string]string{{"value": "high", "name": "High"}}}},
+							{"modelId": "hy4flash-free", "name": "Hy4 flash", "_meta": map[string]any{"effortOptions": []map[string]string{{"value": "high", "name": "High"}}}},
+							{"modelId": "glm-5.4", "name": "GLM-5.4", "_meta": map[string]any{"effortOptions": []map[string]string{{"value": "low"}, {"value": "high"}, {"value": "max"}}}},
+						},
+					},
+				}})
 			}
 		case "authenticate":
 			if os.Getenv("MOCK_CBC_HANG_AUTH") == "1" {
