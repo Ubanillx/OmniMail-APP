@@ -11,13 +11,13 @@ import { useI18n } from "../../i18n";
 import type { AgentModelOption } from "../../types/agent";
 import { Icon } from "../common/Icon";
 import {
-  computePopoverGeometry,
   usePopoverDismiss,
   type PopoverGeometry,
 } from "../common/popoverPosition";
 import { AgentModelPopover } from "./AgentModelPopover";
 import {
   buildAgentModelChoices,
+  computeAgentModelPopoverGeometry,
   resolveAgentModelTriggerMeta,
   type AgentModelChoice,
 } from "./agentModelChoices";
@@ -74,17 +74,7 @@ export function AgentModelPicker({
         choices.findIndex((item) => item.value === trimmedVal),
       ),
     );
-    const composer = btnRef.current
-      .closest<HTMLElement>(".agent-input-footer")
-      ?.querySelector<HTMLElement>(".agent-context-bar");
-    const anchor = composer ?? btnRef.current;
-    const geometry = computePopoverGeometry(
-      anchor,
-      360,
-      composer ? 0 : 290,
-      360,
-    );
-    setGeo({ ...geometry, width: Math.min(geometry.width, 312) });
+    setGeo(computeAgentModelPopoverGeometry(btnRef.current));
   };
 
   const commit = (choice?: AgentModelChoice) => {
