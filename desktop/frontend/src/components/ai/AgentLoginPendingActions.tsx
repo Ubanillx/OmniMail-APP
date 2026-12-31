@@ -1,19 +1,26 @@
-import { Button } from "../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { agentApi } from "../../services/backendClient";
+import { Button } from "../ui/button";
 
 export function AgentCancelLoginButton({
   loggingIn,
   onCancel,
+  className,
 }: {
   loggingIn: boolean;
   onCancel?: () => void;
+  className?: string;
 }) {
   const { t } = useI18n();
   if (!loggingIn || !onCancel) return null;
   return (
-    <Button variant="secondary" size="sm" onClick={onCancel}>
+    <Button
+      variant="secondary"
+      size="sm"
+      className={className}
+      onClick={onCancel}
+    >
       {t("agentCopilot.guideCancelLoginBtn")}
     </Button>
   );
@@ -41,24 +48,13 @@ export function AgentLoginUrlFallback({
   };
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 5,
-        marginTop: 6,
-        padding: "7px 9px",
-        borderRadius: 8,
-        background: "var(--bg-subtle, rgba(15, 23, 42, 0.04))",
-        border: "1px dashed var(--border-default)",
-      }}
-    >
+    <div className="agent-login-fallback">
       <span className="text-xs text-muted">
         {copied
           ? t("agentCopilot.guideCopiedLoginUrlToast")
           : t("agentCopilot.guideLoginUrlReadyHint")}
       </span>
-      <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+      <div className="agent-login-fallback-actions">
         <Button
           variant="secondary"
           size="sm"

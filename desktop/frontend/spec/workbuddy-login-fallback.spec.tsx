@@ -130,6 +130,14 @@ it("等待浏览器登录期间展示取消按钮与手动打开/复制授权链
 
   await act(async () => loginBtn.click());
   expect(document.body.textContent).toContain("等待浏览器完成登录…");
+  const loadingBtn = document.querySelector<HTMLButtonElement>(
+    'aside#mail-ai-pane button.agent-setup-primary-btn[data-status="loading"]',
+  );
+  expect(loadingBtn).toBeTruthy();
+  expect(loadingBtn?.getAttribute("aria-busy")).toBe("true");
+  expect(
+    document.querySelector("aside#mail-ai-pane")?.textContent,
+  ).not.toContain("重新检测");
 
   const authUrl = "https://copilot.tencent.com/login?platform=CLI&state=test-1";
   await act(async () => {
@@ -159,4 +167,7 @@ it("等待浏览器登录期间展示取消按钮与手动打开/复制授权链
 
   expect(mocks.cancelLogin).toHaveBeenCalledWith("codebuddy");
   expect(document.body.textContent).toContain("登录并授权");
+  expect(document.querySelector("aside#mail-ai-pane")?.textContent).toContain(
+    "重新检测",
+  );
 });
