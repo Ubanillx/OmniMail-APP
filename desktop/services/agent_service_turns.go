@@ -114,7 +114,9 @@ func (s *AgentService) SendTurn(ctx context.Context, req SendAgentTurnRequest) (
 	if eng == "omni" {
 		return s.sendOmni(ctx, sess, req, prompt)
 	}
-	if !agentharness.ValidEffort(req.Effort) || (req.Effort != "" && eng != "codex") {
+	if (eng == "codex" && !agentharness.ValidEffort(req.Effort)) ||
+		(eng == "codebuddy" && !agentharness.ValidCodeBuddyEffort(req.Effort)) ||
+		(req.Effort != "" && eng != "codex" && eng != "codebuddy") {
 		return SendAgentTurnResponse{}, apperr.New(apperr.CodeInvalidInput, "推理强度无效")
 	}
 	if req.ApprovalMode != "" {
