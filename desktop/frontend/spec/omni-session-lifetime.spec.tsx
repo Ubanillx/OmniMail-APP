@@ -21,6 +21,7 @@ const api = vi.hoisted(() => ({
   getSessionTurns: vi.fn(),
 }));
 vi.mock("../src/services/backendClient", () => ({
+  profileApi: { updateAppSettings: vi.fn() },
   agentApi: {
     ...api,
     probeEngines: async () => MOCK_AGENT_ENGINES,
@@ -30,6 +31,7 @@ vi.mock("../src/services/backendClient", () => ({
   parseBackendError: (error: unknown) => ({ message: String(error) }),
 }));
 
+const saved = new Map<string, boolean>();
 let root: Root;
 let store: ReturnType<typeof useAgentStore>;
 function Client({ profile }: { profile: string }) {
@@ -39,10 +41,12 @@ function Client({ profile }: { profile: string }) {
     settings: {
       ...INITIAL_SETTINGS,
       aiEnabled: true,
+      omniAutoApprove: saved.get(profile),
       agentActiveEngine: "omni",
       agentEngineChosen: true,
     },
-    applySettingsFromBackend: vi.fn(),
+    applySettingsFromBackend: (patch) =>
+      saved.set(profile, !!patch.omniAutoApprove),
     pushToast: vi.fn(),
   });
   return null;
@@ -69,6 +73,7 @@ function delayNext(method: ReturnType<typeof vi.fn>) {
 
 beforeEach(async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  saved.clear();
   setDesktopBridgeReady(true);
   root = createRoot(document.createElement("div"));
   api.getSessionTurns.mockResolvedValue([]);
@@ -162,19 +167,23 @@ it("旧提交延迟返回不占用解锁后的输入，也不能覆盖新会话"
   expect(store.activeTurns.at(-1)?.content).toBe("新回答");
 });
 
-it("重新解锁后手动确认，其他工作空间不继承自动执行", async () => {
+it("重新解锁恢复最近选择，其他工作空间独立，手动模式同样记忆", async () => {
   await render("work");
   await act(async () => store.approval.set("auto"));
   expect(store.approval.mode).toBe("auto");
   await render("");
   await render("work");
-  expect(store.approval.mode).toBe("manual");
-  await act(async () => store.approval.set("auto"));
+  expect(store.approval.mode).toBe("auto");
   await render("another");
+  expect(store.approval.mode).toBe("manual");
+  await render("work");
+  await act(async () => store.approval.set("manual"));
+  await render("");
+  await render("work");
   expect(store.approval.mode).toBe("manual");
 });
 
-it("新建会话从手动开始，回到原会话时恢复单独选择", async () => {
+it("新建会话继承全自动，回到原会话时恢复单独选择", async () => {
   const first = store.activeSessionId;
   expect(first).toBeTruthy();
   await act(async () => store.approval.set("auto"));
@@ -185,7 +194,8 @@ it("新建会话从手动开始，回到原会话时恢复单独选择", async (
   });
   await act(async () => store.startNewSession());
   expect(store.activeSessionId).toBe("second");
-  expect(store.approval.mode).toBe("manual");
+  expect(store.approval.mode).toBe("auto");
+  await act(async () => store.approval.set("manual"));
   await act(async () => {
     await store.selectSession(first);
   });

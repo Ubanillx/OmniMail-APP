@@ -1,3 +1,4 @@
+import { useTaskModel } from "./automation/useTaskConversation";
 import { ReferencePicker } from "./references/ReferencePicker";
 import { useReferencePicker } from "./references/useReferencePicker";
 import { SelectedSkill } from "./codex/SelectedSkill";
@@ -5,7 +6,7 @@ import { QueuedTurns } from "./codex/QueuedTurns";
 import { Button } from "../ui/button";
 import { useLayoutEffect, useRef } from "react";
 import { useI18n } from "../../i18n";
-import type { AgentModelOption, AgentSkillMeta } from "../../types/agent";
+import type { AgentSkillMeta } from "../../types/agent";
 import { Icon } from "../common/Icon";
 import { FadeTextarea } from "../common/scroll-fade/FadeTextarea";
 import { AgentModelPicker } from "./AgentModelPicker";
@@ -15,7 +16,6 @@ import { useOmniUploads } from "./omni/useOmniUploads";
 import { useAgentComposerDrop } from "./useAgentComposerDrop";
 import { AgentContextBar } from "./AgentContextBar";
 import { AgentComposerDropOverlay } from "./AgentComposerDropOverlay";
-
 import { EffortPicker } from "./codex/EffortPicker";
 import type { useComposer } from "./codex/useComposer";
 import { useApp } from "../../state/AppContext";
@@ -23,29 +23,23 @@ import { useApp } from "../../state/AppContext";
 export function AgentComposerBox({
   skills,
   composer,
-  defaultModel,
-  models,
   isRunning,
-  onChangeModel,
   onInterrupt,
 }: {
   skills: AgentSkillMeta[];
   composer: ReturnType<typeof useComposer>;
-  defaultModel?: string;
-  models?: AgentModelOption[];
   isRunning: boolean;
-  onChangeModel: (m: string) => void;
   onInterrupt: () => void;
 }) {
   const { t } = useI18n();
-  const { agentStore } = useApp();
+  const { agentStore, workspace } = useApp();
+  const omni = agentStore.activeEngine === "omni";
+  const pinned = useTaskModel();
   const {
     promptInput,
     selectedSkillId,
-    model: selectedModel,
     setPromptInput: onChangePrompt,
   } = composer;
-  const onClearSkill = () => composer.setSelectedSkillId(undefined);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const picker = useReferencePicker(textareaRef, promptInput, onChangePrompt);
@@ -83,7 +77,7 @@ export function AgentComposerBox({
         <ReferencePicker picker={picker} composer={composer} />
         <SelectedSkill
           selectedSkillId={selectedSkillId}
-          onClearSkill={onClearSkill}
+          onClearSkill={() => composer.setSelectedSkillId(undefined)}
         />
         <FadeTextarea
           ref={textareaRef}
@@ -123,29 +117,44 @@ export function AgentComposerBox({
         <div className="agent-composer-bar" data-running={isRunning}>
           <div className="agent-composer-left">
             <AgentUploadButtons disabled={uploadDisabled} />
-            {agentStore?.activeEngine === "omni" ? (
+            <div className="agent-model-controls">
+              {pinned ? (
+                <span className="text-xs truncate" title={pinned}>
+                  {pinned}
+                </span>
+              ) : (
+                <AgentModelPicker
+                  compact
+                  key={agentStore.activeSessionId}
+                  disabled={(!omni && isRunning) || composer.sending}
+                  value={
+                    omni
+                      ? (workspace.settings.agentOmniModel ?? "")
+                      : composer.model
+                  }
+                  defaultModel={
+                    omni
+                      ? workspace.settings.aiModel
+                      : agentStore.activeEngineStatus?.defaultModel
+                  }
+                  models={composer.models}
+                  onChange={composer.changeModel}
+                />
+              )}
+              {!isRunning && !pinned && (
+                <EffortPicker
+                  omni={omni}
+                  effort={composer.effort}
+                  efforts={composer.efforts}
+                  defaultEffort={composer.defaultEffort}
+                  setChoice={composer.setChoice}
+                  disabled={composer.sending}
+                />
+              )}
+            </div>
+            {omni && (
               <OmniApprovalPicker
                 key={agentStore.activeSessionId}
-                model={selectedModel}
-                disabled={composer.sending}
-              />
-            ) : (
-              <AgentModelPicker
-                compact
-                disabled={isRunning || composer.sending}
-                value={selectedModel}
-                defaultModel={defaultModel}
-                models={models}
-                onChange={onChangeModel}
-              />
-            )}
-            {!isRunning && (
-              <EffortPicker
-                omni={agentStore.activeEngine === "omni"}
-                effort={composer.effort}
-                efforts={composer.efforts}
-                defaultEffort={composer.defaultEffort}
-                setChoice={composer.setChoice}
                 disabled={composer.sending}
               />
             )}
