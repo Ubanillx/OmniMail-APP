@@ -9,7 +9,7 @@
 .label-edit-popover {
   position: fixed;
   z-index: 125;
-  border-radius: var(--corner-12);
+  border-radius: var(--radius-popover);
   background: var(--bg-popover);
   border: 1px solid var(--border-popover);
   box-shadow: var(--shadow-popover);
