@@ -267,7 +267,7 @@ task dev
 # 全量质量门禁（绑定生成 + 格式检查 + ESLint + TS 类型检查 + 前后端单测 + go vet + 开发构建）
 task verify
 
-# 单独构建内嵌前端的开发版可执行文件（输出至 desktop/bin/omnimail.exe）
+# 单独构建内嵌前端的开发版可执行文件（Windows 输出至 desktop/bin/omnimail-dev.exe）
 task build
 
 # 封装生产级 Windows x64 NSIS 安装包与 SHA256SUMS.txt（输出至 dist/release/<VERSION>/）
