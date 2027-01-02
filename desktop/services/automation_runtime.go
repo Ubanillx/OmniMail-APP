@@ -14,6 +14,7 @@ import (
 
 func AttachAutomationRuntime(pipeline *MailPipelineCoordinator, svc *AgentService) {
 	pipeline.agentTasks = svc
+	svc.filedMail = pipeline.notifyFiled
 }
 
 func (p *MailPipelineCoordinator) QueueIncomingTasks(tx *sql.Tx, account, id, rfcID, sender, subject, original, final string, now int64) (bool, error) {

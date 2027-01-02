@@ -45,6 +45,7 @@ type AgentService struct {
 	omniReads       omniagent.WorkspaceReads
 	automationSync  SyncDriver
 	automationToast func(*profilemgr.Session, string, string, string)
+	filedMail       func(*profilemgr.Session, string, string, []string)
 	recoveredDB     *sql.DB
 	automationDB    *sql.DB
 	automationDone  chan struct{}
