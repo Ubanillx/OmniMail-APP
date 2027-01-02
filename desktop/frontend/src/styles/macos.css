@@ -26,6 +26,10 @@ html[data-platform="darwin"]:not([data-fullscreen="true"])
 html[data-platform="darwin"][data-fullscreen="true"] .app-shell .topbar {
   padding-left: 14px;
 }
+html[data-platform="darwin"] .companion-icon {
+  border: 1px solid var(--border-popover);
+  box-shadow: none;
+}
 html[data-platform="darwin"] .onboarding-page .window-drag-region {
   padding-left: 68px;
   transition: padding-left var(--dur-fast) var(--ease-standard);
