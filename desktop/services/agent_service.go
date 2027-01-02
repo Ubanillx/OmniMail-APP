@@ -86,6 +86,9 @@ func NewAgentService(mgr *profilemgr.Manager, mcpMgr *mcpserver.Manager, bus *ev
 		permWaiters:   make(map[string]*pendingPermWaiter),
 		sessionGrants: make(map[string]bool),
 	}
+	if mcpMgr != nil {
+		mcpMgr.AutomationCatalog = svc.automationCatalog
+	}
 	if bus != nil {
 		bus.Subscribe(svc.onBusEvent)
 	}
