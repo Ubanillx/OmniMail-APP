@@ -5,34 +5,54 @@ import { Icon } from "../../common/Icon";
 import { FadeScroll } from "../../common/scroll-fade/FadeScroll";
 import { Button } from "../../ui/button";
 import { ConnectSyncDock } from "../ConnectSyncDock";
+import {
+  WindowControls,
+  handleDragRegionDoubleClick,
+} from "../../shell/WindowControls";
 import "./setup.css";
 
-export type Step = 1 | 2 | 3;
+export type Step = 1 | 2 | 3 | 4;
+
+function SetupHeader() {
+  return (
+    <header
+      className="onboarding-topbar window-drag-region"
+      onDoubleClick={handleDragRegionDoubleClick}
+    >
+      <div className="onboarding-topbar-spacer" />
+      <WindowControls />
+    </header>
+  );
+}
 
 export function SetupProgress({ step }: { step: Step }) {
   const { t } = useI18n();
   return (
-    <ol
-      className="ob-progress"
-      aria-label={t("onboarding.pageScrollLabel")}
-      aria-live="polite"
-    >
-      {(
-        [
-          "onboarding.welcome",
-          "onboarding.mailStep",
-          "onboarding.aiStep",
-        ] as const
-      ).map((key, index) => (
-        <li
-          key={key}
-          aria-current={step === index + 1 ? "step" : undefined}
-          className={index < step ? "is-reached" : undefined}
-        >
-          {t(key)}
-        </li>
-      ))}
-    </ol>
+    <>
+      <SetupHeader />
+      <ol
+        className="ob-progress"
+        aria-label={t("onboarding.pageScrollLabel")}
+        aria-live="polite"
+      >
+        {(
+          [
+            "onboarding.welcome",
+            "onboarding.mailStep",
+            "onboarding.importStep",
+            "onboarding.aiStep",
+          ] as const
+        ).map((key, index) => (
+          <li
+            key={key}
+            aria-current={step === index + 1 ? "step" : undefined}
+            className={index < step ? "is-reached" : undefined}
+          >
+            {t(key)}
+          </li>
+        ))}
+      </ol>
+    </>
   );
 }
 
