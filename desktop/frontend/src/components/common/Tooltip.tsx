@@ -9,8 +9,14 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { formatPlatformShortcut, isMacClient } from "../../utils/platform";
+import {
+  computeTooltipPos,
+  isElementTruncated,
+  type TooltipAnchorPos,
+  type TooltipPlacement,
+} from "./tooltipPosition";
 
-export type TooltipPlacement = "bottom" | "top" | "right" | "left";
+export type { TooltipPlacement } from "./tooltipPosition";
 
 interface TooltipProps {
   label?: string;
@@ -18,13 +24,9 @@ interface TooltipProps {
   shortcut?: string;
   placement?: TooltipPlacement;
   delayMs?: number;
+  /** 仅当目标元素文本实际水平溢出省略时才显示提示，避免未截断文本重复弹窗 */
+  onlyWhenTruncated?: boolean;
   children: ReactNode;
-}
-
-interface AnchorPos {
-  left: number;
-  top: number;
-  side: TooltipPlacement;
 }
 
 let activeTooltipCount = 0;
@@ -40,9 +42,10 @@ export function Tooltip({
   shortcut,
   placement = "bottom",
   delayMs = 350,
+  onlyWhenTruncated = false,
   children,
 }: TooltipProps) {
-  const [pos, setPos] = useState<AnchorPos | null>(null);
+  const [pos, setPos] = useState<TooltipAnchorPos | null>(null);
   const timerRef = useRef<number | null>(null);
   const triggerElRef = useRef<HTMLElement | null>(null);
 
@@ -58,58 +61,29 @@ export function Tooltip({
     setPos(null);
   }, [clearTimer]);
 
-  const computePos = useCallback(
-    (el: HTMLElement, width = 120, height = 30): AnchorPos => {
-      const r = el.getBoundingClientRect();
-      const clamp = (value: number, max: number) =>
-        Math.max(8, Math.min(value, max - 8));
-      const maxX = window.innerWidth - width;
-      const maxY = window.innerHeight - height;
-      if (placement === "right" || placement === "left") {
-        const right = window.innerWidth - r.right;
-        const left = r.left;
-        const useRight =
-          placement === "right"
-            ? right >= width + 16 || right >= left
-            : left < width + 16 && right > left;
-        return {
-          left: clamp(useRight ? r.right + 8 : r.left - width - 8, maxX),
-          // 左右侧的动画使用 translateY(-50%)，定位点取气泡中心。
-          top: clamp(r.top + (r.height - height) / 2, maxY) + height / 2,
-          side: useRight ? "right" : "left",
-        };
-      }
-      const below = window.innerHeight - r.bottom;
-      const above =
-        placement === "top"
-          ? r.top >= height + 14 || r.top >= below
-          : below < height + 14 && r.top > below;
-      return {
-        left: clamp(r.left + (r.width - width) / 2, maxX),
-        top: clamp(above ? r.top - height - 6 : r.bottom + 6, maxY),
-        side: above ? "top" : "bottom",
-      };
-    },
-    [placement],
-  );
-
   const scheduleShow = useCallback(
     (wrapperEl: HTMLElement) => {
       if (!label) return;
       const target = getTargetElement(wrapperEl);
+      if (onlyWhenTruncated && !isElementTruncated(target)) return;
       triggerElRef.current = target;
       clearTimer();
       const isWarm =
         activeTooltipCount > 0 || Date.now() - lastTooltipClosedAt < 280;
       if (isWarm) {
-        setPos(computePos(target));
+        setPos(computeTooltipPos(target, placement));
         return;
       }
       timerRef.current = window.setTimeout(() => {
-        if (target.isConnected) setPos(computePos(target));
+        if (
+          target.isConnected &&
+          (!onlyWhenTruncated || isElementTruncated(target))
+        ) {
+          setPos(computeTooltipPos(target, placement));
+        }
       }, delayMs);
     },
-    [label, clearTimer, computePos, delayMs],
+    [label, onlyWhenTruncated, clearTimer, placement, delayMs],
   );
 
   useEffect(() => {
@@ -129,8 +103,9 @@ export function Tooltip({
   const measureRef = useCallback(
     (node: HTMLDivElement | null) => {
       if (!node || !triggerElRef.current) return;
-      const next = computePos(
+      const next = computeTooltipPos(
         triggerElRef.current,
+        placement,
         node.offsetWidth,
         node.offsetHeight,
       );
@@ -143,7 +118,7 @@ export function Tooltip({
           : prev,
       );
     },
-    [computePos],
+    [placement],
   );
 
   if (!label) return <>{children}</>;

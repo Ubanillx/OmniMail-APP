@@ -17,7 +17,6 @@ export const addAccountPicker: typeof zhPicker = {
 
   pickerManualCardTitle: "Manual IMAP / SMTP",
   pickerManualCardSub: "For self-hosted and other work accounts",
-  pickerVaultFootnote: "Sign-in information is encrypted in this workspace.",
 
   pickerSearchPlaceholder: "Search providers, domains or servers",
   pickerSearchAria: "Search mail providers",

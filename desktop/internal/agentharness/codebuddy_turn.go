@@ -9,7 +9,7 @@ import (
 	"omnimail/internal/config"
 )
 
-func buildCodeBuddyTurnArgs(mcpConfigPath, settingsPath, sysPrompt, resumeSessionID, model string) []string {
+func buildCodeBuddyTurnArgs(mcpConfigPath, settingsPath, sysPrompt, resumeSessionID, model, effort string) []string {
 	args := []string{
 		"-p",
 		"--input-format", "stream-json",
@@ -29,6 +29,9 @@ func buildCodeBuddyTurnArgs(mcpConfigPath, settingsPath, sysPrompt, resumeSessio
 	if m != "" && m != "default-model" && m != "auto" {
 		args = append(args, "--model", m)
 	}
+	if e := strings.TrimSpace(effort); e != "" && ValidCodeBuddyEffort(e) {
+		args = append(args, "--effort", e)
+	}
 	if sid := strings.TrimSpace(resumeSessionID); sid != "" {
 		args = append(args, "--resume", sid)
 	}
@@ -36,6 +39,9 @@ func buildCodeBuddyTurnArgs(mcpConfigPath, settingsPath, sysPrompt, resumeSessio
 }
 
 func (d *CodeBuddyDriver) RunTurn(ctx context.Context, req TurnRequest, sink EventSink) (TurnOutcome, error) {
+	if !ValidCodeBuddyEffort(req.Effort) {
+		return TurnOutcome{}, errors.New("推理强度无效")
+	}
 	authMode, endpoint := resolveCodeBuddyAuthConfig(req.ProfileDir)
 	if authMode == config.CodebuddyAuthSelfHosted && endpoint == "" {
 		return TurnOutcome{}, errors.New("请先填写企业专属域名（例如 https://corp.sso.copilot.tencent.com）后再发起对话")
@@ -67,7 +73,7 @@ func (d *CodeBuddyDriver) RunTurn(ctx context.Context, req TurnRequest, sink Eve
 	defer removeSettings()
 
 	sysPrompt := BuildSystemPrompt(req.KnowledgeDir, req.SkillID, req.SkillPrompt, req.AdvancedPermissions)
-	args := buildCodeBuddyTurnArgs(mcpCfgPath, settingsPath, sysPrompt, req.RemoteSessionID, req.Model)
+	args := buildCodeBuddyTurnArgs(mcpCfgPath, settingsPath, sysPrompt, req.RemoteSessionID, req.Model, req.Effort)
 
 	procCtx, stopProc := context.WithCancel(ctx)
 	defer stopProc()

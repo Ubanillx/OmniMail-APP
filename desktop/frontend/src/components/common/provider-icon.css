@@ -41,10 +41,15 @@
   top: 2%;
 }
 
-/* 透明图形用品牌浅色延伸到四角，避免再出现一圈白边。 */
+/* Gmail 为高饱和四色透明标志，采用洁净微冷白底与安全边距避免撞色与圆角切边。 */
 .provider-icon[data-provider="gmail"] {
-  --mark-size: 103%;
-  background: linear-gradient(155deg, #ffd2c4, #bcdfff);
+  --mark-size: 82%;
+  background: linear-gradient(160deg, #ffffff, #f3f6fb);
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 7%);
+}
+[data-theme="dark"] .provider-icon[data-provider="gmail"] {
+  background: linear-gradient(160deg, #f8fafc, #e9eef6);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
 }
 .provider-icon[data-provider="netease"] {
   --mark-size: 88%;

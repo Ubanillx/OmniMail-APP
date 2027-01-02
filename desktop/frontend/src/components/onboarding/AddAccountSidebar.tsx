@@ -95,10 +95,6 @@ export function AddAccountSidebar({
             </span>
           </div>
         </Button>
-
-        <p className="aam-vault-footnote">
-          {t("onboarding.pickerVaultFootnote")}
-        </p>
       </div>
     </aside>
   );

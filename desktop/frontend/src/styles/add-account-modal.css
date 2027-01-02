@@ -166,8 +166,7 @@
     grid-area: 2 / 1 / 3 / -1;
   }
   .aam-side-heading,
-  .aam-manual-quick-sub,
-  .aam-vault-footnote {
+  .aam-manual-quick-sub {
     display: none;
   }
   .aam-nav-list {

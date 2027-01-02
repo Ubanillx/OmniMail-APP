@@ -1,12 +1,78 @@
-/* 首次配置的窗口、步骤进度和协议 */
+/* 首次配置的窗口、背景光晕与协议 */
 .onboarding-page {
+  --ob-exit-dur: 170ms;
+  --ob-enter-dur: 380ms;
+  --ob-enter-delay: 35ms;
+  position: relative;
+  isolation: isolate;
   width: 100%;
   height: 100vh;
   display: flex;
   flex-direction: column;
   background-color: var(--bg-canvas);
-  background-image: var(--bg-shell-mist);
+  background-image:
+    radial-gradient(54% 58% at 88% 8%, var(--mist-sand), transparent 60%),
+    linear-gradient(
+      135deg,
+      var(--mist-start),
+      var(--mist-mid) 52%,
+      var(--mist-end)
+    );
   overflow: hidden;
+}
+.onboarding-page > :not(.onboarding-mist) {
+  position: relative;
+  z-index: 1;
+}
+.onboarding-mist {
+  position: absolute;
+  inset: -14%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.onboarding-mist::before,
+.onboarding-mist::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  transition:
+    transform 680ms var(--ease-standard),
+    opacity 680ms var(--ease-standard);
+}
+.onboarding-mist::before {
+  top: -6%;
+  left: -6%;
+  width: 62%;
+  height: 70%;
+  background: radial-gradient(circle, var(--mist-teal), transparent 64%);
+  opacity: 0.92;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.onboarding-mist::after {
+  right: -8%;
+  bottom: -10%;
+  width: 58%;
+  height: 68%;
+  background: radial-gradient(circle, var(--mist-violet), transparent 62%);
+  opacity: 0.82;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.onboarding-page[data-step="2"] .onboarding-mist::before {
+  transform: translate3d(9%, 4%, 0) scale(1.04);
+  opacity: 0.96;
+}
+.onboarding-page[data-step="2"] .onboarding-mist::after {
+  transform: translate3d(-6%, -5%, 0) scale(1.06);
+  opacity: 0.9;
+}
+.onboarding-page[data-step="3"] .onboarding-mist::before {
+  transform: translate3d(16%, 8%, 0) scale(0.95);
+  opacity: 0.72;
+}
+.onboarding-page[data-step="3"] .onboarding-mist::after {
+  transform: translate3d(-12%, -10%, 0) scale(1.14);
+  opacity: 1;
 }
 .onboarding-topbar {
   height: 44px;
@@ -20,39 +86,6 @@
 .onboarding-topbar-spacer {
   flex: 1;
   min-width: 0;
-}
-.ob-progress {
-  margin: 6px auto 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  gap: 28px;
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-.ob-progress li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.ob-progress li::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  background: var(--border-strong);
-  border-radius: var(--radius-pill);
-}
-.ob-progress .is-reached {
-  color: var(--text-ink);
-}
-.ob-progress .is-reached::before {
-  background: currentColor;
-}
-.ob-progress [aria-current] {
-  font-weight: 600;
-}
-.ob-progress [aria-current]::before {
-  width: 28px;
 }
 .onboarding-stage {
   flex: 1;

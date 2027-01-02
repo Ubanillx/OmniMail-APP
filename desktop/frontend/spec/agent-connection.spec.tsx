@@ -107,7 +107,7 @@ it("首次展开时探测并恢复对话，收起再展开复用现有会话", a
   expect(agentApi.probeEngines).not.toHaveBeenCalled();
   await render();
   expect(status()).toContain("正在连接 Codex");
-  expect(document.querySelector(".ai-card-tinted")).toBeNull();
+  expect(document.querySelector(".agent-setup-card")).toBeNull();
   await act(async () => resolveProbe(MOCK_AGENT_ENGINES));
   expect(status()).toContain("正在加载会话记录");
   expect(input()).toBeNull();
@@ -142,7 +142,7 @@ it("故障可分别重试，真实未登录才显示登录引导", async () => {
     { ...MOCK_AGENT_ENGINES[0], authenticated: false },
   ]);
   await act(async () => store.refreshProbe());
-  expect(document.querySelector(".ai-card-tinted")).not.toBeNull();
+  expect(document.querySelector(".agent-setup-card")).not.toBeNull();
   expect(status()).toBeUndefined();
 });
 

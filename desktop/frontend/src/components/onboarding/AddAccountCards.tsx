@@ -3,6 +3,7 @@ import { useI18n } from "../../i18n";
 import type { ProviderCatalogItem, ProviderId } from "../../types/account";
 import { Icon } from "../common/Icon";
 import { ProviderIcon } from "../common/ProviderIcon";
+import { Tooltip } from "../common/Tooltip";
 
 export function ProviderOptionCard({
   item,
@@ -15,15 +16,18 @@ export function ProviderOptionCard({
     <Button
       variant="plain"
       className="aam-provider-card"
-      title={item.subtitle}
       onClick={() => onSelect(item)}
     >
       <div className="aam-card-main">
         <ProviderIcon provider={item.id} size={34} />
         <div className="aam-card-meta">
-          <span className="aam-card-name truncate">{item.name}</span>
+          <Tooltip label={item.name} onlyWhenTruncated>
+            <span className="aam-card-name truncate">{item.name}</span>
+          </Tooltip>
           <span className="aam-card-badge">{item.badgeText}</span>
-          <span className="aam-card-sub truncate">{item.subtitle}</span>
+          <Tooltip label={item.subtitle} onlyWhenTruncated>
+            <span className="aam-card-sub truncate">{item.subtitle}</span>
+          </Tooltip>
         </div>
       </div>
     </Button>
@@ -32,6 +36,8 @@ export function ProviderOptionCard({
 
 export function CustomBalanceCard({ onClick }: { onClick: () => void }) {
   const { t } = useI18n();
+  const title = t("onboarding.pickerCustomCardTitle");
+  const sub = t("onboarding.pickerCustomCardSub");
   return (
     <Button
       variant="plain"
@@ -41,15 +47,15 @@ export function CustomBalanceCard({ onClick }: { onClick: () => void }) {
       <div className="aam-card-main">
         <ProviderIcon provider="imap" size={34} />
         <div className="aam-card-meta">
-          <span className="aam-card-name truncate">
-            {t("onboarding.pickerCustomCardTitle")}
-          </span>
+          <Tooltip label={title} onlyWhenTruncated>
+            <span className="aam-card-name truncate">{title}</span>
+          </Tooltip>
           <span className="aam-card-badge">
             {t("onboarding.pickerCustomCardBadge")}
           </span>
-          <span className="aam-card-sub truncate">
-            {t("onboarding.pickerCustomCardSub")}
-          </span>
+          <Tooltip label={sub} onlyWhenTruncated>
+            <span className="aam-card-sub truncate">{sub}</span>
+          </Tooltip>
         </div>
       </div>
     </Button>
@@ -64,16 +70,21 @@ export function EnterpriseExtraBanners({
   onOpenManualImap: () => void;
 }) {
   const { t } = useI18n();
+  const oauthTitle = t("onboarding.pickerEnterpriseOAuthTitle");
+  const oauthSub = t("onboarding.pickerEnterpriseOAuthSub");
+  const manualTitle = t("onboarding.pickerEnterpriseManualTitle");
+  const manualSub = t("onboarding.pickerEnterpriseManualSub");
+
   return (
     <div className="aam-ent-extras">
       <div className="aam-ent-banner">
         <div className="aam-ent-banner-meta">
-          <strong className="aam-card-name truncate">
-            {t("onboarding.pickerEnterpriseOAuthTitle")}
-          </strong>
-          <span className="aam-card-sub truncate">
-            {t("onboarding.pickerEnterpriseOAuthSub")}
-          </span>
+          <Tooltip label={oauthTitle} onlyWhenTruncated>
+            <strong className="aam-card-name truncate">{oauthTitle}</strong>
+          </Tooltip>
+          <Tooltip label={oauthSub} onlyWhenTruncated>
+            <span className="aam-card-sub truncate">{oauthSub}</span>
+          </Tooltip>
         </div>
         <div className="aam-ent-banner-actions">
           <Button
@@ -97,12 +108,12 @@ export function EnterpriseExtraBanners({
         <div className="aam-card-main">
           <ProviderIcon provider="imap" size={34} />
           <div className="aam-card-meta">
-            <strong className="aam-card-name truncate">
-              {t("onboarding.pickerEnterpriseManualTitle")}
-            </strong>
-            <span className="aam-card-sub truncate">
-              {t("onboarding.pickerEnterpriseManualSub")}
-            </span>
+            <Tooltip label={manualTitle} onlyWhenTruncated>
+              <strong className="aam-card-name truncate">{manualTitle}</strong>
+            </Tooltip>
+            <Tooltip label={manualSub} onlyWhenTruncated>
+              <span className="aam-card-sub truncate">{manualSub}</span>
+            </Tooltip>
           </div>
         </div>
         <Button variant="secondary" size="sm" onClick={onOpenManualImap}>

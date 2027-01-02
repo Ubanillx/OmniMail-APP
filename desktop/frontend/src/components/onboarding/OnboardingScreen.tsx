@@ -1,33 +1,33 @@
 import { Activity, useEffect, useRef, useState } from "react";
 import { useI18n } from "../../i18n";
 import { useApp } from "../../state/AppContext";
-import { Checkbox } from "../common/Checkbox";
 import { Icon } from "../common/Icon";
 import {
   Features,
+  OnboardingTopBar,
   SetupIntro,
   SetupPanel,
   SetupProgress,
+  SetupStage,
+  SetupStepLayer,
   type Step,
 } from "./setup/SetupLayout";
+import { useStepTransition } from "./setup/useStepTransition";
 import { MailStep } from "./setup/MailStep";
 import { ImportStep } from "./setup/ImportStep";
 import { AiStep } from "./setup/AiStep";
 import { useManualImapController } from "./useManualImapController";
 import { Button } from "../ui/button";
 import { OnboardingAppearancePicker } from "./OnboardingAppearancePicker";
+import { OnboardingLegalCheckbox } from "./OnboardingLegalCheckbox";
 
 export function OnboardingScreen() {
   const { workspace, desktopBridge, toastStore } = useApp();
   const { t } = useI18n();
-  const [step, setStep] = useState<Step>(1);
-  const [visited, setVisited] = useState(1);
+  const { step, direction, maxReached, goToStep, phaseFor } =
+    useStepTransition(1);
   const manual = useManualImapController();
   const finish = () => workspace.setScreen("mail");
-  function go(next: Step) {
-    setVisited(Math.max(visited, next));
-    setStep(next);
-  }
   const [agreedLegal, setAgreedLegal] = useState(false);
   const [legalError, setLegalError] = useState(false);
   const [legalShaking, setLegalShaking] = useState(false);
@@ -35,11 +35,7 @@ export function OnboardingScreen() {
   const legalRowRef = useRef<HTMLDivElement>(null);
   const shakeTimerRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (shakeTimerRef.current !== null) clearTimeout(shakeTimerRef.current);
-    };
-  }, []);
+  useEffect(() => () => clearTimeout(shakeTimerRef.current ?? undefined), []);
 
   const dataDir = desktopBridge.storage.dataDir;
   const markLegalAgreed = () => {
@@ -63,8 +59,7 @@ export function OnboardingScreen() {
         ?.querySelector<HTMLElement>('[role="checkbox"]')
         ?.focus();
     });
-    if (shakeTimerRef.current !== null)
-      window.clearTimeout(shakeTimerRef.current);
+    clearTimeout(shakeTimerRef.current ?? undefined);
     shakeTimerRef.current = window.setTimeout(
       () => setLegalShaking(false),
       280,
@@ -73,35 +68,54 @@ export function OnboardingScreen() {
 
   const requireLegalAndCommit = async (nextAction: () => void) => {
     if (submitting) return;
-    if (!agreedLegal) {
-      nudgeLegalConsent();
-      return;
-    }
+    if (!agreedLegal) return nudgeLegalConsent();
     setSubmitting(true);
     try {
       if (!desktopBridge.storage.initialized)
         await desktopBridge.completeInitialSetup(dataDir);
       nextAction();
     } catch (err) {
+      const detail =
+        err instanceof Error
+          ? err.message
+          : t("onboarding.checkDirPermFallback");
       toastStore.pushToast({
         tone: "danger",
         title: t("onboarding.saveDataDirFailed"),
-        detail:
-          err instanceof Error
-            ? err.message
-            : t("onboarding.checkDirPermFallback"),
+        detail,
       });
     } finally {
       setSubmitting(false);
     }
   };
 
+  const handleProgressSelect = (target: Step) => {
+    if (target === step) return;
+    const jump = () => goToStep(target);
+    if (step === 1 && target > 1) void requireLegalAndCommit(jump);
+    else jump();
+  };
+
+  const [step1Phase, step2Phase, step3Phase, step4Phase] = [
+    phaseFor(1),
+    phaseFor(2),
+    phaseFor(3),
+    phaseFor(4),
+  ];
+
   return (
-    <div className="onboarding-page">
-      <SetupProgress step={step} />
-      <main className="onboarding-stage" data-step={step}>
-        {step === 1 && (
-          <>
+    <div className="onboarding-page" data-step={step}>
+      <div className="onboarding-mist" aria-hidden="true" />
+      <OnboardingTopBar />
+      <SetupProgress
+        step={step}
+        maxReached={maxReached}
+        disabled={submitting}
+        onSelectStep={handleProgressSelect}
+      />
+      <SetupStage step={step} direction={direction}>
+        {step1Phase && (
+          <SetupStepLayer phase={step1Phase} direction={direction}>
             <SetupIntro title={t("onboarding.setupHeading")}>
               <Features />
             </SetupIntro>
@@ -120,7 +134,7 @@ export function OnboardingScreen() {
               action={
                 <Button
                   disabled={submitting}
-                  onClick={() => void requireLegalAndCommit(() => setStep(2))}
+                  onClick={() => void requireLegalAndCommit(() => goToStep(2))}
                 >
                   {t("onboarding.nextStep")}
                   <Icon name="arrowRight" size={15} />
@@ -132,32 +146,13 @@ export function OnboardingScreen() {
                 ref={legalRowRef}
                 className={`onboarding-legal-row${legalError ? " is-error" : ""}${legalShaking ? " is-shaking" : ""}`}
               >
-                <Checkbox
+                <OnboardingLegalCheckbox
                   checked={agreedLegal}
                   onChange={(next) =>
                     next ? markLegalAgreed() : setAgreedLegal(false)
                   }
-                  ariaLabel={t("onboarding.agreeLegalAria")}
-                >
-                  <span className="onboarding-legal-text">
-                    {t("onboarding.readAndAgreePrefix")}
-                    <Button
-                      variant="plain"
-                      className="onboarding-legal-link"
-                      onClick={() => openDoc("terms")}
-                    >
-                      {t("onboarding.termsLink")}
-                    </Button>
-                    {t("onboarding.legalAndConj")}
-                    <Button
-                      variant="plain"
-                      className="onboarding-legal-link"
-                      onClick={() => openDoc("privacy")}
-                    >
-                      {t("onboarding.privacyLink")}
-                    </Button>
-                  </span>
-                </Checkbox>
+                  onOpenDoc={openDoc}
+                />
                 {legalError && (
                   <div className="onboarding-legal-error" role="alert">
                     <Icon name="alertCircle" size={14} />
@@ -166,33 +161,40 @@ export function OnboardingScreen() {
                 )}
               </div>
             </SetupPanel>
-          </>
+          </SetupStepLayer>
         )}
-        {step === 2 && (
-          <MailStep
-            manual={manual}
-            onBack={() => setStep(1)}
-            onNext={() => go(3)}
-          />
-        )}
-        {visited >= 3 && (
-          <Activity
-            key={workspace.activeProfileId}
-            mode={step === 3 ? "visible" : "hidden"}
-          >
-            <ImportStep onBack={() => setStep(2)} onNext={() => go(4)} />
-          </Activity>
-        )}
-        {visited >= 4 && (
-          <Activity mode={step === 4 ? "visible" : "hidden"}>
-            <AiStep
-              key={workspace.activeProfileId}
-              onBack={() => setStep(3)}
-              onFinish={finish}
+        {step2Phase && (
+          <SetupStepLayer phase={step2Phase} direction={direction}>
+            <MailStep
+              manual={manual}
+              exiting={step2Phase === "exiting"}
+              onBack={() => goToStep(1)}
+              onNext={() => goToStep(3)}
             />
+          </SetupStepLayer>
+        )}
+        {maxReached >= 3 && (
+          <Activity mode={step3Phase ? "visible" : "hidden"}>
+            <SetupStepLayer phase={step3Phase ?? "idle"} direction={direction}>
+              <ImportStep
+                onBack={() => goToStep(2)}
+                onNext={() => goToStep(4)}
+              />
+            </SetupStepLayer>
           </Activity>
         )}
-      </main>
+        {maxReached >= 4 && (
+          <Activity mode={step4Phase ? "visible" : "hidden"}>
+            <SetupStepLayer phase={step4Phase ?? "idle"} direction={direction}>
+              <AiStep
+                key={workspace.activeProfileId}
+                onBack={() => goToStep(3)}
+                onFinish={finish}
+              />
+            </SetupStepLayer>
+          </Activity>
+        )}
+      </SetupStage>
     </div>
   );
 }

@@ -17,20 +17,25 @@ var (
 	errAuthURLTimeout       = errors.New("codebuddy authUrl timeout")
 )
 
-func (d *CodeBuddyDriver) probeACPAuth(ctx context.Context, bin string, env []string, profileDir, authMode, endpoint string) (bool, error) {
-	if os.Getenv("CODEBUDDY_API_KEY") != "" || os.Getenv("CODEBUDDY_AUTH_TOKEN") != "" {
-		return true, nil
+func acpProbeErr(hasEnvToken bool, err error) (codeBuddyACPProbe, error) {
+	if hasEnvToken {
+		return codeBuddyACPProbe{authenticated: true}, nil
 	}
+	return codeBuddyACPProbe{}, err
+}
+
+func (d *CodeBuddyDriver) probeACP(ctx context.Context, bin string, env []string, profileDir, authMode, endpoint string) (codeBuddyACPProbe, error) {
+	hasEnvToken := os.Getenv("CODEBUDDY_API_KEY") != "" || os.Getenv("CODEBUDDY_AUTH_TOKEN") != ""
 	if authMode == config.CodebuddyAuthSelfHosted && endpoint == "" {
-		return false, ErrLoginRequired
+		return acpProbeErr(hasEnvToken, ErrLoginRequired)
 	}
 	cwd, err := ResolveWorkingDir(profileDir, "")
 	if err != nil {
-		return false, err
+		return acpProbeErr(hasEnvToken, err)
 	}
 	settingsPath, removeSettings, err := writeCodeBuddySettingsOverlay(profileDir, authMode, endpoint)
 	if err != nil {
-		return false, err
+		return acpProbeErr(hasEnvToken, err)
 	}
 	defer removeSettings()
 
@@ -48,15 +53,15 @@ func (d *CodeBuddyDriver) probeACPAuth(ctx context.Context, bin string, env []st
 	configureChildProcess(cmd)
 	in, err := cmd.StdinPipe()
 	if err != nil {
-		return false, ErrProtocolFailed
+		return acpProbeErr(hasEnvToken, ErrProtocolFailed)
 	}
 	out, err := cmd.StdoutPipe()
 	if err != nil {
 		_ = in.Close()
-		return false, ErrProtocolFailed
+		return acpProbeErr(hasEnvToken, ErrProtocolFailed)
 	}
 	if err := cmd.Start(); err != nil {
-		return false, ErrProtocolFailed
+		return acpProbeErr(hasEnvToken, ErrProtocolFailed)
 	}
 	guard := bindProcessGuard(cmd)
 	defer func() {
@@ -77,23 +82,26 @@ func (d *CodeBuddyDriver) probeACPAuth(ctx context.Context, bin string, env []st
 		"clientInfo":      map[string]string{"name": "omnimail", "version": "1.0.0"},
 		"capabilities":    map[string]any{"fs": map[string]bool{"readTextFile": true, "writeTextFile": false}},
 	}, true, &initRes, nil); err != nil {
-		return false, err
+		return acpProbeErr(hasEnvToken, err)
 	}
-	if initRes.AuthRequired || (initRes.Authenticated != nil && !*initRes.Authenticated) {
-		return false, ErrLoginRequired
+	if !hasEnvToken && (initRes.AuthRequired || (initRes.Authenticated != nil && !*initRes.Authenticated)) {
+		return codeBuddyACPProbe{}, ErrLoginRequired
 	}
-	var newRes struct {
-		SessionID string `json:"sessionId"`
-	}
+	var newRes acpSessionNewResult
 	err = rpc.call("session/new", map[string]any{"cwd": cwd, "mcpServers": []any{}}, true, &newRes, nil)
 	if err != nil {
 		lower := strings.ToLower(err.Error())
-		if strings.Contains(lower, "auth") || strings.Contains(lower, "login") {
-			return false, ErrLoginRequired
+		if !hasEnvToken && (strings.Contains(lower, "auth") || strings.Contains(lower, "login")) {
+			return codeBuddyACPProbe{}, ErrLoginRequired
 		}
-		return false, err
+		return acpProbeErr(hasEnvToken, err)
 	}
-	return newRes.SessionID != "", nil
+	defModel, models := parseCodeBuddyACPModels(newRes)
+	return codeBuddyACPProbe{
+		authenticated: newRes.SessionID != "" || hasEnvToken,
+		defaultModel:  defModel,
+		models:        models,
+	}, nil
 }
 
 func runCodeBuddyACPLogin(ctx context.Context, bin, cwd string, env []string, profileDir, authMode, endpoint string, openURL func(string) error) error {

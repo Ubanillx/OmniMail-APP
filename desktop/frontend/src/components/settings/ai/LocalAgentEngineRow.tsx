@@ -1,3 +1,4 @@
+import { AsyncActionButton } from "../../common/AsyncActionButton";
 import { Button } from "../../ui/button";
 import { useState } from "react";
 import { useI18n } from "../../../i18n";
@@ -67,15 +68,18 @@ export function LocalAgentEngineRow({
     (engine.installed && (!engine.authenticated || isWorkBuddy)) ||
     (!engine.installed && engine.canAutoInstall);
 
-  const loginLabelKey = !engine.installed
-    ? loggingIn
-      ? "agentCopilot.guideAutoInstallingBtn"
-      : "agentCopilot.guideAutoInstallBtn"
-    : loggingIn
-      ? "agentCopilot.guideLoggingInBtn"
+  const idleLoginLabel = t(
+    !engine.installed
+      ? "agentCopilot.guideAutoInstallBtn"
       : engine.authenticated
         ? "agentCopilot.guideReloginBtn"
-        : "agentCopilot.guideLoginBtn";
+        : "agentCopilot.guideLoginBtn",
+  );
+  const loadingLoginLabel = t(
+    !engine.installed
+      ? "agentCopilot.guideAutoInstallingBtn"
+      : "agentCopilot.guideLoggingInBtn",
+  );
 
   const handleLoginClick = async () => {
     if (
@@ -133,14 +137,14 @@ export function LocalAgentEngineRow({
             />
           )}
           {canLoginBtn && (
-            <Button
+            <AsyncActionButton
+              status={loggingIn ? "loading" : "idle"}
               variant="secondary"
               size="sm"
-              disabled={loggingIn}
+              idleLabel={idleLoginLabel}
+              loadingLabel={loadingLoginLabel}
               onClick={() => void handleLoginClick()}
-            >
-              {t(loginLabelKey)}
-            </Button>
+            />
           )}
           <AgentCancelLoginButton
             loggingIn={loggingIn}

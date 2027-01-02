@@ -1,80 +1,149 @@
-import type { ReactNode } from "react";
-import { useI18n } from "../../../i18n";
-import { BrandLogo } from "../../common/BrandLogo";
-import { Icon } from "../../common/Icon";
-import { FadeScroll } from "../../common/scroll-fade/FadeScroll";
-import { Button } from "../../ui/button";
-import { ConnectSyncDock } from "../ConnectSyncDock";
 import {
-  WindowControls,
-  handleDragRegionDoubleClick,
-} from "../../shell/WindowControls";
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { useI18n } from "../../../i18n";
+import { Icon } from "../../common/Icon";
+import { Button } from "../../ui/button";
 import "./setup.css";
+import "./setup-motion.css";
+import "./setup-slide.css";
+
+export {
+  OnboardingTopBar,
+  SetupStage,
+  SetupStepLayer,
+} from "./SetupStageContext";
+export { SetupIntro, SetupPanel, type SetupPanelProps } from "./SetupStepPanes";
 
 export type Step = 1 | 2 | 3 | 4;
 
-function SetupHeader() {
-  return (
-    <header
-      className="onboarding-topbar window-drag-region"
-      onDoubleClick={handleDragRegionDoubleClick}
-    >
-      <div className="onboarding-topbar-spacer" />
-      <WindowControls />
-    </header>
-  );
+const STEP_ITEMS = [
+  { step: 1 as Step, key: "onboarding.welcome" },
+  { step: 2 as Step, key: "onboarding.mailStep" },
+  { step: 3 as Step, key: "onboarding.importStep" },
+  { step: 4 as Step, key: "onboarding.aiStep" },
+] as const;
+
+interface ThumbRect {
+  left: number;
+  width: number;
+  ready: boolean;
 }
 
-export function SetupProgress({ step }: { step: Step }) {
-  const { t } = useI18n();
-  return (
-    <>
-      <SetupHeader />
-      <ol
-        className="ob-progress"
-        aria-label={t("onboarding.pageScrollLabel")}
-        aria-live="polite"
-      >
-        {(
-          [
-            "onboarding.welcome",
-            "onboarding.mailStep",
-            "onboarding.importStep",
-            "onboarding.aiStep",
-          ] as const
-        ).map((key, index) => (
-          <li
-            key={key}
-            aria-current={step === index + 1 ? "step" : undefined}
-            className={index < step ? "is-reached" : undefined}
-          >
-            {t(key)}
-          </li>
-        ))}
-      </ol>
-    </>
-  );
-}
-
-export function SetupIntro({
-  title,
-  description,
-  children,
-  showConnections = false,
+export function SetupProgress({
+  step,
+  maxReached = step,
+  disabled = false,
+  onSelectStep,
 }: {
-  title: string;
-  description?: string;
-  children: ReactNode;
-  showConnections?: boolean;
+  step: Step;
+  maxReached?: Step;
+  disabled?: boolean;
+  onSelectStep?: (target: Step) => void;
 }) {
+  const { t, lang } = useI18n();
+  const listRef = useRef<HTMLOListElement>(null);
+  const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const [thumb, setThumb] = useState<ThumbRect>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+  const [animated, setAnimated] = useState(false);
+
+  const measureThumb = useCallback(() => {
+    const activeItem = itemRefs.current[step - 1];
+    if (!activeItem) return;
+    const left = activeItem.offsetLeft;
+    const width = activeItem.offsetWidth;
+    setThumb((prev) =>
+      prev.ready && prev.left === left && prev.width === width
+        ? prev
+        : { left, width, ready: true },
+    );
+  }, [step]);
+
+  useLayoutEffect(() => {
+    measureThumb();
+  }, [measureThumb, lang]);
+
+  useEffect(() => {
+    if (!thumb.ready || animated) return;
+    const frame = window.requestAnimationFrame(() => setAnimated(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, [animated, thumb.ready]);
+
+  useEffect(() => {
+    const listEl = listRef.current;
+    if (!listEl || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measureThumb);
+    observer.observe(listEl);
+    for (const item of itemRefs.current) {
+      if (item) observer.observe(item);
+    }
+    return () => observer.disconnect();
+  }, [measureThumb]);
+
   return (
-    <section className="ob-intro">
-      <BrandLogo size={48} showWordmark={false} />
-      <h1 className="onboarding-title">{title}</h1>
-      {description && <p className="onboarding-subtitle">{description}</p>}
-      {showConnections && <ConnectSyncDock inline />}
-      {children}
-    </section>
+    <nav
+      className="ob-progress"
+      aria-label={t("onboarding.pageScrollLabel")}
+      data-step={step}
+    >
+      <ol ref={listRef} className="ob-progress-list" aria-live="polite">
+        {STEP_ITEMS.map(({ step: itemStep, key }, index) => {
+          const active = step === itemStep;
+          const reached = itemStep <= Math.max(step, maxReached);
+          const clickable =
+            Boolean(onSelectStep) && reached && !active && !disabled;
+          const label = t(key);
+          return (
+            <li
+              key={key}
+              ref={(el) => {
+                itemRefs.current[index] = el;
+              }}
+              aria-current={active ? "step" : undefined}
+              className={
+                active
+                  ? "is-reached is-active"
+                  : reached
+                    ? "is-reached"
+                    : undefined
+              }
+            >
+              <Button
+                variant="plain"
+                className="ob-progress-btn"
+                disabled={!clickable}
+                data-clickable={clickable ? "true" : undefined}
+                onClick={() => onSelectStep?.(itemStep)}
+              >
+                <span className="ob-progress-dot" aria-hidden="true" />
+                <span className="ob-progress-label" data-label={label}>
+                  {label}
+                </span>
+              </Button>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="ob-progress-track" aria-hidden="true">
+        <span
+          className="ob-progress-thumb"
+          data-ready={thumb.ready ? "true" : "false"}
+          data-animated={animated ? "true" : "false"}
+          style={{
+            transform: `translate3d(${thumb.left}px, 0, 0)`,
+            width: `${thumb.width}px`,
+          }}
+        />
+      </div>
+    </nav>
   );
 }
 
@@ -102,56 +171,5 @@ export function Features() {
         </li>
       ))}
     </ul>
-  );
-}
-
-interface SetupPanelProps {
-  step: Step;
-  title: ReactNode;
-  children: ReactNode;
-  action: ReactNode;
-  secondary?: ReactNode;
-  onBack?: () => void;
-  busy?: boolean;
-}
-
-export function SetupPanel({
-  step,
-  title,
-  children,
-  action,
-  secondary,
-  onBack,
-  busy,
-}: SetupPanelProps) {
-  const { t } = useI18n();
-  return (
-    <section
-      className="ob-panel"
-      aria-label={t("onboarding.stepCount", { step })}
-    >
-      <header>
-        <h2>{title}</h2>
-        <span>{t("onboarding.stepCount", { step })}</span>
-      </header>
-      <FadeScroll
-        label={t("onboarding.pageScrollLabel")}
-        className="ob-panel-body"
-        surface="--bg-sheet"
-      >
-        {children}
-      </FadeScroll>
-      <footer>
-        {secondary}
-        <div className="ob-actions">
-          {onBack && (
-            <Button variant="ghost" disabled={busy} onClick={onBack}>
-              {t("onboarding.prevStep")}
-            </Button>
-          )}
-          {action}
-        </div>
-      </footer>
-    </section>
   );
 }
