@@ -12,6 +12,12 @@ func TestFoxmailKeyFileBoundary(t *testing.T) {
 	put(t, root, "Foxmail 7.2/Storage/one@example.test/Mails/0/1/32", "mail")
 	put(t, root, "Foxmail 7.2/Storage/two@example.test/Mails/Index.key", "short")
 	put(t, root, "Foxmail 7.2/Storage/two@example.test/Mails/0/1/33", "mail")
+	// Scan 会先解析根目录符号链接再遍历，期望路径同样按规范化后的根目录拼接。
+	keyRoot, err := filepath.EvalSymlinks(filepath.Clean(root))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantKey := filepath.Join(keyRoot, "Foxmail 7.2", "Storage", "one@example.test", "Mails", "Index.key")
 	cat, err := Scan(t.Context(), []Root{{Path: root}})
 	if err != nil || len(cat.Preview.Sources) != 2 {
 		t.Fatal(err, cat.Preview)
@@ -27,7 +33,7 @@ func TestFoxmailKeyFileBoundary(t *testing.T) {
 			}
 			continue
 		}
-		if f.FoxKey == nil || f.FoxKey.Path != filepath.Join(root, "Foxmail 7.2", "Storage", "one@example.test", "Mails", "Index.key") {
+		if f.FoxKey == nil || pathKey(f.FoxKey.Path) != pathKey(wantKey) {
 			t.Fatal("未绑定账户密钥", f.FoxKey)
 		}
 		h, err := f.FoxKey.Open()
