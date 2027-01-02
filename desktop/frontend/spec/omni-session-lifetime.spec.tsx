@@ -53,6 +53,7 @@ function Client({ profile }: { profile: string }) {
 }
 const render = (profile: string) =>
   act(async () => root.render(<Client profile={profile} />));
+const select = (id: string) => act(async () => store.selectSession(id));
 const previous = {
   ...pair.assistantTurn,
   content: "锁定前的临时正文",
@@ -103,9 +104,7 @@ it("重新解锁同一空间后，锁定前的历史读取不能恢复已移除�
 
 it("锁定前的停止请求迟到时，仍能看到解锁后继续任务的新分片", async () => {
   api.getSessionTurns.mockResolvedValueOnce([pair.userTurn, previous]);
-  await act(async () => {
-    await store.selectSession("s1");
-  });
+  await select("s1");
   const finish = delayNext(api.cancelTurn);
   let pending!: Promise<void>;
   await act(async () => {
@@ -156,9 +155,7 @@ it("旧提交延迟返回不占用解锁后的输入，也不能覆盖新会话"
       content: "新回答",
     },
   });
-  await act(async () => {
-    await store.sendTurn("新问题");
-  });
+  await act(async () => store.sendTurn("新问题"));
   await act(async () => {
     finish({ ...pair, assistantTurn: previous });
     await pending;
@@ -196,12 +193,8 @@ it("新建会话继承全自动，回到原会话时恢复单独选择", async (
   expect(store.activeSessionId).toBe("second");
   expect(store.approval.mode).toBe("auto");
   await act(async () => store.approval.set("manual"));
-  await act(async () => {
-    await store.selectSession(first);
-  });
+  await select(first);
   expect(store.approval.mode).toBe("auto");
-  await act(async () => {
-    await store.selectSession("second");
-  });
+  await select("second");
   expect(store.approval.mode).toBe("manual");
 });

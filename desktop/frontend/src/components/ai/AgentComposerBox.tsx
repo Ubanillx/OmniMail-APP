@@ -1,4 +1,3 @@
-import { useTaskModel } from "./automation/useTaskConversation";
 import { ReferencePicker } from "./references/ReferencePicker";
 import { useReferencePicker } from "./references/useReferencePicker";
 import { SelectedSkill } from "./codex/SelectedSkill";
@@ -9,14 +8,13 @@ import { useI18n } from "../../i18n";
 import type { AgentSkillMeta } from "../../types/agent";
 import { Icon } from "../common/Icon";
 import { FadeTextarea } from "../common/scroll-fade/FadeTextarea";
-import { AgentModelPicker } from "./AgentModelPicker";
 import { OmniApprovalPicker } from "./omni/OmniApprovalPicker";
 import { AgentUploadButtons } from "./AgentUploadButtons";
 import { useOmniUploads } from "./omni/useOmniUploads";
 import { useAgentComposerDrop } from "./useAgentComposerDrop";
 import { AgentContextBar } from "./AgentContextBar";
 import { AgentComposerDropOverlay } from "./AgentComposerDropOverlay";
-import { EffortPicker } from "./codex/EffortPicker";
+import { AgentComposerModelControls } from "./AgentComposerModelControls";
 import type { useComposer } from "./codex/useComposer";
 import { useApp } from "../../state/AppContext";
 
@@ -32,9 +30,8 @@ export function AgentComposerBox({
   onInterrupt: () => void;
 }) {
   const { t } = useI18n();
-  const { agentStore, workspace } = useApp();
+  const { agentStore } = useApp();
   const omni = agentStore.activeEngine === "omni";
-  const pinned = useTaskModel();
   const {
     promptInput,
     selectedSkillId,
@@ -117,41 +114,10 @@ export function AgentComposerBox({
         <div className="agent-composer-bar" data-running={isRunning}>
           <div className="agent-composer-left">
             <AgentUploadButtons disabled={uploadDisabled} />
-            <div className="agent-model-controls">
-              {pinned ? (
-                <span className="text-xs truncate" title={pinned}>
-                  {pinned}
-                </span>
-              ) : (
-                <AgentModelPicker
-                  compact
-                  key={agentStore.activeSessionId}
-                  disabled={(!omni && isRunning) || composer.sending}
-                  value={
-                    omni
-                      ? (workspace.settings.agentOmniModel ?? "")
-                      : composer.model
-                  }
-                  defaultModel={
-                    omni
-                      ? workspace.settings.aiModel
-                      : agentStore.activeEngineStatus?.defaultModel
-                  }
-                  models={composer.models}
-                  onChange={composer.changeModel}
-                />
-              )}
-              {!isRunning && !pinned && (
-                <EffortPicker
-                  omni={omni}
-                  effort={composer.effort}
-                  efforts={composer.efforts}
-                  defaultEffort={composer.defaultEffort}
-                  setChoice={composer.setChoice}
-                  disabled={composer.sending}
-                />
-              )}
-            </div>
+            <AgentComposerModelControls
+              composer={composer}
+              isRunning={isRunning}
+            />
             {omni && (
               <OmniApprovalPicker
                 key={agentStore.activeSessionId}
