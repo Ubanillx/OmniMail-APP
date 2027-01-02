@@ -30,10 +30,11 @@
 
 .lpp-search-wrap {
   height: 32px;
-  padding: 0 9px;
-  border-radius: var(--corner-8);
-  border: 1px solid var(--border-strong);
-  background: var(--bg-card);
+  padding: 0 2px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border-hairline);
+  background: transparent;
   color: var(--text-muted);
   display: flex;
   align-items: center;
@@ -41,8 +42,8 @@
 }
 
 .lpp-search-wrap:focus-within {
-  border-color: var(--border-selected);
-  box-shadow: 0 0 0 2px var(--focus-ring);
+  border-bottom-color: var(--border-selected);
+  box-shadow: 0 1px 0 0 var(--border-selected);
 }
 
 .lpp-search-input {
