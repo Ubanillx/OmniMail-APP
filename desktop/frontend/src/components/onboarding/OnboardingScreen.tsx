@@ -11,12 +11,9 @@ import {
   type Step,
 } from "./setup/SetupLayout";
 import { MailStep } from "./setup/MailStep";
+import { ImportStep } from "./setup/ImportStep";
 import { AiStep } from "./setup/AiStep";
 import { useManualImapController } from "./useManualImapController";
-import {
-  WindowControls,
-  handleDragRegionDoubleClick,
-} from "../shell/WindowControls";
 import { Button } from "../ui/button";
 import { OnboardingAppearancePicker } from "./OnboardingAppearancePicker";
 
@@ -24,13 +21,13 @@ export function OnboardingScreen() {
   const { workspace, desktopBridge, toastStore } = useApp();
   const { t } = useI18n();
   const [step, setStep] = useState<Step>(1);
-  const [visitedAi, setVisitedAi] = useState(false);
+  const [visited, setVisited] = useState(1);
   const manual = useManualImapController();
   const finish = () => workspace.setScreen("mail");
-  const showAi = () => {
-    setVisitedAi(true);
-    setStep(3);
-  };
+  function go(next: Step) {
+    setVisited(Math.max(visited, next));
+    setStep(next);
+  }
   const [agreedLegal, setAgreedLegal] = useState(false);
   const [legalError, setLegalError] = useState(false);
   const [legalShaking, setLegalShaking] = useState(false);
@@ -101,16 +98,8 @@ export function OnboardingScreen() {
 
   return (
     <div className="onboarding-page">
-      <header
-        className="onboarding-topbar window-drag-region"
-        onDoubleClick={handleDragRegionDoubleClick}
-      >
-        <div className="onboarding-topbar-spacer" />
-        <WindowControls />
-      </header>
-
       <SetupProgress step={step} />
-      <main className="onboarding-stage">
+      <main className="onboarding-stage" data-step={step}>
         {step === 1 && (
           <>
             <SetupIntro title={t("onboarding.setupHeading")}>
@@ -180,13 +169,25 @@ export function OnboardingScreen() {
           </>
         )}
         {step === 2 && (
-          <MailStep manual={manual} onBack={() => setStep(1)} onNext={showAi} />
+          <MailStep
+            manual={manual}
+            onBack={() => setStep(1)}
+            onNext={() => go(3)}
+          />
         )}
-        {visitedAi && (
-          <Activity mode={step === 3 ? "visible" : "hidden"}>
+        {visited >= 3 && (
+          <Activity
+            key={workspace.activeProfileId}
+            mode={step === 3 ? "visible" : "hidden"}
+          >
+            <ImportStep onBack={() => setStep(2)} onNext={() => go(4)} />
+          </Activity>
+        )}
+        {visited >= 4 && (
+          <Activity mode={step === 4 ? "visible" : "hidden"}>
             <AiStep
               key={workspace.activeProfileId}
-              onBack={() => setStep(2)}
+              onBack={() => setStep(3)}
               onFinish={finish}
             />
           </Activity>
